@@ -126,21 +126,21 @@ insert into public.highlights (section_type, title, subtitle, description, icon_
 ('mission_pillar', 'Our Strategy', '', 'Pair updated course curricula with accurate, privacy-conscious cyber cafe and document support.', 'TrendingUp', null, '{}'::jsonb, 4, true),
 
 -- Print & Document Services (meta.group = 'print_office')
-('project', 'Photostat', 'Print & Docs', 'Clear, fast black-and-white photocopy for documents, IDs, notes, and college files.', 'Layers', null, '{"group":"print_office"}'::jsonb, 1, true),
-('project', 'Printout (B&W & Colour)', 'Print & Docs', 'High-clarity document, resume, assignment, photo, and form printing.', 'Monitor', null, '{"group":"print_office"}'::jsonb, 2, true),
-('project', 'Spiral Binding', 'Print & Docs', 'Neat spiral binding for study notes, project reports, theses, and office manuals.', 'BookOpen', null, '{"group":"print_office"}'::jsonb, 3, true),
-('project', 'Lamination', 'Print & Docs', 'Protective glossy/matte lamination for certificates, ID cards, mark sheets, and important papers.', 'ShieldCheck', null, '{"group":"print_office"}'::jsonb, 4, true),
+('project', 'Photostat', 'Print & Docs', 'Clear, fast black-and-white photocopy for documents, IDs, notes, and college files.', 'Layers', '/images/service-photostat.jpg', '{"group":"print_office"}'::jsonb, 1, true),
+('project', 'Printout (B&W & Colour)', 'Print & Docs', 'High-clarity document, resume, assignment, photo, and form printing.', 'Monitor', '/images/service-printout.jpg', '{"group":"print_office"}'::jsonb, 2, true),
+('project', 'Spiral Binding', 'Print & Docs', 'Neat spiral binding for study notes, project reports, theses, and office manuals.', 'BookOpen', '/images/service-spiral.jpg', '{"group":"print_office"}'::jsonb, 3, true),
+('project', 'Lamination', 'Print & Docs', 'Protective glossy/matte lamination for certificates, ID cards, mark sheets, and important papers.', 'ShieldCheck', '/images/service-lamination.jpg', '{"group":"print_office"}'::jsonb, 4, true),
 
 -- Cyber Cafe & Government / Online Services (meta.group = 'govt_cyber')
-('project', 'Passport Apply', 'Cyber Cafe', 'New passport, renewal, and appointment form assistance with document checklist guidance.', 'Globe', null, '{"group":"govt_cyber"}'::jsonb, 5, true),
-('project', 'Aadhaar Card Apply', 'Cyber Cafe', 'Online Aadhaar services, address/detail update guidance, and PVC print support.', 'BadgeCheck', '/images/service-aadhaar.jpg', '{"group":"govt_cyber"}'::jsonb, 6, true),
-('project', 'Voter Card Apply', 'Cyber Cafe', 'New voter registration, correction, and EPIC download online assistance.', 'CheckCircle2', '/images/service-voter.jpg', '{"group":"govt_cyber"}'::jsonb, 7, true),
-('project', 'PAN Card Apply', 'Cyber Cafe', 'New PAN card application, correction, and Aadhaar-PAN linking support.', 'Briefcase', '/images/service-pan.jpg', '{"group":"govt_cyber"}'::jsonb, 8, true),
-('project', 'PF Apply', 'Cyber Cafe', 'EPF/PF withdrawal, KYC update, UAN activation, and claim submission help.', 'Target', null, '{"group":"govt_cyber"}'::jsonb, 9, true),
-('project', 'Pension Apply', 'Cyber Cafe', 'Online pension applications, status checking, and life certificate (Jeevan Pramaan) support.', 'Users', null, '{"group":"govt_cyber"}'::jsonb, 10, true),
-('project', 'Forms & All Govt. Test Apply', 'Cyber Cafe', 'College admissions, scholarships, police, army, rail, banking, and all competitive exam online forms.', 'GraduationCap', null, '{"group":"govt_cyber"}'::jsonb, 11, true),
-('project', 'Ayushman Card Apply', 'Cyber Cafe', 'Ayushman Bharat health card registration, KYC, and card printout service.', 'ShieldCheck', null, '{"group":"govt_cyber"}'::jsonb, 12, true),
-('project', 'Licence Apply', 'Cyber Cafe', 'Learner & driving licence online application, slot booking, and renewal assistance.', 'Compass', null, '{"group":"govt_cyber"}'::jsonb, 13, true),
+('project', 'Passport Apply', 'Cyber Cafe', 'New passport, renewal, and appointment form assistance with document checklist guidance.', 'Globe', '/images/service-passport.jpg', '{"group":"govt_cyber"}'::jsonb, 5, true),
+('project', 'Aadhaar Card Apply', 'Cyber Cafe', 'Online Aadhaar services, address/detail update guidance, and PVC print support.', 'BadgeCheck', '/images/service-aadhaar.jpg', '{"group":"govt_cyber","frame":"contain"}'::jsonb, 6, true),
+('project', 'Voter Card Apply', 'Cyber Cafe', 'New voter registration, correction, and EPIC download online assistance.', 'CheckCircle2', '/images/service-voter.jpg', '{"group":"govt_cyber","frame":"contain"}'::jsonb, 7, true),
+('project', 'PAN Card Apply', 'Cyber Cafe', 'New PAN card application, correction, and Aadhaar-PAN linking support.', 'Briefcase', '/images/service-pan.jpg', '{"group":"govt_cyber","frame":"contain"}'::jsonb, 8, true),
+('project', 'PF Apply', 'Cyber Cafe', 'EPF/PF withdrawal, KYC update, UAN activation, and claim submission help.', 'Target', '/images/service-pf.jpg', '{"group":"govt_cyber"}'::jsonb, 9, true),
+('project', 'Pension Apply', 'Cyber Cafe', 'Online pension applications, status checking, and life certificate (Jeevan Pramaan) support.', 'Users', '/images/service-pension.jpg', '{"group":"govt_cyber"}'::jsonb, 10, true),
+('project', 'Licence Apply', 'Cyber Cafe', 'Learner & driving licence online application, slot booking, and renewal assistance.', 'Compass', '/images/service-licence.jpg', '{"group":"govt_cyber"}'::jsonb, 11, true),
+('project', 'Forms & All Govt. Test Apply', 'Cyber Cafe', 'College admissions, scholarships, police, army, rail, banking, and all competitive exam online forms.', 'GraduationCap', null, '{"group":"govt_cyber"}'::jsonb, 12, true),
+('project', 'Ayushman Card Apply', 'Cyber Cafe', 'Ayushman Bharat health card registration, KYC, and card printout service.', 'ShieldCheck', null, '{"group":"govt_cyber"}'::jsonb, 13, true),
 ('project', 'All Online & Citizen Services', 'Cyber Cafe', 'Income/caste/residence certificates, ticket booking, bill payments, and general digital services.', 'Laptop', null, '{"group":"govt_cyber"}'::jsonb, 14, true);
 
 -- Genuine Campus Gallery Photos from Bajwa Computers

@@ -21,6 +21,7 @@ import {
   getPublishedReviews,
   getSiteSettings,
 } from "@/lib/db/queries";
+import { SERVICE_FALLBACK_ITEMS } from "@/lib/db/service-fallback";
 import { safeJsonLd } from "@/lib/security/http";
 import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 
@@ -275,58 +276,7 @@ export default async function HomePage() {
       {/* 04 — Cyber Cafe, Printing & Online Govt. Services */}
       {(() => {
         const displayServices =
-          projects.length > 0
-            ? projects
-            : [
-                {
-                  id: "poster-aadhaar",
-                  section_type: "project" as const,
-                  title: "Aadhaar Card Apply",
-                  subtitle: "Cyber Cafe",
-                  description:
-                    "Online Aadhaar services, address/detail update guidance, and PVC print support.",
-                  icon_name: "BadgeCheck",
-                  image_url: "/images/service-aadhaar.jpg",
-                  link_url: null,
-                  meta: { group: "govt_cyber" },
-                  sort_order: 1,
-                  is_active: true,
-                  created_at: "",
-                  updated_at: "",
-                },
-                {
-                  id: "poster-voter",
-                  section_type: "project" as const,
-                  title: "Voter Card Apply",
-                  subtitle: "Cyber Cafe",
-                  description:
-                    "New voter registration, correction, and EPIC download online assistance.",
-                  icon_name: "CheckCircle2",
-                  image_url: "/images/service-voter.jpg",
-                  link_url: null,
-                  meta: { group: "govt_cyber" },
-                  sort_order: 2,
-                  is_active: true,
-                  created_at: "",
-                  updated_at: "",
-                },
-                {
-                  id: "poster-pan",
-                  section_type: "project" as const,
-                  title: "PAN Card Apply",
-                  subtitle: "Cyber Cafe",
-                  description:
-                    "New PAN card application, correction, and Aadhaar-PAN linking support.",
-                  icon_name: "Briefcase",
-                  image_url: "/images/service-pan.jpg",
-                  link_url: null,
-                  meta: { group: "govt_cyber" },
-                  sort_order: 3,
-                  is_active: true,
-                  created_at: "",
-                  updated_at: "",
-                },
-              ];
+          projects.length > 0 ? projects : SERVICE_FALLBACK_ITEMS;
         return (
           <section className="bg-white">
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
