@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Phone } from "lucide-react";
+import { CenterGalleryStrip } from "@/components/CenterGalleryStrip";
 import { CourseLedger } from "@/components/CourseLedger";
 import { DynamicIcon } from "@/components/DynamicIcon";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import {
-  ApertureFrame,
   EditorialReveal,
   StaggerGroup,
 } from "@/components/motion/MotionPrimitives";
@@ -20,6 +19,7 @@ import {
   getPublishedReviews,
   getSiteSettings,
 } from "@/lib/db/queries";
+import { safeJsonLd } from "@/lib/security/http";
 import { formatTelUrl, formatWhatsAppUrl, safeHref } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -72,7 +72,7 @@ export default async function HomePage() {
     <PublicShell>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       {/* 00 — Flagship Full-Bleed Editorial Hero */}
@@ -386,40 +386,7 @@ export default async function HomePage() {
               )}
             </div>
 
-            <div className="grid gap-6 md:grid-cols-12">
-              {gallery.map((item, idx) => {
-                const spanClass =
-                  gallery.length === 2
-                    ? idx === 0
-                      ? "md:col-span-7"
-                      : "md:col-span-5"
-                    : idx === 0
-                    ? "md:col-span-8"
-                    : "md:col-span-4";
-                return (
-                  <figure key={item.id} className={spanClass}>
-                    <ApertureFrame className="relative aspect-[16/10] w-full overflow-hidden bg-paper">
-                      <Image
-                        src={item.image_url}
-                        alt={item.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 60vw"
-                        className="object-cover"
-                        loading="lazy"
-                      />
-                    </ApertureFrame>
-                    <figcaption className="mt-3 flex items-baseline justify-between gap-4 pb-3 hairline-b">
-                      <span className="text-sm font-semibold text-ink">
-                        {item.title}
-                      </span>
-                      <span className="mono-index shrink-0 text-[10px] uppercase text-muted">
-                        {item.album}
-                      </span>
-                    </figcaption>
-                  </figure>
-                );
-              })}
-            </div>
+            <CenterGalleryStrip items={gallery} />
           </div>
         </section>
       )}

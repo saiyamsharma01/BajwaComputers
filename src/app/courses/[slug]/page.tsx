@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Check, Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { PublicShell } from "@/components/PublicShell";
 import { getCourseBySlug, getSiteSettings } from "@/lib/db/queries";
+import { safeJsonLd } from "@/lib/security/http";
 import { formatCurrency, formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +59,7 @@ export default async function CourseDetailPage({
     <PublicShell>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <section className="bg-primary text-white">

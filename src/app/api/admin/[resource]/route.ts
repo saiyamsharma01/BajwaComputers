@@ -7,6 +7,7 @@ import {
   writeLocalDb,
   type LocalDbShape,
 } from "@/lib/db/local-store";
+import { safeInternalError, verifySameOrigin } from "@/lib/security/http";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import {
   createServiceSupabaseClient,
@@ -78,7 +79,7 @@ export async function GET(
       .from(config.table)
       .select("*")
       .order("created_at", { ascending: false });
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) return safeInternalError(`admin-get-${resource}`, error);
     return NextResponse.json({ rows: data ?? [] });
   }
 
@@ -96,6 +97,9 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ resource: string }> }
 ) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -152,6 +156,9 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ resource: string }> }
 ) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -204,6 +211,9 @@ export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ resource: string }> }
 ) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

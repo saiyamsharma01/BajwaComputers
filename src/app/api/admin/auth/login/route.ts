@@ -1,9 +1,11 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
   LOCAL_DEV_COOKIE,
   signLocalDevAdminCookie,
 } from "@/lib/security/admin-auth";
+import { verifySameOrigin } from "@/lib/security/http";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import {
   createServerSupabaseClient,
@@ -11,16 +13,28 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 
-const loginSchema = z.object({
-  email: z.string().trim().email(),
-  password: z.string().min(6),
-});
+const loginSchema = z
+  .object({
+    email: z.string().trim().email().max(160),
+    password: z.string().min(6).max(200),
+  })
+  .strict();
+
+function safeCompareStrings(a: string, b: string): boolean {
+  const hashA = crypto.createHash("sha256").update(a).digest();
+  const hashB = crypto.createHash("sha256").update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   try {
     const ip = getClientIp(req);
     const allowed = await checkRateLimit(`admin-login:${ip}`, 10, 900);
     if (!allowed) {
+      console.warn("[security:login-rate-limited]", { ip });
       return NextResponse.json(
         { error: "Too many login attempts. Please wait 15 minutes." },
         { status: 429 }
@@ -45,6 +59,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (error || !data.user) {
+        console.warn("[security:login-failed]", { ip });
         return NextResponse.json(
           { error: "Invalid email or password." },
           { status: 401 }
@@ -59,6 +74,7 @@ export async function POST(req: NextRequest) {
         .maybeSingle();
 
       if (!adminRow) {
+        console.warn("[security:login-unauthorized-role]", { ip });
         await supabase.auth.signOut();
         return NextResponse.json(
           { error: "This account is not authorized as an administrator." },
@@ -72,12 +88,15 @@ export async function POST(req: NextRequest) {
     if (isLocalDevMode()) {
       const expectedEmail = process.env.LOCAL_DEV_ADMIN_EMAIL || "";
       const expectedPassword = process.env.LOCAL_DEV_ADMIN_PASSWORD || "";
-      if (
-        !expectedEmail ||
-        !expectedPassword ||
-        email.toLowerCase() !== expectedEmail.toLowerCase() ||
-        password !== expectedPassword
-      ) {
+      const emailMatch =
+        expectedEmail.length > 0 &&
+        safeCompareStrings(email.toLowerCase(), expectedEmail.toLowerCase());
+      const passMatch =
+        expectedPassword.length > 0 &&
+        safeCompareStrings(password, expectedPassword);
+
+      if (!emailMatch || !passMatch) {
+        console.warn("[security:dev-login-failed]", { ip });
         return NextResponse.json(
           { error: "Invalid email or password." },
           { status: 401 }
@@ -88,7 +107,7 @@ export async function POST(req: NextRequest) {
       res.cookies.set(LOCAL_DEV_COOKIE, signLocalDevAdminCookie(email), {
         httpOnly: true,
         sameSite: "lax",
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 60 * 60 * 12,
       });

@@ -426,7 +426,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                             <span>Upload</span>
                             <input
                               type="file"
-                              accept="image/*"
+                              accept="image/jpeg,image/png,image/webp,image/avif"
                               className="visually-hidden"
                               onChange={(e) =>
                                 handleUpload(field, e.target.files?.[0] || null)

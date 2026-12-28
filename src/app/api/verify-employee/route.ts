@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { readLocalDb } from "@/lib/db/local-store";
+import { verifySameOrigin } from "@/lib/security/http";
 import {
   checkRateLimit,
   getClientIp,
@@ -26,6 +27,9 @@ function localStaffPhotoDataUrl(photoPath: string | null): string | null {
 }
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   try {
     const ip = getClientIp(req);
     const allowed = await checkRateLimit(`emp-verify:${ip}`, 15, 900);

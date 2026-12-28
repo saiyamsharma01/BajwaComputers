@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
+import { verifySameOrigin } from "@/lib/security/http";
 import {
   checkRateLimit,
   getClientIp,
@@ -21,6 +22,9 @@ function generateOrderNumber(): string {
 }
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   try {
     const ip = getClientIp(req);
     const allowed = await checkRateLimit(`order:${ip}`, 5, 900);

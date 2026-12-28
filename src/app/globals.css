@@ -157,6 +157,23 @@ select:user-invalid {
   border-bottom: 1px solid var(--rule-dark);
 }
 
+/* Mobile safe-area utilities for notched screens & home indicators */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pb-safe-bar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tap-press {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.tap-press:active {
+  transform: scale(0.98);
+}
+
 /* Scroll-snap carousel track */
 .carousel-track {
   display: flex;

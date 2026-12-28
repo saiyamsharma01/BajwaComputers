@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Phone, ShoppingBag, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartContext";
 import { ScrollProgressRule } from "@/components/motion/MotionPrimitives";
 import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
@@ -104,6 +104,8 @@ export function BrandMark({
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const { totalCount, openDrawer } = useCart();
   const telHref = formatTelUrl(settings.phone);
   const waHref = formatWhatsAppUrl(
@@ -117,15 +119,45 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
   useEffect(() => {
     if (!menuOpen) return;
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+
+    // Move focus to first interactive link inside the drawer
+    const drawer = drawerRef.current;
+    const focusables = drawer
+      ? Array.from(
+          drawer.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        )
+      : [];
+    focusables[0]?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+
+      if (e.key === "Tab" && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-    window.addEventListener("keydown", onKey);
+
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
 
@@ -141,10 +173,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <BrandMark settings={settings} />
         </Link>
 
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-6 lg:flex"
-        >
+        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
             return (
@@ -168,7 +197,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <button
             type="button"
             onClick={openDrawer}
-            className="relative inline-flex h-10 w-10 items-center justify-center border border-rule bg-white text-ink transition-colors hover:border-primary hover:text-primary"
+            className="tap-press relative inline-flex h-11 w-11 items-center justify-center border border-rule bg-white text-ink transition-colors hover:border-primary hover:text-primary"
             aria-label={`Open shopping cart (${totalCount} items)`}
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -182,7 +211,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           {telHref && (
             <a
               href={telHref}
-              className="hidden h-10 items-center gap-2 bg-primary px-4 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-accent xl:inline-flex"
+              className="tap-press hidden h-11 items-center gap-2 bg-primary px-4 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-accent xl:inline-flex"
             >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="mono-index">{settings.phone}</span>
@@ -190,11 +219,12 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           )}
 
           <button
+            ref={triggerRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-menu"
-            className="inline-flex h-10 items-center gap-2 border border-rule bg-white px-3.5 text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:border-primary lg:hidden"
+            className="tap-press inline-flex h-11 items-center gap-2 border border-rule bg-white px-3.5 text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:border-primary lg:hidden"
           >
             {menuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -210,10 +240,17 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
       {menuOpen && (
         <div
+          ref={drawerRef}
           id="mobile-primary-menu"
-          className="fixed inset-x-0 top-[76px] bottom-0 z-50 flex flex-col justify-between overflow-y-auto bg-paper px-6 py-8 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+          className="fixed inset-x-0 top-[76px] bottom-0 z-50 flex flex-col justify-between overflow-y-auto bg-paper px-6 pt-6 pb-safe lg:hidden"
         >
-          <nav aria-label="Mobile navigation" className="divide-y divide-rule hairline-t hairline-b">
+          <nav
+            aria-label="Mobile navigation"
+            className="divide-y divide-rule hairline-t hairline-b"
+          >
             {NAV_LINKS.map((link, idx) => {
               const active = isActive(link.href);
               return (
@@ -221,7 +258,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className="flex min-h-[58px] items-center justify-between py-2 transition-colors hover:text-accent"
+                  className="tap-press flex min-h-[56px] items-center justify-between py-2 transition-colors hover:text-accent"
                 >
                   <span className="flex items-baseline gap-4">
                     <span className="mono-index text-xs text-accent">
@@ -245,7 +282,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
             {telHref && (
               <a
                 href={telHref}
-                className="flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-widest text-white"
+                className="tap-press flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-widest text-white"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 <span>Call {settings.phone}</span>
@@ -256,7 +293,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[50px] w-full items-center justify-center border border-primary px-5 text-xs font-semibold uppercase tracking-widest text-primary"
+                className="tap-press flex min-h-[50px] w-full items-center justify-center border border-primary px-5 text-xs font-semibold uppercase tracking-widest text-primary"
               >
                 WhatsApp Enquiry
               </a>

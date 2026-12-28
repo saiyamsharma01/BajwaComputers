@@ -123,7 +123,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
                   <span>Upload</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
                     className="visually-hidden"
                     onChange={(e) => uploadLogo(field, e.target.files?.[0] || null)}
                   />

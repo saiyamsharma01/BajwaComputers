@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
+import { verifySameOrigin } from "@/lib/security/http";
 import {
   checkRateLimit,
   getClientIp,
@@ -15,6 +16,9 @@ import {
 } from "@/lib/supabase/server";
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   try {
     const ip = getClientIp(req);
     const allowed = await checkRateLimit(`enquiry:${ip}`, 6, 900);

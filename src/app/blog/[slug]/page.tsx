@@ -8,6 +8,7 @@ import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { PublicShell } from "@/components/PublicShell";
 import { getBlogPostBySlug, getSiteSettings } from "@/lib/db/queries";
+import { safeJsonLd } from "@/lib/security/http";
 import { estimateReadingTime, formatDateDisplay } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +60,7 @@ export default async function BlogPostPage({
     <PublicShell>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <article className="bg-white">

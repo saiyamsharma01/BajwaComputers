@@ -6,6 +6,7 @@ import { ArrowLeft, Package } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { AddToCartButton } from "@/components/ShopClient";
 import { getProductBySlug } from "@/lib/db/queries";
+import { safeJsonLd } from "@/lib/security/http";
 import { formatCurrency } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +58,7 @@ export default async function ProductDetailPage({
     <PublicShell>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
+import { verifySameOrigin } from "@/lib/security/http";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import { csvResultRowSchema } from "@/lib/security/validation";
 import {
@@ -24,6 +25,9 @@ interface GroupedResult {
 }
 
 export async function POST(req: NextRequest) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
