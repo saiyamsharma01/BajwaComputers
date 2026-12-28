@@ -115,33 +115,33 @@ insert into public.hero_sliders (
 );
 
 -- Why Choose Us, About Pillars & Real Cyber Cafe / Printing Services
-insert into public.highlights (section_type, title, subtitle, description, icon_name, meta, sort_order, is_active) values
-('why_choose_us', 'ISO 9001-2015 Certified', 'Quality', 'Structured computer courses and recognized certification across foundation, diploma, typing, coding, and AI tracks.', 'Award', '{}'::jsonb, 1, true),
-('why_choose_us', 'Smart Lab+ Practice', 'Hands-On', 'Dedicated computer practice time with patient, step-by-step guidance for beginners and advanced learners.', 'Monitor', '{}'::jsonb, 2, true),
-('why_choose_us', 'Complete Cyber Cafe', 'One Desk', 'Passport, Aadhaar, Voter, PAN, PF, Pension, Ayushman, Licence & all government exam forms filed accurately.', 'Globe', '{}'::jsonb, 3, true),
-('why_choose_us', 'Verifiable Records', 'Transparency', 'Online student exam result checking with PDF marksheet download and employee ID verification.', 'ShieldCheck', '{}'::jsonb, 4, true),
-('mission_pillar', 'Our Mission', '', 'Deliver practical, affordable computer education and dependable digital services for every student and family in Batala.', 'Target', '{}'::jsonb, 1, true),
-('mission_pillar', 'Our Philosophy', '', 'Every learner deserves individual attention and hands-on practice so skills translate directly into real work.', 'Lightbulb', '{}'::jsonb, 2, true),
-('mission_pillar', 'Our Vision', '', 'To be Batala’s trusted hub for modern computer literacy, programming, AI readiness, and citizen e-services.', 'Compass', '{}'::jsonb, 3, true),
-('mission_pillar', 'Our Strategy', '', 'Pair updated course curricula with accurate, privacy-conscious cyber cafe and document support.', 'TrendingUp', '{}'::jsonb, 4, true),
+insert into public.highlights (section_type, title, subtitle, description, icon_name, image_url, meta, sort_order, is_active) values
+('why_choose_us', 'ISO 9001-2015 Certified', 'Quality', 'Structured computer courses and recognized certification across foundation, diploma, typing, coding, and AI tracks.', 'Award', null, '{}'::jsonb, 1, true),
+('why_choose_us', 'Smart Lab+ Practice', 'Hands-On', 'Dedicated computer practice time with patient, step-by-step guidance for beginners and advanced learners.', 'Monitor', null, '{}'::jsonb, 2, true),
+('why_choose_us', 'Complete Cyber Cafe', 'One Desk', 'Passport, Aadhaar, Voter, PAN, PF, Pension, Ayushman, Licence & all government exam forms filed accurately.', 'Globe', null, '{}'::jsonb, 3, true),
+('why_choose_us', 'Verifiable Records', 'Transparency', 'Online student exam result checking with PDF marksheet download and employee ID verification.', 'ShieldCheck', null, '{}'::jsonb, 4, true),
+('mission_pillar', 'Our Mission', '', 'Deliver practical, affordable computer education and dependable digital services for every student and family in Batala.', 'Target', null, '{}'::jsonb, 1, true),
+('mission_pillar', 'Our Philosophy', '', 'Every learner deserves individual attention and hands-on practice so skills translate directly into real work.', 'Lightbulb', null, '{}'::jsonb, 2, true),
+('mission_pillar', 'Our Vision', '', 'To be Batala’s trusted hub for modern computer literacy, programming, AI readiness, and citizen e-services.', 'Compass', null, '{}'::jsonb, 3, true),
+('mission_pillar', 'Our Strategy', '', 'Pair updated course curricula with accurate, privacy-conscious cyber cafe and document support.', 'TrendingUp', null, '{}'::jsonb, 4, true),
 
 -- Print & Document Services (meta.group = 'print_office')
-('project', 'Photostat', 'Print & Docs', 'Clear, fast black-and-white photocopy for documents, IDs, notes, and college files.', 'Layers', '{"group":"print_office"}'::jsonb, 1, true),
-('project', 'Printout (B&W & Colour)', 'Print & Docs', 'High-clarity document, resume, assignment, photo, and form printing.', 'Monitor', '{"group":"print_office"}'::jsonb, 2, true),
-('project', 'Spiral Binding', 'Print & Docs', 'Neat spiral binding for study notes, project reports, theses, and office manuals.', 'BookOpen', '{"group":"print_office"}'::jsonb, 3, true),
-('project', 'Lamination', 'Print & Docs', 'Protective glossy/matte lamination for certificates, ID cards, mark sheets, and important papers.', 'ShieldCheck', '{"group":"print_office"}'::jsonb, 4, true),
+('project', 'Photostat', 'Print & Docs', 'Clear, fast black-and-white photocopy for documents, IDs, notes, and college files.', 'Layers', null, '{"group":"print_office"}'::jsonb, 1, true),
+('project', 'Printout (B&W & Colour)', 'Print & Docs', 'High-clarity document, resume, assignment, photo, and form printing.', 'Monitor', null, '{"group":"print_office"}'::jsonb, 2, true),
+('project', 'Spiral Binding', 'Print & Docs', 'Neat spiral binding for study notes, project reports, theses, and office manuals.', 'BookOpen', null, '{"group":"print_office"}'::jsonb, 3, true),
+('project', 'Lamination', 'Print & Docs', 'Protective glossy/matte lamination for certificates, ID cards, mark sheets, and important papers.', 'ShieldCheck', null, '{"group":"print_office"}'::jsonb, 4, true),
 
 -- Cyber Cafe & Government / Online Services (meta.group = 'govt_cyber')
-('project', 'Passport Apply', 'Cyber Cafe', 'New passport, renewal, and appointment form assistance with document checklist guidance.', 'Globe', '{"group":"govt_cyber"}'::jsonb, 5, true),
-('project', 'Aadhaar Card Apply', 'Cyber Cafe', 'Online Aadhaar services, address/detail update guidance, and PVC print support.', 'BadgeCheck', '{"group":"govt_cyber"}'::jsonb, 6, true),
-('project', 'Voter Card Apply', 'Cyber Cafe', 'New voter registration, correction, and EPIC download online assistance.', 'CheckCircle2', '{"group":"govt_cyber"}'::jsonb, 7, true),
-('project', 'PAN Card Apply', 'Cyber Cafe', 'New PAN card application, correction, and Aadhaar-PAN linking support.', 'Briefcase', '{"group":"govt_cyber"}'::jsonb, 8, true),
-('project', 'PF Apply', 'Cyber Cafe', 'EPF/PF withdrawal, KYC update, UAN activation, and claim submission help.', 'Target', '{"group":"govt_cyber"}'::jsonb, 9, true),
-('project', 'Pension Apply', 'Cyber Cafe', 'Online pension applications, status checking, and life certificate (Jeevan Pramaan) support.', 'Users', '{"group":"govt_cyber"}'::jsonb, 10, true),
-('project', 'Forms & All Govt. Test Apply', 'Cyber Cafe', 'College admissions, scholarships, police, army, rail, banking, and all competitive exam online forms.', 'GraduationCap', '{"group":"govt_cyber"}'::jsonb, 11, true),
-('project', 'Ayushman Card Apply', 'Cyber Cafe', 'Ayushman Bharat health card registration, KYC, and card printout service.', 'ShieldCheck', '{"group":"govt_cyber"}'::jsonb, 12, true),
-('project', 'Licence Apply', 'Cyber Cafe', 'Learner & driving licence online application, slot booking, and renewal assistance.', 'Compass', '{"group":"govt_cyber"}'::jsonb, 13, true),
-('project', 'All Online & Citizen Services', 'Cyber Cafe', 'Income/caste/residence certificates, ticket booking, bill payments, and general digital services.', 'Laptop', '{"group":"govt_cyber"}'::jsonb, 14, true);
+('project', 'Passport Apply', 'Cyber Cafe', 'New passport, renewal, and appointment form assistance with document checklist guidance.', 'Globe', null, '{"group":"govt_cyber"}'::jsonb, 5, true),
+('project', 'Aadhaar Card Apply', 'Cyber Cafe', 'Online Aadhaar services, address/detail update guidance, and PVC print support.', 'BadgeCheck', '/images/service-aadhaar.jpg', '{"group":"govt_cyber"}'::jsonb, 6, true),
+('project', 'Voter Card Apply', 'Cyber Cafe', 'New voter registration, correction, and EPIC download online assistance.', 'CheckCircle2', '/images/service-voter.jpg', '{"group":"govt_cyber"}'::jsonb, 7, true),
+('project', 'PAN Card Apply', 'Cyber Cafe', 'New PAN card application, correction, and Aadhaar-PAN linking support.', 'Briefcase', '/images/service-pan.jpg', '{"group":"govt_cyber"}'::jsonb, 8, true),
+('project', 'PF Apply', 'Cyber Cafe', 'EPF/PF withdrawal, KYC update, UAN activation, and claim submission help.', 'Target', null, '{"group":"govt_cyber"}'::jsonb, 9, true),
+('project', 'Pension Apply', 'Cyber Cafe', 'Online pension applications, status checking, and life certificate (Jeevan Pramaan) support.', 'Users', null, '{"group":"govt_cyber"}'::jsonb, 10, true),
+('project', 'Forms & All Govt. Test Apply', 'Cyber Cafe', 'College admissions, scholarships, police, army, rail, banking, and all competitive exam online forms.', 'GraduationCap', null, '{"group":"govt_cyber"}'::jsonb, 11, true),
+('project', 'Ayushman Card Apply', 'Cyber Cafe', 'Ayushman Bharat health card registration, KYC, and card printout service.', 'ShieldCheck', null, '{"group":"govt_cyber"}'::jsonb, 12, true),
+('project', 'Licence Apply', 'Cyber Cafe', 'Learner & driving licence online application, slot booking, and renewal assistance.', 'Compass', null, '{"group":"govt_cyber"}'::jsonb, 13, true),
+('project', 'All Online & Citizen Services', 'Cyber Cafe', 'Income/caste/residence certificates, ticket booking, bill payments, and general digital services.', 'Laptop', null, '{"group":"govt_cyber"}'::jsonb, 14, true);
 
 -- Genuine Campus Gallery Photos from Bajwa Computers
 insert into public.gallery_items (title, album, caption, image_url, sort_order, is_active) values

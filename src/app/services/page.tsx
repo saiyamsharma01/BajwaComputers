@@ -34,6 +34,60 @@ export default async function ServicesPage({
     `Hello ${settings.brand_name}, I need help with a printing or online form service.`
   );
 
+  const displayServices =
+    items.length > 0
+      ? items
+      : [
+          {
+            id: "poster-aadhaar",
+            section_type: "project" as const,
+            title: "Aadhaar Card Apply",
+            subtitle: "Cyber Cafe",
+            description:
+              "Online Aadhaar services, address/detail update guidance, and PVC print support.",
+            icon_name: "BadgeCheck",
+            image_url: "/images/service-aadhaar.jpg",
+            link_url: null,
+            meta: { group: "govt_cyber" },
+            sort_order: 1,
+            is_active: true,
+            created_at: "",
+            updated_at: "",
+          },
+          {
+            id: "poster-voter",
+            section_type: "project" as const,
+            title: "Voter Card Apply",
+            subtitle: "Cyber Cafe",
+            description:
+              "New voter registration, correction, and EPIC download online assistance.",
+            icon_name: "CheckCircle2",
+            image_url: "/images/service-voter.jpg",
+            link_url: null,
+            meta: { group: "govt_cyber" },
+            sort_order: 2,
+            is_active: true,
+            created_at: "",
+            updated_at: "",
+          },
+          {
+            id: "poster-pan",
+            section_type: "project" as const,
+            title: "PAN Card Apply",
+            subtitle: "Cyber Cafe",
+            description:
+              "New PAN card application, correction, and Aadhaar-PAN linking support.",
+            icon_name: "Briefcase",
+            image_url: "/images/service-pan.jpg",
+            link_url: null,
+            meta: { group: "govt_cyber" },
+            sort_order: 3,
+            is_active: true,
+            created_at: "",
+            updated_at: "",
+          },
+        ];
+
   return (
     <PublicShell>
       <EditorialPageHeader
@@ -49,7 +103,7 @@ export default async function ServicesPage({
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
           <ServiceCatalogClient
-            services={items}
+            services={displayServices}
             brandName={settings.brand_name}
             whatsapp={settings.whatsapp}
             initialQuery={q || ""}

@@ -369,7 +369,7 @@ function createInitialStore(): LocalDbShape {
         description:
           "Online Aadhaar services, address/detail update guidance, and PVC print support.",
         icon_name: "BadgeCheck",
-        image_url: null,
+        image_url: "/images/service-aadhaar.jpg",
         link_url: null,
         meta: { group: "govt_cyber" },
         sort_order: 6,
@@ -385,7 +385,7 @@ function createInitialStore(): LocalDbShape {
         description:
           "New voter registration, correction, and EPIC download online assistance.",
         icon_name: "CheckCircle2",
-        image_url: null,
+        image_url: "/images/service-voter.jpg",
         link_url: null,
         meta: { group: "govt_cyber" },
         sort_order: 7,
@@ -401,7 +401,7 @@ function createInitialStore(): LocalDbShape {
         description:
           "New PAN card application, correction, and Aadhaar-PAN linking support.",
         icon_name: "Briefcase",
-        image_url: null,
+        image_url: "/images/service-pan.jpg",
         link_url: null,
         meta: { group: "govt_cyber" },
         sort_order: 8,

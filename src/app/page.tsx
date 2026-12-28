@@ -273,46 +273,101 @@ export default async function HomePage() {
       )}
 
       {/* 04 — Cyber Cafe, Printing & Online Govt. Services */}
-      {projects.length > 0 && (
-        <section className="bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-            <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-3">
-                  <span className="mono-index text-xs font-medium text-accent">
-                    04
-                  </span>
-                  <span className="mono-index text-[11px] uppercase text-muted">
-                    Cyber Cafe &amp; Printing Desk
-                  </span>
+      {(() => {
+        const displayServices =
+          projects.length > 0
+            ? projects
+            : [
+                {
+                  id: "poster-aadhaar",
+                  section_type: "project" as const,
+                  title: "Aadhaar Card Apply",
+                  subtitle: "Cyber Cafe",
+                  description:
+                    "Online Aadhaar services, address/detail update guidance, and PVC print support.",
+                  icon_name: "BadgeCheck",
+                  image_url: "/images/service-aadhaar.jpg",
+                  link_url: null,
+                  meta: { group: "govt_cyber" },
+                  sort_order: 1,
+                  is_active: true,
+                  created_at: "",
+                  updated_at: "",
+                },
+                {
+                  id: "poster-voter",
+                  section_type: "project" as const,
+                  title: "Voter Card Apply",
+                  subtitle: "Cyber Cafe",
+                  description:
+                    "New voter registration, correction, and EPIC download online assistance.",
+                  icon_name: "CheckCircle2",
+                  image_url: "/images/service-voter.jpg",
+                  link_url: null,
+                  meta: { group: "govt_cyber" },
+                  sort_order: 2,
+                  is_active: true,
+                  created_at: "",
+                  updated_at: "",
+                },
+                {
+                  id: "poster-pan",
+                  section_type: "project" as const,
+                  title: "PAN Card Apply",
+                  subtitle: "Cyber Cafe",
+                  description:
+                    "New PAN card application, correction, and Aadhaar-PAN linking support.",
+                  icon_name: "Briefcase",
+                  image_url: "/images/service-pan.jpg",
+                  link_url: null,
+                  meta: { group: "govt_cyber" },
+                  sort_order: 3,
+                  is_active: true,
+                  created_at: "",
+                  updated_at: "",
+                },
+              ];
+        return (
+          <section className="bg-white">
+            <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+              <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                <div className="max-w-2xl">
+                  <div className="flex items-center gap-3">
+                    <span className="mono-index text-xs font-medium text-accent">
+                      04
+                    </span>
+                    <span className="mono-index text-[11px] uppercase text-muted">
+                      Cyber Cafe &amp; Printing Desk
+                    </span>
+                  </div>
+                  <h2 className="display-section mt-3 text-primary">
+                    {home.projects_heading || "Cyber Cafe, Printing & Online Services"}
+                  </h2>
+                  {home.projects_subtitle && (
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      {home.projects_subtitle}
+                    </p>
+                  )}
                 </div>
-                <h2 className="display-section mt-3 text-primary">
-                  {home.projects_heading || "Cyber Cafe, Printing & Online Services"}
-                </h2>
-                {home.projects_subtitle && (
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    {home.projects_subtitle}
-                  </p>
-                )}
+                <Link
+                  href="/services"
+                  className="editorial-link mono-index shrink-0 text-[11px] uppercase text-primary hover:text-accent"
+                >
+                  <span>All Services</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
-              <Link
-                href="/services"
-                className="editorial-link mono-index shrink-0 text-[11px] uppercase text-primary hover:text-accent"
-              >
-                <span>All Services</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
 
-            <ServiceCatalogClient
-              services={projects}
-              brandName={settings.brand_name}
-              whatsapp={settings.whatsapp}
-              compact
-            />
-          </div>
-        </section>
-      )}
+              <ServiceCatalogClient
+                services={displayServices}
+                brandName={settings.brand_name}
+                whatsapp={settings.whatsapp}
+                compact
+              />
+            </div>
+          </section>
+        );
+      })()}
 
       {/* 05 — Verified Student Voices (Editorial Pull-Quote Showcase) */}
       <section className="bg-paper hairline-t hairline-b">
