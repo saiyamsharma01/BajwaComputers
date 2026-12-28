@@ -105,47 +105,62 @@ export function HeroCarousel({
 
   if (sliders.length === 0) {
     return (
-      <section ref={heroRef} className="bg-primary text-white">
-        <div className="mx-auto flex min-h-[76svh] max-w-7xl flex-col justify-between px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="flex items-center justify-between pb-6 hairline-b-dark">
-            <span className="mono-index text-[11px] uppercase text-amber-300">
-              {settings.brand_name}
-            </span>
-            <span className="mono-index text-[11px] uppercase text-slate-300">
-              {settings.working_hours || "Batala · Punjab"}
-            </span>
-          </div>
+      <section ref={heroRef} className="relative bg-primary text-white">
+        <div className="relative min-h-[78svh] w-full sm:min-h-[84svh]">
+          <Image
+            src="/images/bajwa-storefront.jpg"
+            alt={`${settings.brand_name} storefront in Batala`}
+            fill
+            sizes="100vw"
+            className="object-cover object-[50%_24%] sm:object-[50%_26%]"
+            priority
+            fetchPriority="high"
+          />
+          <div className="photo-scrim-editorial absolute inset-0" aria-hidden="true" />
 
-          <div className="py-12">
-            <h1 data-hero-enter className="display-hero max-w-5xl text-white">
-              {homeContent.hero_fallback_heading ||
-                "Welcome To Bajwa Computer Institute In Batala"}
-            </h1>
-            <p
-              data-hero-enter
-              className="mt-6 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg"
-            >
-              {homeContent.hero_fallback_subtitle || settings.tagline}
-            </p>
-          </div>
+          <div className="relative mx-auto flex min-h-[78svh] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
+            <div className="flex items-center justify-between gap-4 pb-4 hairline-b-dark">
+              <span className="mono-index text-[11px] uppercase text-amber-300">
+                {settings.brand_name}
+              </span>
+              <span className="mono-index text-[11px] uppercase text-slate-200">
+                {settings.working_hours || "Batala, Punjab"}
+              </span>
+            </div>
 
-          <div
-            data-hero-enter
-            className="flex flex-wrap items-center gap-4 pt-6 hairline-t-dark"
-          >
-            <Link
-              href="/courses"
-              className="inline-flex min-h-[50px] items-center gap-2 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover"
-            >
-              <span>Explore Programs</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/check-result"
-              className="inline-flex min-h-[50px] items-center border border-white/30 px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-white hover:text-primary"
-            >
-              Check Result
-            </Link>
+            <div className="mt-auto grid gap-8 pt-20 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-8">
+                <h1 data-hero-enter className="display-hero text-balance text-white">
+                  {homeContent.hero_fallback_heading ||
+                    "Welcome To Bajwa Computer Institute In Batala"}
+                </h1>
+                <p
+                  data-hero-enter
+                  className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg"
+                >
+                  {homeContent.hero_fallback_subtitle || settings.tagline}
+                </p>
+              </div>
+
+              <div
+                data-hero-enter
+                className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-end"
+              >
+                <Link
+                  href="/courses"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover sm:w-auto lg:min-w-[230px]"
+                >
+                  <span>Explore Courses</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/check-result"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/40 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
+                >
+                  Check Result
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -184,7 +199,7 @@ export function HeroCarousel({
                 alt={slide.title}
                 fill
                 sizes="100vw"
-                className="object-cover object-center"
+                className="object-cover object-[50%_24%] sm:object-[50%_26%]"
                 priority={isFirst}
                 loading={isFirst ? undefined : "lazy"}
                 fetchPriority={isFirst ? "high" : "low"}

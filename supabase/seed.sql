@@ -96,7 +96,7 @@ insert into public.site_settings (
   footer_content = excluded.footer_content,
   seo_defaults = excluded.seo_defaults;
 
--- Hero Slider using Bajwa Computers' real center photo
+-- Flagship Hero Banner using Bajwa Computers' official storefront photo
 insert into public.hero_sliders (
   title, subtitle, badge_text, image_url,
   primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href,
@@ -104,26 +104,14 @@ insert into public.hero_sliders (
 ) values
 (
   'Welcome To Bajwa Computer Institute In Batala',
-  'Practical training in Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation at affordable fees.',
-  'Smart Lab+ Training',
-  '/images/campus-1.jpg',
+  'Practical training in Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation — plus digital services & accessories at South City Phase - 1, Umarpura.',
+  'ISO 9001-2015 Certified · Batala',
+  '/images/bajwa-storefront.jpg',
   'Explore Courses',
   '/courses',
   'Check Result',
   '/check-result',
   1,
-  true
-),
-(
-  'Your Learning Partner for Career-Ready Skills',
-  'Interactive e-learning classrooms, individual faculty attention, and verifiable online student results & employee ID checks.',
-  'Umarpura, Batala',
-  '/images/campus-2.jpg',
-  'Contact Us',
-  '/contact',
-  'Verify Employee',
-  '/verify-employee',
-  2,
   true
 );
 

@@ -198,13 +198,14 @@ select:user-invalid {
   scroll-snap-align: center;
 }
 
-/* Subtle photographic edge grain overlay (no heavy SVG or blobs) */
+/* Balanced photographic scrim: keeps upper storefront sign crisp while giving strong contrast to bottom editorial copy */
 .photo-scrim-editorial {
   background: linear-gradient(
     to top,
-    rgba(5, 28, 51, 0.92) 0%,
-    rgba(5, 28, 51, 0.56) 44%,
-    rgba(5, 28, 51, 0.22) 100%
+    rgba(5, 28, 51, 0.94) 0%,
+    rgba(5, 28, 51, 0.72) 34%,
+    rgba(5, 28, 51, 0.16) 62%,
+    rgba(5, 28, 51, 0.42) 100%
   );
 }
 
