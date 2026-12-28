@@ -25,6 +25,15 @@ export default async function ContactPage() {
   );
   const mapEmbed = safeHref(settings.map_embed_url);
   const mapLink = safeHref(settings.map_link_url);
+  const activeSocials = Object.entries(settings.socials ?? {})
+    .map(([key, url]) => ({
+      key,
+      label: key === "x" ? "X" : key.charAt(0).toUpperCase() + key.slice(1),
+      href: safeHref(url),
+    }))
+    .filter((entry): entry is { key: string; label: string; href: string } =>
+      Boolean(entry.href)
+    );
 
   return (
     <PublicShell>
@@ -105,6 +114,28 @@ export default async function ContactPage() {
                     </dt>
                     <dd className="mt-1.5 text-base text-ink">
                       {settings.working_hours}
+                    </dd>
+                  </div>
+                )}
+
+                {activeSocials.length > 0 && (
+                  <div className="py-5">
+                    <dt className="mono-index text-[10px] uppercase text-accent">
+                      Social
+                    </dt>
+                    <dd className="mt-2 flex flex-wrap gap-5">
+                      {activeSocials.map((social) => (
+                        <a
+                          key={social.key}
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="editorial-link text-sm font-semibold text-primary hover:text-accent"
+                        >
+                          <span>{social.label}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ))}
                     </dd>
                   </div>
                 )}

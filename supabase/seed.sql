@@ -41,7 +41,7 @@ insert into public.site_settings (
   'Mon - Sat: 8:00 AM - 7:00 PM',
   'https://maps.google.com/maps?q=South%20City%20Phase%201%20Umarpura%20Batala%20Punjab%20143505&t=&z=15&ie=UTF8&iwloc=&output=embed',
   'https://maps.google.com/?q=South+City+Phase+1+Umarpura+Batala+Punjab+143505',
-  '{"facebook":"https://www.facebook.com/bajwacomputers.in/","instagram":"https://www.instagram.com/bajwa.computers"}'::jsonb,
+  '{"facebook":"https://www.facebook.com/bajwacomputers.in/","instagram":"https://www.instagram.com/bajwa_computers/"}'::jsonb,
   '{"primary":"#051c33","primary_hover":"#0d2e4f","accent":"#d97706","accent_hover":"#b45309","surface":"#f8fafc","ink":"#0f172a"}'::jsonb,
   '{
     "hero_fallback_heading": "Welcome To Bajwa Computer Institute In Batala",

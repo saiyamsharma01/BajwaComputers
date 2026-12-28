@@ -70,7 +70,7 @@ function createInitialStore(): LocalDbShape {
         "https://maps.google.com/?q=South+City+Phase+1+Umarpura+Batala+Punjab+143505",
       socials: {
         facebook: "https://www.facebook.com/bajwacomputers.in/",
-        instagram: "https://www.instagram.com/bajwa.computers",
+        instagram: "https://www.instagram.com/bajwa_computers/",
       },
       theme_colors: {
         primary: "#051c33",
