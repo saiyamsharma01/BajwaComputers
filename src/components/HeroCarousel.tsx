@@ -1,9 +1,11 @@
 "use client";
 
+import gsap from "gsap";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MOTION } from "@/lib/motion/tokens";
 import { safeHref } from "@/lib/utils";
 import type { HeroSlider, HomeContent, SiteSettings } from "@/types/db";
 
@@ -16,6 +18,7 @@ export function HeroCarousel({
   homeContent: HomeContent;
   settings: SiteSettings;
 }) {
+  const heroRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [statusText, setStatusText] = useState("");
@@ -36,6 +39,30 @@ export function HeroCarousel({
     },
     [sliders.length]
   );
+
+  // Entrance timeline on mount (never traps text invisible on reduced motion)
+  useEffect(() => {
+    const root = heroRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const targets = root.querySelectorAll("[data-hero-enter]");
+        if (targets.length === 0) return;
+        gsap.from(targets, {
+          y: 28,
+          opacity: 0,
+          duration: MOTION.durationReveal,
+          stagger: 0.08,
+          ease: MOTION.easeMask,
+          clearProps: "transform,opacity",
+        });
+      });
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -72,84 +99,53 @@ export function HeroCarousel({
         }
         return next;
       });
-    }, 6500);
+    }, 7000);
     return () => window.clearInterval(id);
   }, [sliders.length]);
 
   if (sliders.length === 0) {
     return (
-      <section className="relative overflow-hidden bg-primary text-white">
-        <div className="bg-grid-pattern absolute inset-0 opacity-60" aria-hidden="true" />
-        <div
-          className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent/20 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12 lg:items-center lg:px-8">
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-amber-200">
-              <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{settings.brand_name}</span>
-            </div>
-            <h1 className="mt-6 text-balance font-serif text-4xl font-normal leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              {homeContent.hero_fallback_heading ||
-                "Build practical digital skills for your career"}
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-              {homeContent.hero_fallback_subtitle || settings.tagline}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/courses"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-              >
-                <span>Explore Courses</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/check-result"
-                className="inline-flex min-h-[48px] items-center rounded-lg border border-white/25 bg-white/5 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/15"
-              >
-                Check Result
-              </Link>
-            </div>
+      <section ref={heroRef} className="bg-primary text-white">
+        <div className="mx-auto flex min-h-[76svh] max-w-7xl flex-col justify-between px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <div className="flex items-center justify-between pb-6 hairline-b-dark">
+            <span className="mono-index text-[11px] uppercase text-amber-300">
+              {settings.brand_name}
+            </span>
+            <span className="mono-index text-[11px] uppercase text-slate-300">
+              {settings.working_hours || "Batala · Punjab"}
+            </span>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-200">
-                Quick Access
-              </h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <Link
-                  href="/courses"
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-4 py-3.5 text-sm font-medium text-white transition-colors hover:bg-white/20"
-                >
-                  <span>Browse All Training Programs</span>
-                  <ArrowRight className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/check-result"
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-4 py-3.5 text-sm font-medium text-white transition-colors hover:bg-white/20"
-                >
-                  <span>Student Result &amp; PDF Marksheet</span>
-                  <ArrowRight className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/verify-employee"
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-4 py-3.5 text-sm font-medium text-white transition-colors hover:bg-white/20"
-                >
-                  <span>Verify Employee Credentials</span>
-                  <ArrowRight className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-4 py-3.5 text-sm font-medium text-white transition-colors hover:bg-white/20"
-                >
-                  <span>Enquire About Upcoming Batches</span>
-                  <ArrowRight className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+          <div className="py-12">
+            <h1 data-hero-enter className="display-hero max-w-5xl text-white">
+              {homeContent.hero_fallback_heading ||
+                "Welcome To Bajwa Computer Institute In Batala"}
+            </h1>
+            <p
+              data-hero-enter
+              className="mt-6 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg"
+            >
+              {homeContent.hero_fallback_subtitle || settings.tagline}
+            </p>
+          </div>
+
+          <div
+            data-hero-enter
+            className="flex flex-wrap items-center gap-4 pt-6 hairline-t-dark"
+          >
+            <Link
+              href="/courses"
+              className="inline-flex min-h-[50px] items-center gap-2 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover"
+            >
+              <span>Explore Programs</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/check-result"
+              className="inline-flex min-h-[50px] items-center border border-white/30 px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-white hover:text-primary"
+            >
+              Check Result
+            </Link>
           </div>
         </div>
       </section>
@@ -158,9 +154,10 @@ export function HeroCarousel({
 
   return (
     <section
-      className="relative overflow-hidden bg-primary text-white"
+      ref={heroRef}
+      className="relative bg-primary text-white"
       aria-roledescription="carousel"
-      aria-label="Featured announcements"
+      aria-label="Featured Bajwa Computers highlights"
     >
       <div
         ref={trackRef}
@@ -173,70 +170,85 @@ export function HeroCarousel({
           const primaryHref = safeHref(slide.primary_cta_href);
           const secondaryHref = safeHref(slide.secondary_cta_href);
           const isFirst = idx === 0;
+
           return (
             <div
               key={slide.id}
               role="group"
               aria-roledescription="slide"
               aria-label={`${idx + 1} of ${sliders.length}`}
-              className="carousel-slide relative min-h-[460px] w-full sm:min-h-[540px]"
+              className="carousel-slide relative min-h-[78svh] w-full sm:min-h-[84svh]"
             >
               <Image
                 src={slide.image_url}
                 alt={slide.title}
                 fill
                 sizes="100vw"
-                className="object-cover"
+                className="object-cover object-center"
                 priority={isFirst}
                 loading={isFirst ? undefined : "lazy"}
                 fetchPriority={isFirst ? "high" : "low"}
               />
-              <div
-                className="absolute inset-0 bg-gradient-to-r from-primary/92 via-primary/75 to-primary/30"
-                aria-hidden="true"
-              />
-              <div className="relative mx-auto flex min-h-[460px] max-w-7xl flex-col justify-center px-4 py-16 sm:min-h-[540px] sm:px-6 lg:px-8">
-                <div className="max-w-2xl">
-                  {slide.badge_text && (
-                    <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-200">
-                      {slide.badge_text}
-                    </span>
-                  )}
-                  {isFirst ? (
-                    <h1 className="mt-5 text-balance font-serif text-4xl leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                      {slide.title}
-                    </h1>
-                  ) : (
-                    <h2 className="mt-5 text-balance font-serif text-4xl leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                      {slide.title}
-                    </h2>
-                  )}
-                  {slide.subtitle && (
-                    <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                      {slide.subtitle}
-                    </p>
-                  )}
-                  {(primaryHref || secondaryHref) && (
-                    <div className="mt-8 flex flex-wrap gap-3">
-                      {primaryHref && slide.primary_cta_label && (
-                        <Link
-                          href={primaryHref}
-                          className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-                        >
-                          <span>{slide.primary_cta_label}</span>
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                      )}
-                      {secondaryHref && slide.secondary_cta_label && (
-                        <Link
-                          href={secondaryHref}
-                          className="inline-flex min-h-[48px] items-center rounded-lg border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/20"
-                        >
-                          {slide.secondary_cta_label}
-                        </Link>
-                      )}
-                    </div>
-                  )}
+              <div className="photo-scrim-editorial absolute inset-0" aria-hidden="true" />
+
+              <div className="relative mx-auto flex min-h-[78svh] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
+                {/* Top Hairline Masthead */}
+                <div className="flex items-center justify-between gap-4 pb-4 hairline-b-dark">
+                  <span className="mono-index text-[11px] uppercase text-amber-300">
+                    {slide.badge_text || settings.brand_name}
+                  </span>
+                  <span className="mono-index text-[11px] uppercase text-slate-200">
+                    {settings.working_hours || "Batala, Punjab"}
+                  </span>
+                </div>
+
+                {/* Bottom-Anchored Editorial Composition */}
+                <div className="mt-auto grid gap-8 pt-20 lg:grid-cols-12 lg:items-end">
+                  <div className="lg:col-span-8">
+                    {isFirst ? (
+                      <h1
+                        data-hero-enter
+                        className="display-hero text-balance text-white"
+                      >
+                        {slide.title}
+                      </h1>
+                    ) : (
+                      <h2 className="display-hero text-balance text-white">
+                        {slide.title}
+                      </h2>
+                    )}
+                    {slide.subtitle && (
+                      <p
+                        data-hero-enter={isFirst ? true : undefined}
+                        className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg"
+                      >
+                        {slide.subtitle}
+                      </p>
+                    )}
+                  </div>
+
+                  <div
+                    data-hero-enter={isFirst ? true : undefined}
+                    className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-end"
+                  >
+                    {primaryHref && slide.primary_cta_label && (
+                      <Link
+                        href={primaryHref}
+                        className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover sm:w-auto lg:min-w-[230px]"
+                      >
+                        <span>{slide.primary_cta_label}</span>
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
+                    {secondaryHref && slide.secondary_cta_label && (
+                      <Link
+                        href={secondaryHref}
+                        className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/40 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
+                      >
+                        {slide.secondary_cta_label}
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -244,48 +256,52 @@ export function HeroCarousel({
         })}
       </div>
 
+      {/* Bottom Slide Control Bar */}
       {sliders.length > 1 && (
-        <>
-          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-between px-3 sm:px-6">
-            <button
-              type="button"
-              onClick={() => scrollToSlide(activeIndex - 1)}
-              aria-label="Previous slide"
-              className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-primary/70 text-white backdrop-blur transition-colors hover:bg-primary"
-            >
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSlide(activeIndex + 1)}
-              aria-label="Next slide"
-              className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-primary/70 text-white backdrop-blur transition-colors hover:bg-primary"
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
+        <div className="bg-primary text-white hairline-t-dark">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-4">
+              <span className="mono-index text-xs text-amber-300">
+                0{activeIndex + 1} / 0{sliders.length}
+              </span>
+              <div className="hidden items-center gap-2 sm:flex" role="tablist" aria-label="Choose slide">
+                {sliders.map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => scrollToSlide(idx)}
+                    aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
+                    aria-current={idx === activeIndex ? "true" : undefined}
+                    className={`h-[2px] transition-all ${
+                      idx === activeIndex
+                        ? "w-12 bg-accent"
+                        : "w-6 bg-white/30 hover:bg-white/60"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
 
-          <nav
-            aria-label="Choose a slide"
-            className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2"
-          >
-            {sliders.map((slide, idx) => {
-              const active = idx === activeIndex;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => scrollToSlide(idx)}
-                  aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
-                  aria-current={active ? "true" : undefined}
-                  className={`h-3 rounded-full border border-white/50 transition-all ${
-                    active ? "w-8 bg-accent border-accent" : "w-3 bg-white/40 hover:bg-white/75"
-                  }`}
-                />
-              );
-            })}
-          </nav>
-        </>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollToSlide(activeIndex - 1)}
+                aria-label="Previous slide"
+                className="grid h-10 w-10 place-items-center border border-white/20 text-white transition-colors hover:border-accent hover:text-accent"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSlide(activeIndex + 1)}
+                aria-label="Next slide"
+                className="grid h-10 w-10 place-items-center border border-white/20 text-white transition-colors hover:border-accent hover:text-accent"
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <p className="visually-hidden" role="status" aria-live="polite">

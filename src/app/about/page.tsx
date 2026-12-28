@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Award, ArrowRight } from "lucide-react";
+import { ArrowUpRight, Award } from "lucide-react";
 import { DynamicIcon } from "@/components/DynamicIcon";
+import { EditorialPageHeader } from "@/components/EditorialPageHeader";
+import {
+  ApertureFrame,
+  EditorialReveal,
+  StaggerGroup,
+} from "@/components/motion/MotionPrimitives";
 import { PublicShell } from "@/components/PublicShell";
 import {
   getCertificates,
@@ -36,222 +42,248 @@ export default async function AboutPage() {
 
   return (
     <PublicShell>
-      {/* Page Hero */}
-      <section className="bg-primary text-white">
-        <div className="bg-grid-pattern">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-              About
-            </p>
-            <h1 className="mt-3 max-w-3xl font-serif text-4xl text-white sm:text-5xl">
-              {about.hero_title || `About ${settings.brand_name}`}
-            </h1>
-            {about.hero_subtitle && (
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                {about.hero_subtitle}
+      <EditorialPageHeader
+        index="01"
+        kicker="About the Institute"
+        title="Your Learning"
+        italicWord="Partner"
+        subtitle={about.hero_subtitle}
+        tone="paper"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
+      />
+
+      {/* Story & Smart Lab+ Methodology */}
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <EditorialReveal className="lg:col-span-6">
+              <span className="mono-index text-[11px] uppercase text-accent">
+                Story
+              </span>
+              <h2 className="display-section mt-3 text-primary">
+                {about.story_heading || settings.brand_name}
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-ink/80">
+                {about.story_body}
               </p>
-            )}
+            </EditorialReveal>
+
+            <EditorialReveal
+              delay={0.08}
+              className="border-t border-rule pt-8 lg:col-span-6 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0"
+            >
+              <span className="mono-index text-[11px] uppercase text-accent">
+                Methodology
+              </span>
+              <h2 className="display-section mt-3 text-primary">
+                {about.mission_heading || "Smart Lab+"}
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-ink/80">
+                {about.mission_body}
+              </p>
+            </EditorialReveal>
           </div>
         </div>
       </section>
 
-      {/* Story & Mission */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-8">
-            <h2 className="font-serif text-3xl text-primary">
-              {about.story_heading || "Our Story"}
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
-              {about.story_body ||
-                "Update your institute story anytime from Admin → Site Settings."}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-surface p-8">
-            <h2 className="font-serif text-3xl text-primary">
-              {about.mission_heading || "Our Mission"}
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
-              {about.mission_body ||
-                "Update your institute mission anytime from Admin → Site Settings."}
-            </p>
-          </div>
-        </div>
-
-        {pillars.length > 0 && (
-          <div className="mt-12 grid gap-6 sm:grid-cols-3">
-            {pillars.map((pillar) => (
-              <article
-                key={pillar.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6"
-              >
-                <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent/10 text-accent">
-                  <DynamicIcon name={pillar.icon_name} className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-ink">
-                  {pillar.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {pillar.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Faculty */}
-      <section className="border-t border-slate-200 bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
-              Team
-            </p>
-            <h2 className="mt-3 font-serif text-3xl text-primary sm:text-4xl">
-              Faculty &amp; Instructors
-            </h2>
-          </div>
-
-          {faculty.length === 0 ? (
-            <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-600">
-              Faculty profiles will appear here once added in{" "}
-              <strong>Admin → Faculty</strong>.
+      {/* Four Pillars (Mission, Philosophy, Vision, Strategy) */}
+      {pillars.length > 0 && (
+        <section className="bg-primary text-white">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+            <div className="mb-10 flex items-center gap-3">
+              <span className="mono-index text-xs text-amber-300">02</span>
+              <span className="mono-index text-[11px] uppercase text-slate-300">
+                Foundations
+              </span>
             </div>
-          ) : (
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {faculty.map((member) => (
+            <StaggerGroup className="grid divide-y divide-white/12 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
+              {pillars.map((pillar, idx) => (
                 <article
-                  key={member.id}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                  key={pillar.id}
+                  data-stagger-item
+                  className="py-8 sm:pr-8 lg:border-r lg:border-white/12 lg:px-7 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
                 >
-                  <div className="relative h-56 bg-slate-100">
-                    {member.photo_url ? (
-                      <Image
-                        src={member.photo_url}
-                        alt={member.full_name}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                        className="object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="grid h-full w-full place-items-center bg-primary/5 font-serif text-4xl text-primary">
-                        {member.full_name.slice(0, 1)}
-                      </div>
-                    )}
+                  <div className="flex items-center justify-between text-amber-300">
+                    <DynamicIcon name={pillar.icon_name} className="h-5 w-5" />
+                    <span className="mono-index text-[11px] text-slate-400">
+                      0{idx + 1}
+                    </span>
                   </div>
-                  <div className="p-6">
-                    <h3 className="text-lg font-bold text-ink">
-                      {member.full_name}
-                    </h3>
-                    <p className="text-sm font-semibold text-accent">
-                      {member.designation}
-                    </p>
-                    {(member.qualifications || member.experience_years) && (
-                      <p className="mt-2 text-xs font-medium text-slate-500">
+                  <h3 className="font-display mt-6 text-2xl text-white">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                    {pillar.description}
+                  </p>
+                </article>
+              ))}
+            </StaggerGroup>
+          </div>
+        </section>
+      )}
+
+      {/* Real Center Visual Spread */}
+      <section className="bg-paper hairline-b">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 sm:px-6 md:grid-cols-12 md:py-20 lg:px-8">
+          <div className="md:col-span-7">
+            <ApertureFrame className="relative aspect-[16/10] overflow-hidden bg-white">
+              <Image
+                src="/images/campus-1.jpg"
+                alt={`${settings.brand_name} main desk`}
+                fill
+                sizes="(max-width: 768px) 100vw, 58vw"
+                className="object-cover"
+                loading="lazy"
+              />
+            </ApertureFrame>
+          </div>
+          <div className="flex flex-col justify-between md:col-span-5">
+            <ApertureFrame className="relative aspect-[16/10] overflow-hidden bg-white">
+              <Image
+                src="/images/campus-2.jpg"
+                alt={`${settings.brand_name} student counter`}
+                fill
+                sizes="(max-width: 768px) 100vw, 40vw"
+                className="object-cover"
+                loading="lazy"
+              />
+            </ApertureFrame>
+            <p className="mt-6 text-sm leading-relaxed text-muted">
+              Visit us at{" "}
+              <strong className="font-semibold text-ink">
+                {settings.address}
+              </strong>{" "}
+              during {settings.working_hours}.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Faculty & Certifications */}
+      {(faculty.length > 0 || certificates.length > 0) && (
+        <section className="bg-white">
+          <div className="mx-auto max-w-7xl space-y-20 px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+            {faculty.length > 0 && (
+              <div>
+                <div className="mb-10 flex items-center gap-3">
+                  <span className="mono-index text-xs text-accent">03</span>
+                  <span className="mono-index text-[11px] uppercase text-muted">
+                    Faculty &amp; Instructors
+                  </span>
+                </div>
+                <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                  {faculty.map((member) => (
+                    <article key={member.id} className="group">
+                      <div className="relative aspect-[4/3] overflow-hidden bg-paper">
+                        {member.photo_url ? (
+                          <Image
+                            src={member.photo_url}
+                            alt={member.full_name}
+                            fill
+                            sizes="(max-width: 640px) 100vw, 33vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="grid h-full w-full place-items-center font-display text-5xl text-primary">
+                            {member.full_name.slice(0, 1)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="pt-4 hairline-b pb-4">
+                        <h3 className="font-display text-2xl text-primary">
+                          {member.full_name}
+                        </h3>
+                        <p className="mono-index mt-0.5 text-[11px] uppercase text-accent">
+                          {member.designation}
+                        </p>
+                        {(member.qualifications || member.experience_years) && (
+                          <p className="mt-2 text-xs text-muted">
+                            {[
+                              member.qualifications,
+                              member.experience_years
+                                ? `${member.experience_years}+ yrs experience`
+                                : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        )}
+                        {member.bio && (
+                          <p className="mt-2.5 text-sm leading-relaxed text-ink/80">
+                            {member.bio}
+                          </p>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {certificates.length > 0 && (
+              <div>
+                <div className="mb-10 flex items-center gap-3">
+                  <span className="mono-index text-xs text-accent">04</span>
+                  <span className="mono-index text-[11px] uppercase text-muted">
+                    Certifications &amp; Accreditations
+                  </span>
+                </div>
+                <div className="divide-y divide-rule hairline-t hairline-b">
+                  {certificates.map((cert) => (
+                    <article
+                      key={cert.id}
+                      className="grid gap-4 py-6 sm:grid-cols-12 sm:items-center"
+                    >
+                      <div className="flex items-center gap-3 sm:col-span-5">
+                        <Award
+                          className="h-5 w-5 shrink-0 text-accent"
+                          aria-hidden="true"
+                        />
+                        <h3 className="font-display text-2xl text-primary">
+                          {cert.title}
+                        </h3>
+                      </div>
+                      <p className="text-sm text-muted sm:col-span-4">
+                        {cert.issuer}
+                        {cert.description ? ` — ${cert.description}` : ""}
+                      </p>
+                      <p className="mono-index text-[11px] uppercase text-muted sm:col-span-3 sm:text-right">
                         {[
-                          member.qualifications,
-                          member.experience_years
-                            ? `${member.experience_years}+ yrs experience`
+                          cert.certificate_code,
+                          cert.issued_date
+                            ? formatDateDisplay(cert.issued_date)
                             : "",
                         ]
                           .filter(Boolean)
-                          .join(" • ")}
+                          .join(" · ")}
                       </p>
-                    )}
-                    {member.bio && (
-                      <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                        {member.bio}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Certifications & Accreditations */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
-            Recognition
-          </p>
-          <h2 className="mt-3 font-serif text-3xl text-primary sm:text-4xl">
-            Certifications &amp; Accreditations
-          </h2>
-        </div>
-
-        {certificates.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-surface p-8 text-sm text-slate-600">
-            Institute certifications and accreditation documents will appear here
-            once published in <strong>Admin → Certificates</strong>.
-          </div>
-        ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {certificates.map((cert) => (
-              <article
-                key={cert.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
-              >
-                {cert.image_url ? (
-                  <div className="relative h-48 bg-slate-100">
-                    <Image
-                      src={cert.image_url}
-                      alt={cert.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 33vw"
-                      className="object-contain p-3"
-                      loading="lazy"
-                    />
-                  </div>
-                ) : (
-                  <div className="grid h-36 place-items-center bg-surface text-primary">
-                    <Award className="h-10 w-10 text-accent" aria-hidden="true" />
-                  </div>
-                )}
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-ink">{cert.title}</h3>
-                  {cert.issuer && (
-                    <p className="mt-1 text-sm font-medium text-primary">
-                      {cert.issuer}
-                    </p>
-                  )}
-                  {(cert.certificate_code || cert.issued_date) && (
-                    <p className="mt-2 text-xs text-slate-500">
-                      {[
-                        cert.certificate_code ? `Ref: ${cert.certificate_code}` : "",
-                        cert.issued_date ? formatDateDisplay(cert.issued_date) : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" • ")}
-                    </p>
-                  )}
-                  {cert.description && (
-                    <p className="mt-3 text-sm text-slate-600">
-                      {cert.description}
-                    </p>
-                  )}
+                    </article>
+                  ))}
                 </div>
-              </article>
-            ))}
+              </div>
+            )}
           </div>
-        )}
+        </section>
+      )}
 
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary px-8 py-8 text-white">
+      {/* Closing CTA */}
+      <section className="bg-paper-deep hairline-t">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6 lg:px-8">
           <div>
-            <h2 className="font-serif text-2xl">Explore our training catalog</h2>
-            <p className="mt-1 text-sm text-slate-200">
-              See durations, syllabi, and batch enquiry options for every course.
+            <h2 className="display-section text-primary">
+              Explore our training programs
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              Review durations, module syllabi, and batch enquiry options.
             </p>
           </div>
           <Link
             href="/courses"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
+            className="inline-flex min-h-[50px] items-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent"
           >
             <span>Browse Courses</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </section>

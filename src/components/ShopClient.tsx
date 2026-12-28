@@ -33,7 +33,7 @@ export function AddToCartButton({
           stockQty: product.stock_qty,
         })
       }
-      className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-slate-300 ${
+      className={`inline-flex min-h-[44px] items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:bg-slate-300 ${
         fullWidth ? "w-full" : ""
       }`}
     >
@@ -143,7 +143,7 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
   return (
     <section
       id="order-request"
-      className="mb-12 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm sm:p-8"
+      className="mb-12 border border-rule bg-paper p-6 sm:p-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
@@ -298,7 +298,7 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
             <button
               type="submit"
               disabled={submitting || items.length === 0}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent-hover disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               <span>{submitting ? "Submitting..." : "Submit Order Request"}</span>

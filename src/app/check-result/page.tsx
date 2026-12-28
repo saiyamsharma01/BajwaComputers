@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EditorialPageHeader } from "@/components/EditorialPageHeader";
 import { PublicShell } from "@/components/PublicShell";
 import { ResultCheckerClient } from "@/components/ResultCheckerClient";
 import { getSiteSettings } from "@/lib/db/queries";
@@ -16,25 +17,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function CheckResultPage() {
   return (
     <PublicShell>
-      <section className="bg-primary text-white">
-        <div className="bg-grid-pattern">
-          <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-              Student Portal
-            </p>
-            <h1 className="mt-3 font-serif text-4xl text-white sm:text-5xl">
-              Check Exam Result
-            </h1>
-            <p className="mt-3 text-base text-slate-200">
-              Enter your roll number and exact date of birth to view your published
-              result and download the PDF marksheet.
-            </p>
-          </div>
-        </div>
-      </section>
+      <EditorialPageHeader
+        index="05"
+        kicker="Student Records Portal"
+        title="Check Exam"
+        italicWord="Result"
+        subtitle="Enter your roll number and exact date of birth to view your published marksheet and download an official PDF copy."
+        tone="ink"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Check Result" }]}
+      />
 
-      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <ResultCheckerClient />
+      <section className="bg-paper">
+        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+          <ResultCheckerClient />
+        </div>
       </section>
     </PublicShell>
   );

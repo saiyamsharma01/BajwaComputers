@@ -48,7 +48,7 @@ export function EmployeeVerifierClient() {
       <search>
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+          className="border border-rule bg-paper-soft p-6 sm:p-8"
         >
           <div className="visually-hidden" aria-hidden="true">
             <label htmlFor="emp-website">Website</label>
@@ -71,14 +71,14 @@ export function EmployeeVerifierClient() {
                 placeholder="e.g. BC-EMP-001"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
-                className="min-h-[48px] rounded-lg border border-slate-300 px-3.5 text-base text-ink focus:border-primary focus:outline-none"
+                className="min-h-[48px] border border-rule bg-white px-3.5 text-base text-ink focus:border-primary focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent disabled:opacity-60"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -103,9 +103,9 @@ export function EmployeeVerifierClient() {
       {employee && (
         <article
           aria-live="polite"
-          className="flex flex-col items-center gap-6 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-md sm:flex-row sm:text-left"
+          className="flex flex-col items-center gap-6 border border-rule bg-paper p-8 text-center sm:flex-row sm:text-left"
         >
-          <div className="grid h-28 w-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-slate-200 bg-surface">
+          <div className="grid h-28 w-28 shrink-0 place-items-center overflow-hidden border border-rule bg-white">
             {employee.photo_url ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img

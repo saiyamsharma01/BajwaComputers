@@ -50,7 +50,7 @@ export function ResultCheckerClient() {
       <search>
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+          className="border border-rule bg-white p-6 sm:p-8"
         >
           <div className="visually-hidden" aria-hidden="true">
             <label htmlFor="res-website">Website</label>
@@ -73,7 +73,7 @@ export function ResultCheckerClient() {
                 placeholder="e.g. BC-2026-001"
                 value={rollNumber}
                 onChange={(e) => setRollNumber(e.target.value)}
-                className="min-h-[48px] rounded-lg border border-slate-300 px-3.5 text-base text-ink focus:border-primary focus:outline-none"
+                className="min-h-[48px] border border-rule bg-white px-3.5 text-base text-ink focus:border-primary focus:outline-none"
               />
             </div>
 
@@ -88,7 +88,7 @@ export function ResultCheckerClient() {
                 required
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
-                className="min-h-[48px] rounded-lg border border-slate-300 px-3.5 text-base text-ink focus:border-primary focus:outline-none"
+                className="min-h-[48px] border border-rule bg-white px-3.5 text-base text-ink focus:border-primary focus:outline-none"
               />
             </div>
           </div>
@@ -101,7 +101,7 @@ export function ResultCheckerClient() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent disabled:opacity-60"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -123,7 +123,7 @@ export function ResultCheckerClient() {
       {result && (
         <article
           aria-live="polite"
-          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md"
+          className="overflow-hidden border border-rule bg-white"
         >
           <div className="flex flex-wrap items-center justify-between gap-4 bg-primary px-6 py-5 text-white">
             <div>
@@ -139,7 +139,7 @@ export function ResultCheckerClient() {
             {result.pdf_token && (
               <a
                 href={`/api/results/pdf?token=${encodeURIComponent(result.pdf_token)}`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
+                className="inline-flex min-h-[44px] items-center gap-2 bg-accent px-5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent-hover"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>Download PDF</span>
@@ -197,7 +197,7 @@ export function ResultCheckerClient() {
               </dl>
             </div>
 
-            <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200">
+            <div className="mt-6 overflow-x-auto border border-rule">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <thead className="bg-surface">
                   <tr>

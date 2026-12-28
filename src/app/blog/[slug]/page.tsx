@@ -62,73 +62,76 @@ export default async function BlogPostPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Blog</span>
-        </Link>
+      <article className="bg-white">
+        <div className="bg-paper hairline-b">
+          <div className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 lg:px-8">
+            <Link
+              href="/blog"
+              className="editorial-link mono-index text-[11px] uppercase text-muted hover:text-primary"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to Journal</span>
+            </Link>
 
-        <header className="mt-6">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
-            <span>{formatDateDisplay(post.published_at || post.created_at)}</span>
-            <span>•</span>
-            <span>{estimateReadingTime(post.content_markdown)}</span>
-            {post.author_name && (
-              <>
-                <span>•</span>
-                <span>By {post.author_name}</span>
-              </>
+            <div className="mono-index mt-8 flex flex-wrap items-center gap-3 text-[11px] uppercase text-muted">
+              <span>{formatDateDisplay(post.published_at || post.created_at)}</span>
+              <span>·</span>
+              <span>{estimateReadingTime(post.content_markdown)}</span>
+              {post.author_name && (
+                <>
+                  <span>·</span>
+                  <span>By {post.author_name}</span>
+                </>
+              )}
+            </div>
+
+            <h1 className="display-hero mt-4 text-primary">{post.title}</h1>
+            {post.excerpt && (
+              <p className="mt-5 text-lg leading-relaxed text-muted">
+                {post.excerpt}
+              </p>
             )}
           </div>
-          <h1 className="mt-3 font-serif text-4xl leading-tight text-primary sm:text-5xl">
-            {post.title}
-          </h1>
-          {post.excerpt && (
-            <p className="mt-4 text-lg leading-relaxed text-slate-600">
-              {post.excerpt}
-            </p>
-          )}
-        </header>
-
-        {post.cover_image_url && (
-          <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-            <Image
-              src={post.cover_image_url}
-              alt={post.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 768px"
-              className="object-cover"
-              priority
-              fetchPriority="high"
-            />
-          </div>
-        )}
-
-        <div className="prose-article mt-10">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeSanitize]}
-          >
-            {post.content_markdown}
-          </ReactMarkdown>
         </div>
 
-        {post.tags && post.tags.length > 0 && (
-          <div className="mt-10 flex flex-wrap gap-2 border-t border-slate-200 pt-6">
-            {post.tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/blog?q=${encodeURIComponent(tag)}`}
-                className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-primary ring-1 ring-slate-200 hover:bg-slate-100"
-              >
-                #{tag}
-              </Link>
-            ))}
+        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+          {post.cover_image_url && (
+            <div className="relative mb-10 aspect-[16/9] overflow-hidden bg-paper">
+              <Image
+                src={post.cover_image_url}
+                alt={post.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="object-cover"
+                priority
+                fetchPriority="high"
+              />
+            </div>
+          )}
+
+          <div className="prose-article">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeSanitize]}
+            >
+              {post.content_markdown}
+            </ReactMarkdown>
           </div>
-        )}
+
+          {post.tags && post.tags.length > 0 && (
+            <div className="mt-12 flex flex-wrap gap-3 pt-6 hairline-t">
+              {post.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/blog?q=${encodeURIComponent(tag)}`}
+                  className="mono-index border border-rule bg-paper-soft px-3 py-1.5 text-[11px] uppercase text-primary hover:border-primary"
+                >
+                  #{tag}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </article>
     </PublicShell>
   );

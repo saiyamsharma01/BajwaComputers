@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, GraduationCap } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { EditorialPageHeader } from "@/components/EditorialPageHeader";
+import { StaggerGroup } from "@/components/motion/MotionPrimitives";
 import { PublicShell } from "@/components/PublicShell";
 import { getCourses, getSiteSettings } from "@/lib/db/queries";
 import { formatCurrency } from "@/lib/utils";
@@ -34,35 +35,26 @@ export default async function CoursesPage({
 
   return (
     <PublicShell>
-      <section className="bg-primary text-white">
-        <div className="bg-grid-pattern">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-              Training Programs
-            </p>
-            <h1 className="mt-3 font-serif text-4xl text-white sm:text-5xl">
-              Courses &amp; Services
-            </h1>
-            <p className="mt-4 max-w-2xl text-base text-slate-200 sm:text-lg">
-              Select any program to review its duration, fee information, complete
-              syllabus, and batch enquiry form.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+      <EditorialPageHeader
+        index="02"
+        kicker="Training Catalog"
+        title="Courses &"
+        italicWord="Programs"
+        subtitle="Select any program to review its duration, fee information, full module syllabus, and batch enquiry desk."
+        tone="ink"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Courses" }]}
+      >
         {categories.length > 0 && (
           <nav
             aria-label="Filter courses by category"
-            className="mb-8 flex flex-wrap gap-2"
+            className="flex flex-wrap gap-2"
           >
             <Link
               href="/courses"
-              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+              className={`mono-index px-4 py-2 text-[11px] uppercase transition-colors ${
                 !category
-                  ? "bg-primary text-white"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "bg-accent text-white"
+                  : "border border-white/25 text-slate-200 hover:border-white hover:text-white"
               }`}
             >
               All ({allCourses.length})
@@ -73,10 +65,10 @@ export default async function CoursesPage({
                 <Link
                   key={cat}
                   href={`/courses?category=${encodeURIComponent(cat)}`}
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`mono-index px-4 py-2 text-[11px] uppercase transition-colors ${
                     active
-                      ? "bg-primary text-white"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "bg-accent text-white"
+                      : "border border-white/25 text-slate-200 hover:border-white hover:text-white"
                   }`}
                 >
                   {cat}
@@ -85,86 +77,63 @@ export default async function CoursesPage({
             })}
           </nav>
         )}
+      </EditorialPageHeader>
 
-        {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-surface p-12 text-center">
-            <GraduationCap
-              className="mx-auto h-10 w-10 text-slate-400"
-              aria-hidden="true"
-            />
-            <p className="mt-3 text-base font-semibold text-ink">
-              No courses found
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+          {filtered.length === 0 ? (
+            <p className="py-12 hairline-t hairline-b text-sm text-muted">
+              No courses matched this category.
             </p>
-            <p className="mt-1 text-sm text-slate-600">
-              Try another category or publish new courses in the admin panel.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((course) => (
-              <article
-                key={course.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <div className="relative h-48 bg-gradient-to-br from-primary to-primary-hover">
-                  {course.thumbnail_url ? (
-                    <Image
-                      src={course.thumbnail_url}
-                      alt={course.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="bg-grid-pattern flex h-full flex-col justify-between p-5 text-white">
-                      <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+          ) : (
+            <StaggerGroup className="divide-y divide-rule hairline-t hairline-b">
+              {filtered.map((course, idx) => (
+                <article
+                  key={course.id}
+                  data-stagger-item
+                  className="group transition-colors hover:bg-paper/60"
+                >
+                  <Link
+                    href={`/courses/${course.slug}`}
+                    className="grid gap-4 px-2 py-8 sm:grid-cols-12 sm:items-center sm:px-4"
+                  >
+                    <span className="mono-index text-xs text-accent sm:col-span-1">
+                      0{idx + 1}
+                    </span>
+
+                    <div className="sm:col-span-4">
+                      <h2 className="font-display text-3xl text-primary group-hover:italic">
+                        {course.title}
+                      </h2>
+                      <p className="mono-index mt-1 text-[10px] uppercase text-muted">
                         {course.category}
-                      </span>
-                      <GraduationCap
-                        className="h-10 w-10 text-amber-300"
-                        aria-hidden="true"
-                      />
+                        {course.duration ? ` · ${course.duration}` : ""}
+                      </p>
                     </div>
-                  )}
-                </div>
 
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="font-semibold uppercase tracking-wide text-accent">
-                      {course.category}
-                    </span>
-                    {course.duration && (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                        {course.duration}
+                    <p className="text-sm leading-relaxed text-muted sm:col-span-4">
+                      {course.short_description}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-4 sm:col-span-3 sm:justify-end">
+                      <span className="mono-index text-[11px] font-medium text-primary">
+                        {course.fee_amount !== null
+                          ? formatCurrency(
+                              course.fee_amount,
+                              course.fee_currency
+                            )
+                          : "Enquire"}
                       </span>
-                    )}
-                  </div>
-                  <h2 className="mt-2.5 text-xl font-bold text-ink group-hover:text-primary">
-                    <Link href={`/courses/${course.slug}`}>{course.title}</Link>
-                  </h2>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-                    {course.short_description}
-                  </p>
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                    <span className="text-sm font-semibold text-primary">
-                      {course.fee_amount !== null
-                        ? formatCurrency(course.fee_amount, course.fee_currency)
-                        : course.fee_note || "Contact for fee"}
-                    </span>
-                    <Link
-                      href={`/courses/${course.slug}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-                    >
-                      <span>View Syllabus</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+                      <span className="grid h-10 w-10 shrink-0 place-items-center border border-rule text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white">
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                </article>
+              ))}
+            </StaggerGroup>
+          )}
+        </div>
       </section>
     </PublicShell>
   );

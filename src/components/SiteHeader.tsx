@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Phone, ShoppingBag, X } from "lucide-react";
+import { ArrowUpRight, Menu, Phone, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/CartContext";
-import { formatTelUrl } from "@/lib/utils";
+import { ScrollProgressRule } from "@/components/motion/MotionPrimitives";
+import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 import type { SiteSettings } from "@/types/db";
 
 const NAV_LINKS = [
@@ -15,8 +16,8 @@ const NAV_LINKS = [
   { href: "/courses", label: "Courses" },
   { href: "/shop", label: "Shop" },
   { href: "/check-result", label: "Results" },
-  { href: "/verify-employee", label: "Verify Staff" },
-  { href: "/blog", label: "Blog" },
+  { href: "/verify-employee", label: "Verify" },
+  { href: "/blog", label: "Journal" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -27,7 +28,9 @@ export function BrandMark({
   settings: SiteSettings;
   light?: boolean;
 }) {
-  const logoSrc = light ? settings.logo_dark_url || settings.logo_url : settings.logo_url;
+  const logoSrc = light
+    ? settings.logo_dark_url || settings.logo_url
+    : settings.logo_url;
   const initials = settings.brand_name
     .split(" ")
     .map((w) => w[0])
@@ -37,29 +40,29 @@ export function BrandMark({
 
   if (logoSrc) {
     return (
-      <span className="flex items-center gap-2.5">
+      <span className="flex items-center gap-3">
         <Image
           src={logoSrc}
-          alt={`${settings.brand_name} logo`}
-          width={44}
-          height={44}
-          className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 shadow-sm"
+          alt={`${settings.brand_name} emblem`}
+          width={42}
+          height={42}
+          className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 ring-1 ring-rule"
           priority={!light}
         />
         <span className="flex flex-col leading-none">
           <span
-            className={`text-[15px] font-bold tracking-tight ${
+            className={`font-display text-xl tracking-tight ${
               light ? "text-white" : "text-primary"
             }`}
           >
             {settings.brand_name}
           </span>
           <span
-            className={`mt-0.5 text-[11px] font-medium ${
-              light ? "text-slate-300" : "text-slate-500"
+            className={`mono-index mt-0.5 text-[10px] uppercase ${
+              light ? "text-slate-300" : "text-muted"
             }`}
           >
-            Batala, Punjab
+            Batala · Punjab
           </span>
         </span>
       </span>
@@ -67,11 +70,11 @@ export function BrandMark({
   }
 
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex items-center gap-3">
       <span
-        className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-bold tracking-tight ${
+        className={`mono-index grid h-9 w-9 shrink-0 place-items-center text-xs font-medium ${
           light
-            ? "bg-white/15 text-white ring-1 ring-white/25"
+            ? "border border-white/25 text-white"
             : "bg-primary text-white"
         }`}
         aria-hidden="true"
@@ -80,15 +83,15 @@ export function BrandMark({
       </span>
       <span className="flex flex-col leading-none">
         <span
-          className={`text-[15px] font-bold tracking-tight ${
+          className={`font-display text-xl tracking-tight ${
             light ? "text-white" : "text-primary"
           }`}
         >
           {settings.brand_name}
         </span>
         <span
-          className={`mt-0.5 text-[11px] font-medium ${
-            light ? "text-slate-300" : "text-slate-500"
+          className={`mono-index mt-0.5 text-[10px] uppercase ${
+            light ? "text-slate-300" : "text-muted"
           }`}
         >
           Training Institute
@@ -103,6 +106,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { totalCount, openDrawer } = useCart();
   const telHref = formatTelUrl(settings.phone);
+  const waHref = formatWhatsAppUrl(
+    settings.whatsapp,
+    `Hello ${settings.brand_name}, I would like to enquire about upcoming batches.`
+  );
 
   useEffect(() => {
     setMenuOpen(false);
@@ -110,11 +117,16 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [menuOpen]);
 
   const isActive = (href: string) => {
@@ -123,18 +135,15 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="shrink-0 rounded-md py-1 focus-visible:outline-offset-4"
-        >
+    <header className="sticky top-0 z-40 border-b border-rule bg-paper-soft/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="shrink-0 py-1 focus-visible:outline-offset-4">
           <BrandMark settings={settings} />
         </Link>
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-6 lg:flex"
         >
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
@@ -143,10 +152,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                className={`editorial-link py-1 text-[13px] font-medium tracking-wide transition-colors ${
                   active
-                    ? "text-primary font-semibold after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-primary"
+                    ? "text-primary font-semibold after:scale-x-100 after:bg-accent"
+                    : "text-ink/75 hover:text-primary"
                 }`}
               >
                 {link.label}
@@ -155,16 +164,16 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={openDrawer}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-primary"
+            className="relative inline-flex h-10 w-10 items-center justify-center border border-rule bg-white text-ink transition-colors hover:border-primary hover:text-primary"
             aria-label={`Open shopping cart (${totalCount} items)`}
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             {totalCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
+              <span className="mono-index absolute -right-1.5 -top-1.5 grid h-5 min-w-[20px] place-items-center bg-accent px-1 text-[10px] font-semibold text-white">
                 {totalCount}
               </span>
             )}
@@ -173,10 +182,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           {telHref && (
             <a
               href={telHref}
-              className="hidden h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover xl:inline-flex"
+              className="hidden h-10 items-center gap-2 bg-primary px-4 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-accent xl:inline-flex"
             >
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              <span>{settings.phone}</span>
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="mono-index">{settings.phone}</span>
             </a>
           )}
 
@@ -185,54 +194,79 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-menu"
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 lg:hidden"
+            className="inline-flex h-10 items-center gap-2 border border-rule bg-white px-3.5 text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:border-primary lg:hidden"
           >
             {menuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
             ) : (
               <Menu className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>Menu</span>
+            <span>{menuOpen ? "Close" : "Menu"}</span>
           </button>
         </div>
       </div>
 
+      <ScrollProgressRule />
+
       {menuOpen && (
         <div
           id="mobile-primary-menu"
-          className="border-t border-slate-200 bg-white lg:hidden"
+          className="fixed inset-x-0 top-[76px] bottom-0 z-50 flex flex-col justify-between overflow-y-auto bg-paper px-6 py-8 lg:hidden"
         >
-          <nav
-            aria-label="Mobile navigation"
-            className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6"
-          >
-            {NAV_LINKS.map((link) => {
+          <nav aria-label="Mobile navigation" className="divide-y divide-rule hairline-t hairline-b">
+            {NAV_LINKS.map((link, idx) => {
               const active = isActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-slate-100 font-semibold text-primary border-l-2 border-accent"
-                      : "text-slate-700 hover:bg-slate-50"
-                  }`}
+                  className="flex min-h-[58px] items-center justify-between py-2 transition-colors hover:text-accent"
                 >
-                  {link.label}
+                  <span className="flex items-baseline gap-4">
+                    <span className="mono-index text-xs text-accent">
+                      0{idx + 1}
+                    </span>
+                    <span
+                      className={`font-display text-3xl ${
+                        active ? "italic text-accent" : "text-primary"
+                      }`}
+                    >
+                      {link.label}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="h-5 w-5 text-muted" aria-hidden="true" />
                 </Link>
               );
             })}
+          </nav>
+
+          <div className="mt-8 space-y-3 pt-4">
             {telHref && (
               <a
                 href={telHref}
-                className="mt-2 flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white"
+                className="flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-widest text-white"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 <span>Call {settings.phone}</span>
               </a>
             )}
-          </nav>
+            {waHref && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[50px] w-full items-center justify-center border border-primary px-5 text-xs font-semibold uppercase tracking-widest text-primary"
+              >
+                WhatsApp Enquiry
+              </a>
+            )}
+            {settings.address && (
+              <p className="mono-index pt-2 text-center text-[10px] uppercase leading-relaxed text-muted">
+                {settings.address}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </header>

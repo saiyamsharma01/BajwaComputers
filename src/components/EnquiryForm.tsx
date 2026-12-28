@@ -90,7 +90,7 @@ export function EnquiryForm({
       noValidate={false}
     >
       {heading && (
-        <h2 id={`${formId}-heading`} className="text-xl font-bold text-ink">
+        <h2 id={`${formId}-heading`} className="font-display text-3xl text-primary">
           {heading}
         </h2>
       )}
@@ -126,7 +126,7 @@ export function EnquiryForm({
             enterKeyHint="next"
             aria-invalid={Boolean(fieldErrors.name)}
             aria-describedby={fieldErrors.name ? `${formId}-name-err` : undefined}
-            className="min-h-[48px] rounded-lg border border-slate-300 bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
+            className="min-h-[48px] border border-rule bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
           />
           {fieldErrors.name && (
             <span id={`${formId}-name-err`} className="text-xs text-red-600">
@@ -152,7 +152,7 @@ export function EnquiryForm({
             enterKeyHint="next"
             aria-invalid={Boolean(fieldErrors.phone)}
             aria-describedby={fieldErrors.phone ? `${formId}-phone-err` : undefined}
-            className="min-h-[48px] rounded-lg border border-slate-300 bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
+            className="min-h-[48px] border border-rule bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
           />
           {fieldErrors.phone && (
             <span id={`${formId}-phone-err`} className="text-xs text-red-600">
@@ -180,7 +180,7 @@ export function EnquiryForm({
           enterKeyHint="next"
           aria-invalid={Boolean(fieldErrors.email)}
           aria-describedby={fieldErrors.email ? `${formId}-email-err` : undefined}
-          className="min-h-[48px] rounded-lg border border-slate-300 bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
+          className="min-h-[48px] border border-rule bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
         />
         {fieldErrors.email && (
           <span id={`${formId}-email-err`} className="text-xs text-red-600">
@@ -204,7 +204,7 @@ export function EnquiryForm({
             defaultValue={defaultSubject}
             maxLength={160}
             enterKeyHint="next"
-            className="min-h-[48px] rounded-lg border border-slate-300 bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
+            className="min-h-[48px] border border-rule bg-white px-3.5 text-base text-ink transition-colors focus:border-primary focus:outline-none"
           />
         </div>
       )}
@@ -225,7 +225,7 @@ export function EnquiryForm({
           rows={4}
           aria-invalid={Boolean(fieldErrors.message)}
           aria-describedby={fieldErrors.message ? `${formId}-msg-err` : undefined}
-          className="rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-base text-ink transition-colors focus:border-primary focus:outline-none"
+          className="border border-rule bg-white px-3.5 py-3 text-base text-ink transition-colors focus:border-primary focus:outline-none"
         />
         {fieldErrors.message && (
           <span id={`${formId}-msg-err`} className="text-xs text-red-600">
@@ -257,7 +257,7 @@ export function EnquiryForm({
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60 sm:w-auto"
+        className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent disabled:opacity-60 sm:w-auto"
       >
         {submitting && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

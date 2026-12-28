@@ -34,7 +34,7 @@ export function CartDrawer() {
         onClick={closeDrawer}
         aria-hidden="true"
       />
-      <aside className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+      <aside className="relative flex h-full w-full max-w-md flex-col bg-paper-soft shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -161,7 +161,7 @@ export function CartDrawer() {
             <Link
               href="/shop?checkout=1"
               onClick={closeDrawer}
-              className="mt-4 flex min-h-[46px] w-full items-center justify-center rounded-lg bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+              className="mt-4 flex min-h-[48px] w-full items-center justify-center bg-accent px-5 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover"
             >
               Proceed to Order Request
             </Link>
