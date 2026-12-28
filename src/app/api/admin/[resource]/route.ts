@@ -25,13 +25,17 @@ function sanitizePayload(
     if (!(field.name in raw)) continue;
     const val = raw[field.name];
     if (field.type === "number") {
-      clean[field.name] =
-        val === "" || val === null || val === undefined ? null : Number(val);
+      if (val === "" || val === null || val === undefined) {
+        clean[field.name] = null;
+      } else {
+        const parsed = Number(val);
+        clean[field.name] = Number.isFinite(parsed) ? parsed : null;
+      }
     } else if (field.type === "boolean") {
       clean[field.name] = Boolean(val);
     } else if (field.type === "date") {
       clean[field.name] = val === "" ? null : val;
-    } else if (field.name.endsWith("_id") && val === "") {
+    } else if ((field.type === "relation" || field.name.endsWith("_id")) && val === "") {
       clean[field.name] = null;
     } else if (field.name === "sku" && val === "") {
       clean[field.name] = null;
@@ -75,10 +79,11 @@ export async function GET(
 
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceSupabaseClient();
-    const { data, error } = await supabase
-      .from(config.table)
-      .select("*")
-      .order("created_at", { ascending: false });
+    const hasSortOrder = config.fields.some((f) => f.name === "sort_order");
+    const query = supabase.from(config.table).select("*");
+    const { data, error } = hasSortOrder
+      ? await query.order("sort_order", { ascending: true }).order("created_at", { ascending: false })
+      : await query.order("created_at", { ascending: false });
     if (error) return safeInternalError(`admin-get-${resource}`, error);
     return NextResponse.json({ rows: data ?? [] });
   }

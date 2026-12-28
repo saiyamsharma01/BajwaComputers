@@ -1,15 +1,28 @@
 export type FieldType =
   | "text"
+  | "slug"
   | "textarea"
   | "number"
   | "date"
   | "boolean"
   | "select"
+  | "relation"
   | "json"
+  | "string_list"
+  | "syllabus"
+  | "marks"
+  | "image_list"
+  | "kv_map"
   | "tags"
   | "image"
   | "private_image"
   | "password";
+
+export type LookupKey =
+  | "product_categories"
+  | "blog_categories"
+  | "courses"
+  | "students";
 
 export interface FieldDef {
   name: string;
@@ -21,6 +34,14 @@ export interface FieldDef {
   options?: { value: string; label: string }[];
   defaultValue?: unknown;
   bucket?: "public-media" | "student-photos" | "staff-photos";
+  lookup?: LookupKey;
+  slugFrom?: string;
+}
+
+export interface ColumnDef {
+  key: string;
+  label: string;
+  kind?: "text" | "image" | "boolean_toggle" | "badge" | "currency" | "number" | "date";
 }
 
 export interface ResourceConfig {
@@ -30,8 +51,11 @@ export interface ResourceConfig {
   singular: string;
   description: string;
   group: "Content" | "Institute" | "Shop" | "Students & Staff" | "Blog" | "Inbox";
-  columns: { key: string; label: string }[];
+  icon: string;
+  columns: ColumnDef[];
   fields: FieldDef[];
+  statusFilterKey?: string;
+  statusFilterOptions?: { value: string; label: string }[];
   allowCreate?: boolean;
   allowDelete?: boolean;
   extraCsvImport?: boolean;
@@ -43,39 +67,52 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     table: "hero_sliders",
     title: "Hero Sliders",
     singular: "Slider",
-    description: "Manage homepage hero banner slides and CTAs.",
+    description: "Manage homepage hero banner images, headlines, and action buttons.",
     group: "Content",
+    icon: "SlidersHorizontal",
     columns: [
+      { key: "image_url", label: "Banner", kind: "image" },
       { key: "title", label: "Title" },
       { key: "badge_text", label: "Badge" },
-      { key: "sort_order", label: "Order" },
-      { key: "is_active", label: "Active" },
+      { key: "sort_order", label: "Order", kind: "number" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
       { name: "subtitle", label: "Subtitle", type: "textarea" },
-      { name: "badge_text", label: "Badge Text", type: "text", placeholder: "Admissions Open" },
-      { name: "image_url", label: "Banner Image", type: "image", required: true, bucket: "public-media" },
+      { name: "badge_text", label: "Badge Text", type: "text", placeholder: "ISO 9001-2015 Certified · Batala" },
+      { name: "image_url", label: "Desktop Banner Image", type: "image", required: true, bucket: "public-media" },
+      { name: "mobile_image_url", label: "Mobile Banner Image (optional)", type: "image", bucket: "public-media" },
       { name: "primary_cta_label", label: "Primary Button Label", type: "text", placeholder: "Explore Courses" },
       { name: "primary_cta_href", label: "Primary Button Link", type: "text", placeholder: "/courses" },
-      { name: "secondary_cta_label", label: "Secondary Button Label", type: "text" },
-      { name: "secondary_cta_href", label: "Secondary Button Link", type: "text" },
+      { name: "secondary_cta_label", label: "Secondary Button Label", type: "text", placeholder: "All Services" },
+      { name: "secondary_cta_href", label: "Secondary Button Link", type: "text", placeholder: "/services" },
       { name: "sort_order", label: "Sort Order", type: "number", defaultValue: 0 },
-      { name: "is_active", label: "Active", type: "boolean", defaultValue: true },
+      { name: "is_active", label: "Active (Visible on Home)", type: "boolean", defaultValue: true },
     ],
   },
   highlights: {
     key: "highlights",
     table: "highlights",
-    title: "Highlights & Projects",
+    title: "Services & Highlights",
     singular: "Item",
-    description: "Manage Why Choose Us cards, Student Projects, Stats, and Mission Pillars.",
+    description: "Manage Cyber Cafe & Printing service cards, Why Choose Us pillars, Stats, and About Pillars.",
     group: "Content",
+    icon: "Layers",
+    statusFilterKey: "section_type",
+    statusFilterOptions: [
+      { value: "project", label: "Services / Cards" },
+      { value: "why_choose_us", label: "Why Choose Us" },
+      { value: "mission_pillar", label: "Mission Pillars" },
+      { value: "stat", label: "Stats" },
+    ],
     columns: [
-      { key: "section_type", label: "Section" },
+      { key: "image_url", label: "Image", kind: "image" },
       { key: "title", label: "Title" },
-      { key: "sort_order", label: "Order" },
-      { key: "is_active", label: "Active" },
+      { key: "section_type", label: "Section", kind: "badge" },
+      { key: "subtitle", label: "Label" },
+      { key: "sort_order", label: "Order", kind: "number" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       {
@@ -83,22 +120,29 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
         label: "Section Type",
         type: "select",
         required: true,
-        defaultValue: "why_choose_us",
+        defaultValue: "project",
         options: [
-          { value: "why_choose_us", label: "Why Choose Us" },
-          { value: "project", label: "Student Project" },
-          { value: "stat", label: "Statistic" },
+          { value: "project", label: "Service Card (Home & /services)" },
+          { value: "why_choose_us", label: "Why Choose Us Pillar" },
           { value: "mission_pillar", label: "Mission Pillar (About)" },
+          { value: "stat", label: "Statistic Strip" },
         ],
       },
       { name: "title", label: "Title", type: "text", required: true },
-      { name: "subtitle", label: "Subtitle / Label", type: "text" },
+      { name: "subtitle", label: "Category Label", type: "text", placeholder: "Print & Docs or Cyber Cafe" },
       { name: "description", label: "Description", type: "textarea" },
-      { name: "icon_name", label: "Icon Name (Lucide)", type: "text", placeholder: "Monitor, BookOpen, Award, ShieldCheck" },
-      { name: "image_url", label: "Image (for projects)", type: "image", bucket: "public-media" },
-      { name: "link_url", label: "External Link", type: "text" },
+      { name: "icon_name", label: "Icon Name (Lucide)", type: "text", placeholder: "Monitor, Globe, Award, ShieldCheck" },
+      { name: "image_url", label: "Card Image", type: "image", bucket: "public-media" },
+      {
+        name: "meta",
+        label: "Service Display Options",
+        type: "kv_map",
+        defaultValue: {},
+        help: 'For service cards: set group = "print_office" or "govt_cyber", and frame = "cover" or "contain".',
+      },
+      { name: "link_url", label: "External Link (optional)", type: "text" },
       { name: "sort_order", label: "Sort Order", type: "number", defaultValue: 0 },
-      { name: "is_active", label: "Active", type: "boolean", defaultValue: true },
+      { name: "is_active", label: "Active (Visible on Website)", type: "boolean", defaultValue: true },
     ],
   },
   courses: {
@@ -106,45 +150,36 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     table: "courses",
     title: "Courses",
     singular: "Course",
-    description: "Manage courses, fees, durations, highlights, and module syllabi.",
+    description: "Add or update computer courses, fees, durations, highlights, and module syllabi.",
     group: "Institute",
+    icon: "GraduationCap",
     columns: [
-      { key: "title", label: "Title" },
-      { key: "category", label: "Category" },
+      { key: "thumbnail_url", label: "Cover", kind: "image" },
+      { key: "title", label: "Course" },
+      { key: "category", label: "Category", kind: "badge" },
       { key: "duration", label: "Duration" },
-      { key: "fee_amount", label: "Fee" },
-      { key: "is_active", label: "Active" },
+      { key: "fee_amount", label: "Fee", kind: "currency" },
+      { key: "is_featured", label: "Home", kind: "boolean_toggle" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "title", label: "Course Title", type: "text", required: true },
-      { name: "slug", label: "URL Slug", type: "text", required: true, placeholder: "computer-basics" },
-      { name: "category", label: "Category", type: "text", required: true, defaultValue: "General" },
+      { name: "slug", label: "URL Slug", type: "slug", required: true, slugFrom: "title", placeholder: "advance-basic" },
+      { name: "category", label: "Category", type: "text", required: true, defaultValue: "Foundation" },
       { name: "short_description", label: "Short Description", type: "textarea", required: true },
       { name: "full_description", label: "Full Description", type: "textarea" },
-      { name: "duration", label: "Duration", type: "text", placeholder: "3 Months" },
+      { name: "duration", label: "Duration", type: "text", placeholder: "3–6 Months" },
       { name: "fee_amount", label: "Fee Amount (optional)", type: "number" },
       { name: "fee_currency", label: "Currency", type: "text", defaultValue: "INR" },
-      { name: "fee_note", label: "Fee Note", type: "text", placeholder: "Contact institute for current batch fee" },
-      { name: "thumbnail_url", label: "Thumbnail Image", type: "image", bucket: "public-media" },
-      {
-        name: "highlights",
-        label: "Highlights (JSON array of strings)",
-        type: "json",
-        defaultValue: [],
-        help: 'Example: ["Hands-on lab practice", "Certificate upon completion"]',
-      },
-      {
-        name: "syllabus",
-        label: "Syllabus Modules (JSON array)",
-        type: "json",
-        defaultValue: [],
-        help: 'Example: [{"module":"Module 1","title":"Basics","topics":["Topic A","Topic B"]}]',
-      },
+      { name: "fee_note", label: "Fee Note", type: "text", placeholder: "Contact center for current batch fee" },
+      { name: "thumbnail_url", label: "Course Thumbnail", type: "image", bucket: "public-media" },
+      { name: "highlights", label: "Key Highlights", type: "string_list", defaultValue: [] },
+      { name: "syllabus", label: "Syllabus Modules", type: "syllabus", defaultValue: [] },
       { name: "seo_title", label: "SEO Title", type: "text" },
       { name: "seo_description", label: "SEO Description", type: "textarea" },
-      { name: "is_featured", label: "Featured on Home", type: "boolean", defaultValue: true },
+      { name: "is_featured", label: "Featured on Homepage", type: "boolean", defaultValue: true },
       { name: "sort_order", label: "Sort Order", type: "number", defaultValue: 0 },
-      { name: "is_active", label: "Active", type: "boolean", defaultValue: true },
+      { name: "is_active", label: "Active (Visible on Website)", type: "boolean", defaultValue: true },
     ],
   },
   faculty: {
@@ -154,11 +189,13 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Faculty Member",
     description: "Manage instructors displayed on the About page.",
     group: "Institute",
+    icon: "Users",
     columns: [
+      { key: "photo_url", label: "Photo", kind: "image" },
       { key: "full_name", label: "Name" },
       { key: "designation", label: "Designation" },
-      { key: "experience_years", label: "Years" },
-      { key: "is_active", label: "Active" },
+      { key: "experience_years", label: "Years", kind: "number" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "full_name", label: "Full Name", type: "text", required: true },
@@ -178,11 +215,13 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Certificate",
     description: "Manage institute accreditations and recognition certificates.",
     group: "Institute",
+    icon: "Award",
     columns: [
+      { key: "image_url", label: "Preview", kind: "image" },
       { key: "title", label: "Title" },
       { key: "issuer", label: "Issuer" },
       { key: "certificate_code", label: "Code" },
-      { key: "is_active", label: "Active" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
@@ -200,17 +239,19 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     table: "gallery_items",
     title: "Gallery",
     singular: "Photo",
-    description: "Upload campus, lab, and workshop photos.",
+    description: "Upload campus, lab, classroom, and center photography.",
     group: "Content",
+    icon: "Images",
     columns: [
+      { key: "image_url", label: "Photo", kind: "image" },
       { key: "title", label: "Title" },
-      { key: "album", label: "Album" },
-      { key: "sort_order", label: "Order" },
-      { key: "is_active", label: "Active" },
+      { key: "album", label: "Album", kind: "badge" },
+      { key: "sort_order", label: "Order", kind: "number" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
-      { name: "album", label: "Album", type: "text", defaultValue: "Campus" },
+      { name: "album", label: "Album", type: "text", defaultValue: "Center" },
       { name: "caption", label: "Caption", type: "textarea" },
       { name: "image_url", label: "Photo", type: "image", required: true, bucket: "public-media" },
       { name: "sort_order", label: "Sort Order", type: "number", defaultValue: 0 },
@@ -224,11 +265,12 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Review",
     description: "Publish only genuine, verified student testimonials.",
     group: "Content",
+    icon: "MessageSquareQuote",
     columns: [
       { key: "student_name", label: "Student" },
       { key: "course_label", label: "Course" },
-      { key: "rating", label: "Rating" },
-      { key: "is_published", label: "Published" },
+      { key: "rating", label: "Rating", kind: "number" },
+      { key: "is_published", label: "Published", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "student_name", label: "Student Name", type: "text", required: true },
@@ -247,15 +289,16 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Category",
     description: "Organize shop items into categories.",
     group: "Shop",
+    icon: "Tags",
     columns: [
       { key: "name", label: "Name" },
       { key: "slug", label: "Slug" },
-      { key: "sort_order", label: "Order" },
-      { key: "is_active", label: "Active" },
+      { key: "sort_order", label: "Order", kind: "number" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
-      { name: "slug", label: "Slug", type: "text", required: true },
+      { name: "slug", label: "Slug", type: "slug", required: true, slugFrom: "name" },
       { name: "description", label: "Description", type: "textarea" },
       { name: "sort_order", label: "Sort Order", type: "number", defaultValue: 0 },
       { name: "is_active", label: "Active", type: "boolean", defaultValue: true },
@@ -266,31 +309,33 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     table: "products",
     title: "Products",
     singular: "Product",
-    description: "Manage books, notes, accessories, pricing, and stock.",
+    description: "Manage books, notes, accessories, pricing, photos, and stock.",
     group: "Shop",
+    icon: "Package",
     columns: [
+      { key: "image_urls", label: "Photo", kind: "image" },
       { key: "name", label: "Product" },
-      { key: "price", label: "Price" },
-      { key: "stock_qty", label: "Stock" },
-      { key: "is_active", label: "Active" },
+      { key: "price", label: "Price", kind: "currency" },
+      { key: "stock_qty", label: "Stock", kind: "number" },
+      { key: "is_active", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "name", label: "Product Name", type: "text", required: true },
-      { name: "slug", label: "Slug", type: "text", required: true },
-      { name: "category_id", label: "Category ID (UUID)", type: "text", help: "Copy ID from Product Categories" },
+      { name: "slug", label: "Slug", type: "slug", required: true, slugFrom: "name" },
+      { name: "category_id", label: "Category", type: "relation", lookup: "product_categories" },
       { name: "sku", label: "SKU (optional)", type: "text" },
       { name: "short_description", label: "Short Description", type: "textarea", required: true },
       { name: "description", label: "Full Description", type: "textarea" },
-      { name: "price", label: "Price", type: "number", required: true, defaultValue: 0 },
+      { name: "price", label: "Price (INR)", type: "number", required: true, defaultValue: 0 },
       { name: "compare_at_price", label: "Compare-at Price (optional)", type: "number" },
       { name: "currency", label: "Currency", type: "text", defaultValue: "INR" },
-      { name: "stock_qty", label: "Stock Qty", type: "number", defaultValue: 10 },
-      { name: "image_urls", label: "Image URLs (JSON array)", type: "json", defaultValue: [], help: 'Example: ["https://..."]' },
-      { name: "specs", label: "Specifications (JSON object)", type: "json", defaultValue: {} },
+      { name: "stock_qty", label: "Stock Quantity", type: "number", defaultValue: 10 },
+      { name: "image_urls", label: "Product Images", type: "image_list", defaultValue: [], bucket: "public-media" },
+      { name: "specs", label: "Specifications", type: "kv_map", defaultValue: {} },
       { name: "seo_title", label: "SEO Title", type: "text" },
       { name: "seo_description", label: "SEO Description", type: "textarea" },
       { name: "is_featured", label: "Featured", type: "boolean", defaultValue: false },
-      { name: "is_active", label: "Active", type: "boolean", defaultValue: true },
+      { name: "is_active", label: "Active (Visible in Shop)", type: "boolean", defaultValue: true },
     ],
   },
   orders: {
@@ -298,15 +343,25 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     table: "orders",
     title: "Order Requests",
     singular: "Order",
-    description: "Review and update shop order requests.",
+    description: "Track and update incoming shop order requests.",
     group: "Shop",
+    icon: "ShoppingBag",
     allowCreate: false,
+    statusFilterKey: "status",
+    statusFilterOptions: [
+      { value: "pending", label: "Pending" },
+      { value: "confirmed", label: "Confirmed" },
+      { value: "shipped", label: "Shipped" },
+      { value: "delivered", label: "Delivered" },
+      { value: "cancelled", label: "Cancelled" },
+    ],
     columns: [
       { key: "order_number", label: "Order #" },
       { key: "customer_name", label: "Customer" },
       { key: "customer_phone", label: "Phone" },
-      { key: "total_amount", label: "Total" },
-      { key: "status", label: "Status" },
+      { key: "total_amount", label: "Total", kind: "currency" },
+      { key: "status", label: "Status", kind: "badge" },
+      { key: "created_at", label: "Date", kind: "date" },
     ],
     fields: [
       { name: "order_number", label: "Order Number", type: "text", required: true },
@@ -329,7 +384,7 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
         ],
       },
       { name: "notes", label: "Customer Notes", type: "textarea" },
-      { name: "admin_notes", label: "Admin Notes", type: "textarea" },
+      { name: "admin_notes", label: "Internal Admin Notes", type: "textarea" },
     ],
   },
   students: {
@@ -337,17 +392,24 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     table: "students",
     title: "Students",
     singular: "Student",
-    description: "Strictly private student registry (protected by RLS).",
+    description: "Private student registry protected by Row Level Security.",
     group: "Students & Staff",
+    icon: "UserCheck",
+    statusFilterKey: "status",
+    statusFilterOptions: [
+      { value: "active", label: "Active" },
+      { value: "completed", label: "Completed" },
+      { value: "dropped", label: "Dropped" },
+    ],
     columns: [
       { key: "roll_number", label: "Roll No" },
-      { key: "full_name", label: "Name" },
-      { key: "date_of_birth", label: "DOB" },
+      { key: "full_name", label: "Student Name" },
+      { key: "date_of_birth", label: "DOB", kind: "date" },
       { key: "batch_name", label: "Batch" },
-      { key: "status", label: "Status" },
+      { key: "status", label: "Status", kind: "badge" },
     ],
     fields: [
-      { name: "roll_number", label: "Roll Number", type: "text", required: true },
+      { name: "roll_number", label: "Roll Number", type: "text", required: true, placeholder: "BC-2026-001" },
       { name: "full_name", label: "Full Name", type: "text", required: true },
       { name: "father_name", label: "Father / Guardian Name", type: "text" },
       { name: "date_of_birth", label: "Date of Birth", type: "date", required: true },
@@ -355,8 +417,8 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
       { name: "phone", label: "Phone (private)", type: "text" },
       { name: "address", label: "Address (private)", type: "textarea" },
       { name: "photo_path", label: "Student Photo (private bucket)", type: "private_image", bucket: "student-photos" },
-      { name: "course_id", label: "Course ID (UUID)", type: "text" },
-      { name: "batch_name", label: "Batch Name", type: "text" },
+      { name: "course_id", label: "Enrolled Course", type: "relation", lookup: "courses" },
+      { name: "batch_name", label: "Batch Name", type: "text", placeholder: "Morning 9 AM" },
       { name: "enrollment_date", label: "Enrollment Date", type: "date" },
       {
         name: "status",
@@ -376,29 +438,36 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     table: "results",
     title: "Results",
     singular: "Result",
-    description: "Manage exam results individually or import in bulk via CSV.",
+    description: "Publish exam results individually or import in bulk via CSV. Totals calculate automatically.",
     group: "Students & Staff",
+    icon: "FileSpreadsheet",
     extraCsvImport: true,
+    statusFilterKey: "result_status",
+    statusFilterOptions: [
+      { value: "pass", label: "Pass" },
+      { value: "fail", label: "Fail" },
+      { value: "reappear", label: "Reappear" },
+      { value: "pending", label: "Pending" },
+    ],
     columns: [
       { key: "exam_name", label: "Exam" },
       { key: "exam_session", label: "Session" },
-      { key: "percentage", label: "%" },
-      { key: "grade", label: "Grade" },
-      { key: "result_status", label: "Status" },
-      { key: "is_published", label: "Published" },
+      { key: "percentage", label: "%", kind: "number" },
+      { key: "grade", label: "Grade", kind: "badge" },
+      { key: "result_status", label: "Result", kind: "badge" },
+      { key: "is_published", label: "Live", kind: "boolean_toggle" },
     ],
     fields: [
-      { name: "student_id", label: "Student ID (UUID)", type: "text", required: true },
-      { name: "course_id", label: "Course ID (UUID)", type: "text" },
-      { name: "exam_name", label: "Exam Name", type: "text", required: true },
+      { name: "student_id", label: "Student", type: "relation", lookup: "students", required: true },
+      { name: "course_id", label: "Course", type: "relation", lookup: "courses" },
+      { name: "exam_name", label: "Exam Name", type: "text", required: true, placeholder: "Final Assessment" },
       { name: "exam_session", label: "Session", type: "text", placeholder: "2026-Q4" },
       {
         name: "marks",
-        label: "Subject Marks (JSON array)",
-        type: "json",
+        label: "Subject Marks",
+        type: "marks",
         required: true,
         defaultValue: [{ subject: "Theory", max_marks: 100, obtained_marks: 0 }],
-        help: 'Totals and percentage are auto-calculated on save.',
       },
       { name: "grade", label: "Grade", type: "text", placeholder: "A+" },
       {
@@ -415,7 +484,7 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
       },
       { name: "certificate_number", label: "Certificate Number", type: "text" },
       { name: "issue_date", label: "Issue Date", type: "date" },
-      { name: "is_published", label: "Published for Lookup", type: "boolean", defaultValue: false },
+      { name: "is_published", label: "Published for Public Lookup", type: "boolean", defaultValue: false },
     ],
   },
   employees: {
@@ -425,11 +494,12 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Employee",
     description: "Private staff records. Public verification shows only name, photo, role, and active status.",
     group: "Students & Staff",
+    icon: "BadgeCheck",
     columns: [
       { key: "employee_id", label: "Emp ID" },
       { key: "full_name", label: "Name" },
       { key: "role_title", label: "Role" },
-      { key: "is_active", label: "Active" },
+      { key: "is_active", label: "Active", kind: "boolean_toggle" },
     ],
     fields: [
       { name: "employee_id", label: "Employee ID", type: "text", required: true, placeholder: "BC-EMP-001" },
@@ -450,14 +520,15 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Blog Category",
     description: "Organize blog articles by topic.",
     group: "Blog",
+    icon: "FolderOpen",
     columns: [
       { key: "name", label: "Name" },
       { key: "slug", label: "Slug" },
-      { key: "sort_order", label: "Order" },
+      { key: "sort_order", label: "Order", kind: "number" },
     ],
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
-      { name: "slug", label: "Slug", type: "text", required: true },
+      { name: "slug", label: "Slug", type: "slug", required: true, slugFrom: "name" },
       { name: "description", label: "Description", type: "textarea" },
       { name: "sort_order", label: "Sort Order", type: "number", defaultValue: 0 },
     ],
@@ -469,16 +540,23 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Post",
     description: "Write and publish SEO-friendly articles using Markdown.",
     group: "Blog",
+    icon: "Newspaper",
+    statusFilterKey: "status",
+    statusFilterOptions: [
+      { value: "published", label: "Published" },
+      { value: "draft", label: "Draft" },
+    ],
     columns: [
+      { key: "cover_image_url", label: "Cover", kind: "image" },
       { key: "title", label: "Title" },
       { key: "author_name", label: "Author" },
-      { key: "status", label: "Status" },
-      { key: "published_at", label: "Published" },
+      { key: "status", label: "Status", kind: "badge" },
+      { key: "published_at", label: "Published", kind: "date" },
     ],
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
-      { name: "slug", label: "Slug", type: "text", required: true },
-      { name: "category_id", label: "Category ID (UUID)", type: "text" },
+      { name: "slug", label: "Slug", type: "slug", required: true, slugFrom: "title" },
+      { name: "category_id", label: "Category", type: "relation", lookup: "blog_categories" },
       { name: "excerpt", label: "Excerpt", type: "textarea", required: true },
       { name: "content_markdown", label: "Content (Markdown)", type: "textarea", required: true },
       { name: "cover_image_url", label: "Cover Image", type: "image", bucket: "public-media" },
@@ -506,13 +584,21 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     singular: "Enquiry",
     description: "Follow up on contact and course enquiries.",
     group: "Inbox",
+    icon: "Inbox",
     allowCreate: false,
+    statusFilterKey: "status",
+    statusFilterOptions: [
+      { value: "new", label: "New" },
+      { value: "contacted", label: "Contacted" },
+      { value: "resolved", label: "Resolved" },
+      { value: "spam", label: "Spam" },
+    ],
     columns: [
       { key: "name", label: "Name" },
       { key: "phone", label: "Phone" },
-      { key: "source_type", label: "Source" },
-      { key: "status", label: "Status" },
-      { key: "created_at", label: "Received" },
+      { key: "source_type", label: "Source", kind: "badge" },
+      { key: "status", label: "Status", kind: "badge" },
+      { key: "created_at", label: "Received", kind: "date" },
     ],
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
@@ -531,7 +617,7 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
           { value: "spam", label: "Spam" },
         ],
       },
-      { name: "admin_notes", label: "Admin Notes", type: "textarea" },
+      { name: "admin_notes", label: "Internal Admin Notes", type: "textarea" },
     ],
   },
 };
