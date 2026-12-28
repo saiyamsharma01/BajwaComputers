@@ -18,7 +18,7 @@ export function ReviewShowcase({ reviews }: { reviews: Review[] }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-      <div className="lg:col-span-8">
+      <div key={current.id} className="panel-enter lg:col-span-8">
         <span
           className="font-display block text-6xl leading-none text-accent/80 select-none"
           aria-hidden="true"

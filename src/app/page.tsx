@@ -11,6 +11,8 @@ import {
 } from "@/components/motion/MotionPrimitives";
 import { PublicShell } from "@/components/PublicShell";
 import { ReviewShowcase } from "@/components/ReviewShowcase";
+import { ServiceCatalogClient } from "@/components/ServiceCatalogClient";
+import { ServicesTicker } from "@/components/ServicesTicker";
 import {
   getCourses,
   getGalleryItems,
@@ -56,6 +58,11 @@ export default async function HomePage() {
     `Hello ${settings.brand_name}, I would like to know about upcoming batches.`
   );
 
+  const tickerItems = [
+    ...courses.map((c) => c.title.split(" (")[0]),
+    ...projects.slice(0, 10).map((p) => p.title),
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
@@ -77,6 +84,9 @@ export default async function HomePage() {
 
       {/* 00 — Flagship Full-Bleed Editorial Hero */}
       <HeroCarousel sliders={sliders} homeContent={home} settings={settings} />
+
+      {/* Smooth Continuous Capabilities Ticker (pauses on hover & reduced motion) */}
+      <ServicesTicker items={tickerItems} />
 
       {/* Optional DB-driven Stats strip */}
       {stats.length > 0 && (
@@ -294,40 +304,12 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <StaggerGroup className="grid gap-x-10 divide-y divide-rule hairline-t hairline-b sm:grid-cols-2 lg:grid-cols-3">
-              {projects.slice(0, 12).map((item, idx) => (
-                <article
-                  key={item.id}
-                  data-stagger-item
-                  className="flex items-start gap-4 py-5"
-                >
-                  <span className="mono-index mt-1 shrink-0 text-xs text-accent">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-2xl text-primary">
-                      {item.title}
-                    </h3>
-                    <p className="mono-index mt-0.5 text-[10px] uppercase text-muted">
-                      {item.subtitle || "Service"}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </StaggerGroup>
-
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-sm text-muted">
-                Showing {Math.min(12, projects.length)} of {projects.length} digital &amp; document services.
-              </p>
-              <Link
-                href="/services"
-                className="tap-press inline-flex min-h-[46px] items-center gap-2 bg-primary px-6 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent"
-              >
-                <span>View All Cyber Cafe &amp; Print Services</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
+            <ServiceCatalogClient
+              services={projects}
+              brandName={settings.brand_name}
+              whatsapp={settings.whatsapp}
+              compact
+            />
           </div>
         </section>
       )}

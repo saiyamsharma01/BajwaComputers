@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CenterOpenBadge } from "@/components/CenterOpenBadge";
+import { QuickFinderBar } from "@/components/QuickFinderBar";
 import { MOTION } from "@/lib/motion/tokens";
 import { safeHref } from "@/lib/utils";
 import type { HeroSlider, HomeContent, SiteSettings } from "@/types/db";
@@ -119,16 +121,14 @@ export function HeroCarousel({
           <div className="photo-scrim-editorial absolute inset-0" aria-hidden="true" />
 
           <div className="relative mx-auto flex min-h-[78svh] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
-            <div className="flex items-center justify-between gap-4 pb-4 hairline-b-dark">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b-dark">
               <span className="mono-index text-[11px] uppercase text-amber-300">
-                {settings.brand_name}
+                {settings.brand_name} · ISO 9001-2015 Certified
               </span>
-              <span className="mono-index text-[11px] uppercase text-slate-200">
-                {settings.working_hours || "Batala, Punjab"}
-              </span>
+              <CenterOpenBadge dark />
             </div>
 
-            <div className="mt-auto grid gap-8 pt-20 lg:grid-cols-12 lg:items-end">
+            <div className="mt-auto grid gap-8 pt-16 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-8">
                 <h1 data-hero-enter className="display-hero text-balance text-white">
                   {homeContent.hero_fallback_heading ||
@@ -141,6 +141,9 @@ export function HeroCarousel({
                   {homeContent.hero_fallback_subtitle ||
                     "Advance Basic, DCA/ADCA, MS Word, Internet, Adobe Photoshop, Typing (Hindi, English, Punjabi), Programming (HTML, CSS, JS, Python) & AI courses — plus photostat, printout, spiral binding, lamination & complete govt. online services in Batala."}
                 </p>
+                <div data-hero-enter className="mt-7 max-w-xl">
+                  <QuickFinderBar />
+                </div>
               </div>
 
               <div
@@ -209,17 +212,15 @@ export function HeroCarousel({
 
               <div className="relative mx-auto flex min-h-[78svh] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
                 {/* Top Hairline Masthead */}
-                <div className="flex items-center justify-between gap-4 pb-4 hairline-b-dark">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b-dark">
                   <span className="mono-index text-[11px] uppercase text-amber-300">
                     {slide.badge_text || settings.brand_name}
                   </span>
-                  <span className="mono-index text-[11px] uppercase text-slate-200">
-                    {settings.working_hours || "Batala, Punjab"}
-                  </span>
+                  <CenterOpenBadge dark />
                 </div>
 
                 {/* Bottom-Anchored Editorial Composition */}
-                <div className="mt-auto grid gap-8 pt-20 lg:grid-cols-12 lg:items-end">
+                <div className="mt-auto grid gap-8 pt-16 lg:grid-cols-12 lg:items-end">
                   <div className="lg:col-span-8">
                     {isFirst ? (
                       <h1
@@ -240,6 +241,11 @@ export function HeroCarousel({
                       >
                         {slide.subtitle}
                       </p>
+                    )}
+                    {isFirst && (
+                      <div data-hero-enter className="mt-7 max-w-xl">
+                        <QuickFinderBar />
+                      </div>
                     )}
                   </div>
 

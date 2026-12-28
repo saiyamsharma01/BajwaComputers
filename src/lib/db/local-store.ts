@@ -73,12 +73,12 @@ function createInitialStore(): LocalDbShape {
         instagram: "https://www.instagram.com/bajwa_computers/",
       },
       theme_colors: {
-        primary: "#051c33",
-        primary_hover: "#0d2e4f",
+        primary: "#06182a",
+        primary_hover: "#0f355c",
         accent: "#d97706",
         accent_hover: "#b45309",
-        surface: "#f5f2ec",
-        ink: "#0f172a",
+        surface: "#f4f6f9",
+        ink: "#0b1623",
       },
       home_content: {
         hero_fallback_heading:
