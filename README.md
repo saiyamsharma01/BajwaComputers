@@ -5,7 +5,7 @@
 **Dynamic, mobile-responsive web platform for a computer training institute**  
 Built with **Next.js 15**, **TypeScript**, **Tailwind CSS v4**, and **Supabase**
 
-[Live Domain](https://www.bajwacomputers.in) · [Report Issue](https://github.com/saiyamsharma01/BajwaComputers/issues)
+[Features](#features) · [Architecture](#architecture--security) · [Getting Started](#getting-started) · [Deployment](#deployment-vercel)
 
 </div>
 
@@ -13,7 +13,7 @@ Built with **Next.js 15**, **TypeScript**, **Tailwind CSS v4**, and **Supabase**
 
 ## Overview
 
-A full-stack, database-driven website and management console for **Bajwa Computers** (`www.bajwacomputers.in`), Batala, Punjab. Every page, course, syllabus, slider, product, blog article, review, gallery item, contact detail, and theme colour is loaded dynamically from PostgreSQL (Supabase) and managed through a protected `/admin` console—with zero hardcoded content, zero dead links, and strict row-level security.
+A full-stack, database-driven website and management console built for **Bajwa Computers** (South City Phase - 1, Umarpura, Batala, Punjab). All institute content, logo, contact details, courses, student reviews, center photos, social links, products, blog articles, and theme colours are loaded dynamically from PostgreSQL (Supabase) and managed through a protected `/admin` console—with zero dead links and strict row-level security.
 
 ---
 
@@ -104,7 +104,7 @@ flowchart LR
 ├── supabase/
 │   ├── migrations/
 │   │   └── 0001_initial_schema.sql   # Full schema, indexes, private RPCs, RLS & storage buckets
-│   ├── seed.sql                      # Clean production baseline (settings + 6 courses)
+│   ├── seed.sql                      # Real Bajwa Computers content (logo, reviews, photos, 6 courses)
 │   └── seed.dev.sql                  # Optional dev-only starter rows (do NOT run in prod)
 ├── .env.example
 └── next.config.ts
@@ -140,7 +140,7 @@ Fill in `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes (prod) | Your Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes (prod) | Publishable / anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes (prod) | **Server-only** service role key (never prefix with `NEXT_PUBLIC_`) |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Canonical site URL (`https://www.bajwacomputers.in`) |
+| `NEXT_PUBLIC_SITE_URL` | Yes | Your deployed site URL (used for sitemap, robots & OpenGraph) |
 | `RESULT_PDF_SECRET` | Yes (prod) | Random 32+ byte secret (`openssl rand -hex 32`) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional | Cloudflare Turnstile site key |
 | `TURNSTILE_SECRET_KEY` | Optional | Cloudflare Turnstile secret key |
@@ -151,7 +151,7 @@ Fill in `.env.local`:
 ### 3. Set Up Supabase
 
 1. Run **`supabase/migrations/0001_initial_schema.sql`** in **Supabase → SQL Editor**.
-2. Run **`supabase/seed.sql`** to seed baseline `site_settings` and the 6 core courses (do not run `seed.dev.sql` in production).
+2. Run **`supabase/seed.sql`** to seed Bajwa Computers' real institute settings, official logo, hero slides, center photos, verified student reviews, and 6 core courses (do not run `seed.dev.sql` in production).
 3. In **Project Settings → Data API → Exposed schemas**, ensure `private` is **not** exposed.
 4. Create an admin user in **Authentication → Users** (Auto Confirm checked), then grant access in SQL Editor:
 
@@ -204,12 +204,12 @@ BC-2026-001,Final Assessment,2026-Q4,computer-basics,MS Excel,100,82,A+,pass,CER
 1. Import `saiyamsharma01/BajwaComputers` into **Vercel**.
 2. Add all production environment variables from the table above (leave `LOCAL_DEV_MODE` unset).
 3. Click **Deploy**.
-4. Under **Settings → Domains**, attach `www.bajwacomputers.in` (primary) and redirect `bajwacomputers.in` to it.
-5. In **Supabase → Authentication → URL Configuration**, set **Site URL** to `https://www.bajwacomputers.in` and add `https://www.bajwacomputers.in/**` to **Redirect URLs**.
-6. Sign into `/admin/login` to upload your logo, exact course fees, sliders, faculty, certificates, gallery, and real verified reviews.
+4. Under **Settings → Domains**, connect your custom domain in Vercel once DNS is ready.
+5. In **Supabase → Authentication → URL Configuration**, set **Site URL** to your deployed URL and add `<your-domain>/**` to **Redirect URLs**.
+6. Sign into `/admin/login` to set exact course fees, add faculty, certificates, shop products, blog posts, students, results, and employees.
 
 ---
 
 ## License
 
-Private project for **Bajwa Computers** (`www.bajwacomputers.in`). All rights reserved.
+Private project for **Bajwa Computers** (Batala, Punjab). All rights reserved.

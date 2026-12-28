@@ -1,7 +1,8 @@
 -- ============================================================================
--- Production Baseline Seed for Bajwa Computers (www.bajwacomputers.in)
--- NO invented reviews, NO fake students/employees, NO lorem ipsum, NO dead "#" links.
--- All fields are editable anytime inside /admin.
+-- Production Baseline Seed for Bajwa Computers
+-- Content curated directly from Bajwa Computers' official institute details.
+-- Theme demo placeholders (Engitech / Seattle / fake blog authors) excluded.
+-- All fields remain fully editable anytime inside /admin.
 -- ============================================================================
 
 insert into public.site_settings (
@@ -9,6 +10,9 @@ insert into public.site_settings (
   brand_name,
   tagline,
   domain_url,
+  logo_url,
+  logo_dark_url,
+  favicon_url,
   phone,
   whatsapp,
   email,
@@ -25,55 +29,133 @@ insert into public.site_settings (
 ) values (
   true,
   'Bajwa Computers',
-  'Practical computer education and career-ready training in Batala',
+  'Computer Center, Training Institute & Internet Cafe in Batala',
   'https://www.bajwacomputers.in',
+  '/images/bajwa-logo.png',
+  '/images/bajwa-logo.png',
+  '/images/bajwa-logo.png',
   '+91 99151 63980',
   '919915163980',
   'info@bajwacomputers.in',
-  'South City Phase - 1, Umarpura, Batala, Punjab 143505, India',
-  'Monday – Saturday: 8:00 AM – 7:00 PM',
+  'South City Phase - 1, Umarpura, Batala, Punjab 143505',
+  'Mon - Sat: 8:00 AM - 7:00 PM',
   'https://maps.google.com/maps?q=South%20City%20Phase%201%20Umarpura%20Batala%20Punjab%20143505&t=&z=15&ie=UTF8&iwloc=&output=embed',
   'https://maps.google.com/?q=South+City+Phase+1+Umarpura+Batala+Punjab+143505',
-  '{}'::jsonb,
-  '{"primary":"#0f2a47","primary_hover":"#173c63","accent":"#d97706","accent_hover":"#b45309","surface":"#f8fafc","ink":"#0f172a"}'::jsonb,
+  '{"facebook":"https://www.facebook.com/bajwacomputers.in/","instagram":"https://www.instagram.com/bajwa.computers"}'::jsonb,
+  '{"primary":"#051c33","primary_hover":"#0d2e4f","accent":"#d97706","accent_hover":"#b45309","surface":"#f8fafc","ink":"#0f172a"}'::jsonb,
   '{
-    "hero_fallback_heading": "Build practical digital skills for your career",
-    "hero_fallback_subtitle": "Structured, instructor-led computer training in Batala across office applications, accounting, digital marketing, web design, graphics, and 3D animation.",
-    "about_eyebrow": "About the Institute",
-    "about_heading": "Focused on hands-on computer education",
-    "about_body": "Bajwa Computers provides structured classroom training and practical lab sessions in Umarpura, Batala. Every program pairs guided instruction with real software practice so learners can apply their skills confidently in offices, businesses, and creative roles.",
-    "why_heading": "Why students choose our training",
-    "why_subtitle": "Clear curricula, guided lab time, and direct faculty support.",
-    "courses_heading": "Training Programs",
-    "courses_subtitle": "Explore our core courses and open any program for duration, fee details, syllabus, and enquiry.",
-    "projects_heading": "Practical Work & Projects",
-    "projects_subtitle": "Project highlights published directly by our instructors.",
-    "reviews_heading": "Student Reviews",
-    "reviews_subtitle": "Verified feedback submitted by enrolled students.",
-    "gallery_heading": "Campus Gallery",
-    "gallery_subtitle": "Moments from our classrooms, labs, and workshops.",
-    "contact_strip_heading": "Ready to start learning?",
-    "contact_strip_body": "Reach out for upcoming batch timings, fee structure, or a quick counselling call."
+    "hero_fallback_heading": "Welcome To Bajwa Computer Institute In Batala",
+    "hero_fallback_subtitle": "We are creative, ambitious and ready for challenges! Practical training across Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation with international certifications.",
+    "about_eyebrow": "// about bajwa computers",
+    "about_heading": "Welcome To Bajwa Computer Institute In Batala",
+    "about_body": "Bajwa Computers is a coaching center that links with all fields such as Engineering, Medical, Commerce, Arts, and Designing. We provide students with strong practical knowledge and certifications for each course they opt. Specializing in Web Design, Digital Marketing, Accounts (Tally), and 3D Animation, we offer quality training at affordable fees so every student can build the career they dream of.",
+    "why_heading": "Why Choose Us",
+    "why_subtitle": "We develop skills for international certification with renewed technology and Smart Lab+ practical training.",
+    "courses_heading": "Our Online & Offline Courses",
+    "courses_subtitle": "Explore our core programs and open any course for duration, fee details, syllabus, and enquiry.",
+    "projects_heading": "Introduce Our Projects",
+    "projects_subtitle": "Selected project categories and practical work areas at Bajwa Computers.",
+    "reviews_heading": "What Our Students Say",
+    "reviews_subtitle": "Real feedback from students who completed training at Bajwa Computers.",
+    "gallery_heading": "Inside Bajwa Computers",
+    "gallery_subtitle": "A look at our center at South City Phase - 1, Umarpura, Batala.",
+    "contact_strip_heading": "Ready to Get Started?",
+    "contact_strip_body": "Give us a call or drop by anytime — we endeavour to answer all enquiries within 24 hours on business days."
   }'::jsonb,
   '{
-    "hero_title": "About Bajwa Computers",
-    "hero_subtitle": "A dedicated computer coaching and vocational training institute in South City Phase - 1, Umarpura, Batala.",
-    "story_heading": "Our Story",
-    "story_body": "Bajwa Computers serves learners in Batala and nearby areas with accessible, practical computer education. From first-time computer users to students preparing for accounting, marketing, web, and design roles, our batches emphasize steady practice and personal attention.",
-    "mission_heading": "Our Mission",
-    "mission_body": "To deliver clear, up-to-date software training with practical lab exposure, transparent verification systems for student results and staff credentials, and supportive guidance from enrolment through completion."
+    "hero_title": "Your Learning Partner",
+    "hero_subtitle": "We are creative, ambitious and ready for challenges! South City Phase - 1, Umarpura, Batala, Punjab 143505.",
+    "story_heading": "About Bajwa Computers",
+    "story_body": "Our programs are designed and directly linked to the needs of corporate and office workflows, ensuring our students receive practical, industry-relevant training and education. We are devoted to excellence in teaching and learning, and our classrooms use interactive e-learning content with rich multimedia features that make concepts easy to understand.",
+    "mission_heading": "Smart Lab+ Methodology",
+    "mission_body": "Our experienced faculty and Smart Lab+ methodology emphasize practical learning, individual attention, and collaborative sessions—ensuring a supportive, holistic learning environment for every student."
   }'::jsonb,
   '{
-    "summary": "Practical computer training institute in Batala offering diploma and certificate courses with verifiable student results.",
-    "copyright": "Bajwa Computers. All rights reserved."
+    "summary": "Bajwa Computers — Computer Center, Training Institute & Internet Cafe in South City Phase - 1, Umarpura, Batala.",
+    "copyright": "Bajwa Computers by Renew Coder PVT LTD. All Rights Reserved."
   }'::jsonb,
   '{
     "title_template": "%s | Bajwa Computers",
-    "default_description": "Bajwa Computers in Batala, Punjab offers practical courses in Computer Basics, Digital Marketing, Tally, Web Design, Photoshop, and 3D Animation."
+    "default_description": "Bajwa Computers in South City Phase - 1, Umarpura, Batala offers practical courses in Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation."
   }'::jsonb
-) on conflict (singleton_key) do nothing;
+) on conflict (singleton_key) do update set
+  brand_name = excluded.brand_name,
+  tagline = excluded.tagline,
+  logo_url = excluded.logo_url,
+  logo_dark_url = excluded.logo_dark_url,
+  favicon_url = excluded.favicon_url,
+  phone = excluded.phone,
+  whatsapp = excluded.whatsapp,
+  email = excluded.email,
+  address = excluded.address,
+  working_hours = excluded.working_hours,
+  socials = excluded.socials,
+  theme_colors = excluded.theme_colors,
+  home_content = excluded.home_content,
+  about_content = excluded.about_content,
+  footer_content = excluded.footer_content,
+  seo_defaults = excluded.seo_defaults;
 
--- Six core requested courses (fees left null until owner enters exact fees in /admin)
+-- Hero Slider using Bajwa Computers' real center photo
+insert into public.hero_sliders (
+  title, subtitle, badge_text, image_url,
+  primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href,
+  sort_order, is_active
+) values
+(
+  'Welcome To Bajwa Computer Institute In Batala',
+  'Practical training in Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation at affordable fees.',
+  'Smart Lab+ Training',
+  '/images/campus-1.jpg',
+  'Explore Courses',
+  '/courses',
+  'Check Result',
+  '/check-result',
+  1,
+  true
+),
+(
+  'Your Learning Partner for Career-Ready Skills',
+  'Interactive e-learning classrooms, individual faculty attention, and verifiable online student results & employee ID checks.',
+  'Umarpura, Batala',
+  '/images/campus-2.jpg',
+  'Contact Us',
+  '/contact',
+  'Verify Employee',
+  '/verify-employee',
+  2,
+  true
+);
+
+-- Why Choose Us, About Pillars & Project Highlights
+insert into public.highlights (section_type, title, subtitle, description, icon_name, sort_order, is_active) values
+('why_choose_us', 'International Certification', 'Experience', 'We develop skills for international certification across office, accounting, web, and creative courses.', 'Award', 1, true),
+('why_choose_us', 'Renewed Technology', 'Technology', 'Study by renewed technology inside interactive e-learning multimedia classrooms.', 'Monitor', 2, true),
+('why_choose_us', 'Smart Lab+ Practice', 'Individual Training', 'Emphasis on hands-on lab sessions, individual training, and collaborative learning.', 'Laptop', 3, true),
+('why_choose_us', 'Verifiable Portals', 'Transparency', 'Online student exam result checking with PDF marksheet download and employee ID verification.', 'ShieldCheck', 4, true),
+('mission_pillar', 'Our Mission', '', 'To equip students from Engineering, Medical, Commerce, Arts, and Designing backgrounds with practical computer skills and affordable certification.', 'Target', 1, true),
+('mission_pillar', 'Our Philosophy', '', 'Every learner deserves patient, step-by-step instruction paired with real lab practice so concepts become second nature.', 'Lightbulb', 2, true),
+('mission_pillar', 'Our Vision', '', 'To be Batala’s trusted learning partner for digital literacy, accounting, marketing, web development, and design careers.', 'Compass', 3, true),
+('mission_pillar', 'Our Strategy', '', 'Combine Smart Lab+ practical sessions, updated software curricula, and supportive faculty mentoring from enrolment through placement.', 'TrendingUp', 4, true),
+('project', 'eCommerce Website', 'Design • Ideas', 'Full responsive storefront planning, catalog structure, and checkout workflow design.', 'Globe', 1, true),
+('project', 'Basics Project', 'Design • Development', 'Practical office documentation, spreadsheet reporting, and presentation portfolios.', 'Laptop', 2, true),
+('project', 'Social Media App', 'Design • Technology', 'Content strategy, brand creatives, and digital campaign interfaces.', 'Sparkles', 3, true),
+('project', 'App for Virtual Reality', 'Design • Ideas', 'Creative 3D visualization and interactive design concepts.', 'Layers', 4, true),
+('project', 'Analysis of Security', 'Ideas • Technology', 'Digital safety fundamentals and responsible internet practices.', 'ShieldCheck', 5, true);
+
+-- Genuine Campus Gallery Photos from Bajwa Computers
+insert into public.gallery_items (title, album, caption, image_url, sort_order, is_active) values
+('Bajwa Computers Center & Front Desk', 'Center', 'South City Phase - 1, Umarpura, Batala — Computer Center & Internet Cafe', '/images/campus-1.jpg', 1, true),
+('Student Service & Accessories Counter', 'Center', 'Student assistance, documentation, printing, and computer accessories at Bajwa Computers', '/images/campus-2.jpg', 2, true);
+
+-- Genuine Student Reviews directly from Bajwa Computers (verified)
+insert into public.reviews (student_name, course_label, rating, comment, is_verified, is_published) values
+('Rajinder Singh', 'Student', 5, 'This institute is best for learning easily any computer studies. The teachers here explain very briefly and easily. Must visit once before choosing your career.', true, true),
+('Maninder Sandhu', 'Student', 5, 'I specially recommend this institute to everyone for doing any course in computer line. The teachers are very supportive with nice nature and positive vibes. Must visit once before choosing your career.', true, true),
+('Nav Babal', 'Tally Accounts', 5, 'I suggest to all that if you want to learn tally accounts simply go at Perfect Bajwa Computer Institute. The best part was individual training. Good opportunity for having a great career in accounting field. I am specially thankful to Bajwa Sir.', true, true),
+('Vishaljeet Singh Sohi', 'Computer Basics', 5, 'The experience of learning in this institute is really good. I have joined the Computer basics course and am doing well. Trainer knowledge is excellent and with this course I got useful knowledge. Course was practical and informative.', true, true);
+
+-- Six core requested courses (fees left null until owner sets exact fees in /admin)
 insert into public.courses (
   slug, title, category, short_description, full_description, duration,
   fee_amount, fee_currency, fee_note, syllabus, highlights, is_featured, sort_order, is_active
@@ -82,8 +164,8 @@ insert into public.courses (
   'computer-basics',
   'Computer Basics',
   'Foundation',
-  'Essential computer literacy covering Windows, MS Office, internet skills, and everyday productivity.',
-  'Designed for beginners, students, and office professionals who want confident command over desktop computing, document formatting, spreadsheets, presentations, email, and safe internet usage.',
+  'A step-by-step process of learning computer skills and practical computer knowledge covering basics to advanced concepts.',
+  'Basic Computer Course: A step-by-step process of learning and teaching computer skills and practical computer knowledge. Covers Windows, MS Office, internet skills, and everyday productivity—ideal for students, beginners, and office roles.',
   '3 Months',
   null,
   'INR',
@@ -94,15 +176,15 @@ insert into public.courses (
     {"module":"Module 3","title":"Microsoft Excel","topics":["Formulas, functions & cell referencing","Charts, sorting, filtering & data validation","Basic office reporting sheets"]},
     {"module":"Module 4","title":"PowerPoint & Internet Skills","topics":["Slide design and presentations","Email etiquette, cloud storage & online forms","Digital safety fundamentals"]}
   ]'::jsonb,
-  '["Hands-on lab practice every session","Beginner-friendly pace","Certificate upon exam completion"]'::jsonb,
+  '["Hands-on Smart Lab+ practice every session","Beginner-friendly individual training","Certificate upon exam completion"]'::jsonb,
   true, 1, true
 ),
 (
   'digital-marketing',
   'Digital Marketing',
   'Marketing',
-  'Practical training in SEO, social media marketing, paid ads, content strategy, and analytics.',
-  'Learn how businesses build visibility and generate leads online through search optimization, social media campaigns, local business listings, email outreach, and performance measurement.',
+  'The marketing of products or services using digital technologies all over the Internet—SEO, social media, and campaigns.',
+  'Advanced Digital Marketing training in Batala covering SEO, social media marketing, paid advertising, content planning, Google Business Profile, and campaign measurement.',
   '3–6 Months',
   null,
   'INR',
@@ -120,8 +202,8 @@ insert into public.courses (
   'tally',
   'Tally',
   'Accounting',
-  'Computerized accounting covering company creation, vouchers, inventory, GST entries, and reporting.',
-  'Built for commerce students, business owners, and aspiring accountants seeking practical experience managing day-to-day ledgers, invoicing, GST compliance workflows, and financial statements in Tally.',
+  'Computerized accounting (Tally) with individual training covering ledgers, vouchers, inventory, GST entries, and reports.',
+  'Built for commerce students, business owners, and aspiring accountants seeking practical individual training in Tally—day-to-day ledgers, invoicing, GST compliance workflows, and financial statements.',
   '3 Months',
   null,
   'INR',
@@ -132,34 +214,34 @@ insert into public.courses (
     {"module":"Module 3","title":"Inventory & GST Workflows","topics":["Stock groups, units & godowns","GST setup, tax ledgers & invoice generation","E-way bill & return preparation concepts"]},
     {"module":"Module 4","title":"Financial Reports","topics":["Trial balance & day book","Profit & loss statement and balance sheet","Data backup, export & audit review"]}
   ]'::jsonb,
-  '["Practical voucher entry drills","GST billing workflow coverage","Ideal for commerce and office roles"]'::jsonb,
+  '["Individual practical training","GST billing workflow coverage","Ideal for commerce and accounting careers"]'::jsonb,
   true, 3, true
 ),
 (
   'web-design',
   'Web Design',
   'Development',
-  'Build clean, responsive websites using modern HTML, CSS, JavaScript, and layout best practices.',
-  'Master the structure, styling, and interactivity behind modern mobile-responsive websites—from planning layouts and typography to publishing accessible, fast-loading pages.',
+  'Build clean, mobile-responsive websites with HTML, CSS, Bootstrap concepts, JavaScript, and modern layout techniques.',
+  'Specialization program in Web Design at Bajwa Computers covering semantic HTML5, responsive CSS/Bootstrap layouts, JavaScript interactivity, and deploying fast, mobile-friendly websites.',
   '4–6 Months',
   null,
   'INR',
   'Contact institute for current batch fee',
   '[
     {"module":"Module 1","title":"Web Foundations & HTML5","topics":["How the web works","Semantic HTML elements & accessibility","Forms, tables & media embedding"]},
-    {"module":"Module 2","title":"Modern CSS & Responsive Layout","topics":["Flexbox, CSS Grid & spacing systems","Typography, color & visual hierarchy","Mobile-first media queries"]},
+    {"module":"Module 2","title":"Modern CSS & Bootstrap Concepts","topics":["Flexbox, CSS Grid & Bootstrap layouts","Typography, color & visual hierarchy","Mobile-first responsive design"]},
     {"module":"Module 3","title":"JavaScript Interactivity","topics":["Variables, functions & DOM manipulation","Events, form validation & UI states","Working with JSON and APIs"]},
     {"module":"Module 4","title":"Project & Deployment","topics":["Building a complete multi-page site","Image optimization & basic SEO","Domain, hosting & launch checklist"]}
   ]'::jsonb,
-  '["Mobile-first project workflow","Real browser debugging practice","Portfolio-ready final project"]'::jsonb,
+  '["Basics to advanced responsive concepts","Real browser debugging practice","Portfolio-ready final project"]'::jsonb,
   true, 4, true
 ),
 (
   'photoshop',
   'Photoshop',
   'Design',
-  'Image editing, photo retouching, social media creatives, banners, and print-ready graphic design.',
-  'Develop practical visual design skills in Adobe Photoshop—covering layers, selections, masking, typography, color correction, poster layouts, and exporting crisp graphics for web and print.',
+  'Photoshop courses dealing with image editing, creation, retouching, social media creatives, and graphic design.',
+  'Hands-on Adobe Photoshop training dealing with editing, creation, masking, typography, color correction, marketing graphics, and print/web export.',
   '2–3 Months',
   null,
   'INR',
@@ -177,8 +259,8 @@ insert into public.courses (
   '3d-animation',
   '3D Animation',
   'Design',
-  'Introduction to 3D modeling, texturing, lighting, camera framing, and basic keyframe animation.',
-  'Explore the core pipeline of 3D creation—from blocking shapes and clean modeling to applying materials, setting studio lighting, animating objects, and rendering finished scenes.',
+  'Specialized training in 3D modeling, materials, lighting, camera framing, and keyframe animation.',
+  'Core 3D Animation specialization at Bajwa Computers—from blocking shapes and polygon modeling to applying materials, lighting studio scenes, animating objects, and rendering final output.',
   '6 Months',
   null,
   'INR',
@@ -192,4 +274,10 @@ insert into public.courses (
   '["Step-by-step 3D pipeline coverage","Practical scene-building assignments","Final rendered showcase project"]'::jsonb,
   true, 6, true
 )
-on conflict (slug) do nothing;
+on conflict (slug) do update set
+  title = excluded.title,
+  category = excluded.category,
+  short_description = excluded.short_description,
+  full_description = excluded.full_description,
+  syllabus = excluded.syllabus,
+  highlights = excluded.highlights;

@@ -40,12 +40,28 @@ export function BrandMark({
       <span className="flex items-center gap-2.5">
         <Image
           src={logoSrc}
-          alt={settings.brand_name}
-          width={148}
-          height={40}
-          className="h-9 w-auto object-contain"
+          alt={`${settings.brand_name} logo`}
+          width={44}
+          height={44}
+          className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 shadow-sm"
           priority={!light}
         />
+        <span className="flex flex-col leading-none">
+          <span
+            className={`text-[15px] font-bold tracking-tight ${
+              light ? "text-white" : "text-primary"
+            }`}
+          >
+            {settings.brand_name}
+          </span>
+          <span
+            className={`mt-0.5 text-[11px] font-medium ${
+              light ? "text-slate-300" : "text-slate-500"
+            }`}
+          >
+            Batala, Punjab
+          </span>
+        </span>
       </span>
     );
   }
