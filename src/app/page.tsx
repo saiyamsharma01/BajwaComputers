@@ -20,7 +20,7 @@ import {
   getSiteSettings,
 } from "@/lib/db/queries";
 import { safeJsonLd } from "@/lib/security/http";
-import { formatTelUrl, formatWhatsAppUrl, safeHref } from "@/lib/utils";
+import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -262,84 +262,71 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 04 — Practical Work & Projects Index */}
+      {/* 04 — Cyber Cafe, Printing & Online Govt. Services */}
       {projects.length > 0 && (
         <section className="bg-white">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-            <div className="grid gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-4">
+            <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+              <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
                   <span className="mono-index text-xs font-medium text-accent">
                     04
                   </span>
                   <span className="mono-index text-[11px] uppercase text-muted">
-                    Applied Practice
+                    Cyber Cafe &amp; Printing Desk
                   </span>
                 </div>
                 <h2 className="display-section mt-3 text-primary">
-                  {home.projects_heading || "Projects"}
+                  {home.projects_heading || "Cyber Cafe, Printing & Online Services"}
                 </h2>
                 {home.projects_subtitle && (
-                  <p className="mt-4 text-sm leading-relaxed text-muted">
+                  <p className="mt-3 text-sm leading-relaxed text-muted">
                     {home.projects_subtitle}
                   </p>
                 )}
               </div>
+              <Link
+                href="/services"
+                className="editorial-link mono-index shrink-0 text-[11px] uppercase text-primary hover:text-accent"
+              >
+                <span>All Services</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
 
-              <StaggerGroup className="divide-y divide-rule hairline-t hairline-b lg:col-span-8">
-                {projects.map((project, idx) => {
-                  const link = safeHref(project.link_url);
-                  const content = (
-                    <div className="grid gap-4 py-6 sm:grid-cols-12 sm:items-center">
-                      <span className="mono-index text-xs text-accent sm:col-span-1">
-                        0{idx + 1}
-                      </span>
-                      <div className="sm:col-span-5">
-                        <h3 className="font-display text-2xl text-ink group-hover:text-primary">
-                          {project.title}
-                        </h3>
-                        {project.subtitle && (
-                          <p className="mono-index mt-0.5 text-[10px] uppercase text-muted">
-                            {project.subtitle}
-                          </p>
-                        )}
-                      </div>
-                      <p className="text-sm leading-relaxed text-muted sm:col-span-5">
-                        {project.description}
-                      </p>
-                      <div className="flex sm:col-span-1 sm:justify-end">
-                        {link && (
-                          <ArrowUpRight
-                            className="h-4 w-4 text-primary"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </div>
-                    </div>
-                  );
+            <StaggerGroup className="grid gap-x-10 divide-y divide-rule hairline-t hairline-b sm:grid-cols-2 lg:grid-cols-3">
+              {projects.slice(0, 12).map((item, idx) => (
+                <article
+                  key={item.id}
+                  data-stagger-item
+                  className="flex items-start gap-4 py-5"
+                >
+                  <span className="mono-index mt-1 shrink-0 text-xs text-accent">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-2xl text-primary">
+                      {item.title}
+                    </h3>
+                    <p className="mono-index mt-0.5 text-[10px] uppercase text-muted">
+                      {item.subtitle || "Service"}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </StaggerGroup>
 
-                  return (
-                    <article
-                      key={project.id}
-                      data-stagger-item
-                      className="group"
-                    >
-                      {link ? (
-                        <a
-                          href={link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="block"
-                        >
-                          {content}
-                        </a>
-                      ) : (
-                        content
-                      )}
-                    </article>
-                  );
-                })}
-              </StaggerGroup>
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-sm text-muted">
+                Showing {Math.min(12, projects.length)} of {projects.length} digital &amp; document services.
+              </p>
+              <Link
+                href="/services"
+                className="tap-press inline-flex min-h-[46px] items-center gap-2 bg-primary px-6 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent"
+              >
+                <span>View All Cyber Cafe &amp; Print Services</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>

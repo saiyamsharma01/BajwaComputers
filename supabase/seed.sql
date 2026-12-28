@@ -1,7 +1,6 @@
 -- ============================================================================
 -- Production Baseline Seed for Bajwa Computers
--- Content curated directly from Bajwa Computers' official institute details.
--- Theme demo placeholders (Engitech / Seattle / fake blog authors) excluded.
+-- Authentic courses, cyber cafe, printing & govt. e-services directly from owner.
 -- All fields remain fully editable anytime inside /admin.
 -- ============================================================================
 
@@ -29,7 +28,7 @@ insert into public.site_settings (
 ) values (
   true,
   'Bajwa Computers',
-  'Computer Center, Training Institute & Internet Cafe in Batala',
+  'Computer Center, Cyber Cafe, Printing & Digital Services in Batala',
   'https://www.bajwacomputers.in',
   '/images/bajwa-logo.png',
   '/images/bajwa-logo.png',
@@ -42,41 +41,41 @@ insert into public.site_settings (
   'https://maps.google.com/maps?q=South%20City%20Phase%201%20Umarpura%20Batala%20Punjab%20143505&t=&z=15&ie=UTF8&iwloc=&output=embed',
   'https://maps.google.com/?q=South+City+Phase+1+Umarpura+Batala+Punjab+143505',
   '{"facebook":"https://www.facebook.com/bajwacomputers.in/","instagram":"https://www.instagram.com/bajwa_computers/"}'::jsonb,
-  '{"primary":"#051c33","primary_hover":"#0d2e4f","accent":"#d97706","accent_hover":"#b45309","surface":"#f8fafc","ink":"#0f172a"}'::jsonb,
+  '{"primary":"#051c33","primary_hover":"#0d2e4f","accent":"#d97706","accent_hover":"#b45309","surface":"#f5f2ec","ink":"#0f172a"}'::jsonb,
   '{
-    "hero_fallback_heading": "Welcome To Bajwa Computer Institute In Batala",
-    "hero_fallback_subtitle": "We are creative, ambitious and ready for challenges! Practical training across Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation with international certifications.",
+    "hero_fallback_heading": "Bajwa Computers — Training, Cyber Cafe & Digital Services",
+    "hero_fallback_subtitle": "ISO 9001-2015 certified computer center in Batala offering Advance Basic, DCA/ADCA, MS Word, Internet, Photoshop, Typing (Hindi, English, Punjabi), Computer Programming (HTML, CSS, JS, Python), and AI courses — alongside photostat, printout, spiral binding, lamination & complete govt. online services.",
     "about_eyebrow": "// about bajwa computers",
-    "about_heading": "Welcome To Bajwa Computer Institute In Batala",
-    "about_body": "Bajwa Computers is a coaching center that links with all fields such as Engineering, Medical, Commerce, Arts, and Designing. We provide students with strong practical knowledge and certifications for each course they opt. Specializing in Web Design, Digital Marketing, Accounts (Tally), and 3D Animation, we offer quality training at affordable fees so every student can build the career they dream of.",
-    "why_heading": "Why Choose Us",
-    "why_subtitle": "We develop skills for international certification with renewed technology and Smart Lab+ practical training.",
-    "courses_heading": "Our Online & Offline Courses",
-    "courses_subtitle": "Explore our core programs and open any course for duration, fee details, syllabus, and enquiry.",
-    "projects_heading": "Introduce Our Projects",
-    "projects_subtitle": "Selected project categories and practical work areas at Bajwa Computers.",
+    "about_heading": "Computer Training, Printing & Cyber Cafe Under One Roof",
+    "about_body": "Bajwa Computers serves students, job seekers, and families across Batala from South City Phase - 1, Umarpura. We combine practical computer coaching—from fundamentals and multilingual typing to programming and AI—with everyday printing, binding, lamination, and reliable online government form services.",
+    "why_heading": "Why People Trust Bajwa Computers",
+    "why_subtitle": "Practical Smart Lab+ coaching, transparent records, and fast digital counter support.",
+    "courses_heading": "Computer Courses & Training",
+    "courses_subtitle": "Explore our core computer education programs—open any course for duration, syllabus, and batch enquiry.",
+    "projects_heading": "Cyber Cafe, Printing & Online Services",
+    "projects_subtitle": "Document services and complete government online applications handled accurately at our counter.",
     "reviews_heading": "What Our Students Say",
     "reviews_subtitle": "Real feedback from students who completed training at Bajwa Computers.",
     "gallery_heading": "Inside Bajwa Computers",
     "gallery_subtitle": "A look at our center at South City Phase - 1, Umarpura, Batala.",
-    "contact_strip_heading": "Ready to Get Started?",
-    "contact_strip_body": "Give us a call or drop by anytime — we endeavour to answer all enquiries within 24 hours on business days."
+    "contact_strip_heading": "Need a Course or Online Form Help?",
+    "contact_strip_body": "Call, WhatsApp, or visit our desk in Umarpura, Batala — we are open Monday to Saturday, 8:00 AM to 7:00 PM."
   }'::jsonb,
   '{
-    "hero_title": "Your Learning Partner",
-    "hero_subtitle": "We are creative, ambitious and ready for challenges! South City Phase - 1, Umarpura, Batala, Punjab 143505.",
+    "hero_title": "Your Learning & Digital Services Partner",
+    "hero_subtitle": "ISO 9001-2015 certified Computer Center, Cyber Cafe & Document Desk in South City Phase - 1, Umarpura, Batala.",
     "story_heading": "About Bajwa Computers",
-    "story_body": "Our programs are designed and directly linked to the needs of corporate and office workflows, ensuring our students receive practical, industry-relevant training and education. We are devoted to excellence in teaching and learning, and our classrooms use interactive e-learning content with rich multimedia features that make concepts easy to understand.",
-    "mission_heading": "Smart Lab+ Methodology",
-    "mission_body": "Our experienced faculty and Smart Lab+ methodology emphasize practical learning, individual attention, and collaborative sessions—ensuring a supportive, holistic learning environment for every student."
+    "story_body": "Bajwa Computers is a trusted computer coaching center and cyber cafe in Batala. Whether you are building career-ready skills in DCA/ADCA, Typing, Photoshop, Programming, and AI—or need quick photostat, printout, spiral binding, lamination, Passport, Aadhaar, PAN, PF, Pension, Ayushman Card, Licence, or exam form assistance—we handle it cleanly with personal attention.",
+    "mission_heading": "Smart Lab+ & Accurate Service",
+    "mission_body": "In the classroom, our faculty focus on hands-on lab practice and individual training so every student gains real confidence. At the service desk, we prioritize accuracy, privacy, and timely document processing."
   }'::jsonb,
   '{
-    "summary": "Bajwa Computers — Computer Center, Training Institute & Internet Cafe in South City Phase - 1, Umarpura, Batala.",
+    "summary": "ISO 9001-2015 certified Computer Center, Cyber Cafe, Printing & Online Govt. Services in South City Phase - 1, Umarpura, Batala.",
     "copyright": "Bajwa Computers by Renew Coder PVT LTD. All Rights Reserved."
   }'::jsonb,
   '{
     "title_template": "%s | Bajwa Computers",
-    "default_description": "Bajwa Computers in South City Phase - 1, Umarpura, Batala offers practical courses in Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation."
+    "default_description": "Bajwa Computers in Batala offers Advance Basic, DCA/ADCA, MS Word, Internet, Adobe Photoshop, Hindi/English/Punjabi Typing, Programming (HTML, CSS, JS, Python), AI courses, photostat, lamination, spiral binding & all cyber cafe govt. services."
   }'::jsonb
 ) on conflict (singleton_key) do update set
   brand_name = excluded.brand_name,
@@ -103,38 +102,51 @@ insert into public.hero_sliders (
   sort_order, is_active
 ) values
 (
-  'Welcome To Bajwa Computer Institute In Batala',
-  'Practical training in Computer Basics, Digital Marketing, Tally Accounts, Web Design, Photoshop, and 3D Animation — plus digital services & accessories at South City Phase - 1, Umarpura.',
+  'Bajwa Computers — Center & Cyber Cafe',
+  'Advance Basic, DCA/ADCA, Photoshop, Typing (Hindi, English, Punjabi), Programming & AI courses — plus printing, binding, lamination, Passport, Aadhaar, PAN & all govt. online forms in Batala.',
   'ISO 9001-2015 Certified · Batala',
   '/images/bajwa-storefront.jpg',
   'Explore Courses',
   '/courses',
-  'Check Result',
-  '/check-result',
+  'All Services',
+  '/services',
   1,
   true
 );
 
--- Why Choose Us, About Pillars & Project Highlights
-insert into public.highlights (section_type, title, subtitle, description, icon_name, sort_order, is_active) values
-('why_choose_us', 'International Certification', 'Experience', 'We develop skills for international certification across office, accounting, web, and creative courses.', 'Award', 1, true),
-('why_choose_us', 'Renewed Technology', 'Technology', 'Study by renewed technology inside interactive e-learning multimedia classrooms.', 'Monitor', 2, true),
-('why_choose_us', 'Smart Lab+ Practice', 'Individual Training', 'Emphasis on hands-on lab sessions, individual training, and collaborative learning.', 'Laptop', 3, true),
-('why_choose_us', 'Verifiable Portals', 'Transparency', 'Online student exam result checking with PDF marksheet download and employee ID verification.', 'ShieldCheck', 4, true),
-('mission_pillar', 'Our Mission', '', 'To equip students from Engineering, Medical, Commerce, Arts, and Designing backgrounds with practical computer skills and affordable certification.', 'Target', 1, true),
-('mission_pillar', 'Our Philosophy', '', 'Every learner deserves patient, step-by-step instruction paired with real lab practice so concepts become second nature.', 'Lightbulb', 2, true),
-('mission_pillar', 'Our Vision', '', 'To be Batala’s trusted learning partner for digital literacy, accounting, marketing, web development, and design careers.', 'Compass', 3, true),
-('mission_pillar', 'Our Strategy', '', 'Combine Smart Lab+ practical sessions, updated software curricula, and supportive faculty mentoring from enrolment through placement.', 'TrendingUp', 4, true),
-('project', 'eCommerce Website', 'Design • Ideas', 'Full responsive storefront planning, catalog structure, and checkout workflow design.', 'Globe', 1, true),
-('project', 'Basics Project', 'Design • Development', 'Practical office documentation, spreadsheet reporting, and presentation portfolios.', 'Laptop', 2, true),
-('project', 'Social Media App', 'Design • Technology', 'Content strategy, brand creatives, and digital campaign interfaces.', 'Sparkles', 3, true),
-('project', 'App for Virtual Reality', 'Design • Ideas', 'Creative 3D visualization and interactive design concepts.', 'Layers', 4, true),
-('project', 'Analysis of Security', 'Ideas • Technology', 'Digital safety fundamentals and responsible internet practices.', 'ShieldCheck', 5, true);
+-- Why Choose Us, About Pillars & Real Cyber Cafe / Printing Services
+insert into public.highlights (section_type, title, subtitle, description, icon_name, meta, sort_order, is_active) values
+('why_choose_us', 'ISO 9001-2015 Certified', 'Quality', 'Structured computer courses and recognized certification across foundation, diploma, typing, coding, and AI tracks.', 'Award', '{}'::jsonb, 1, true),
+('why_choose_us', 'Smart Lab+ Practice', 'Hands-On', 'Dedicated computer practice time with patient, step-by-step guidance for beginners and advanced learners.', 'Monitor', '{}'::jsonb, 2, true),
+('why_choose_us', 'Complete Cyber Cafe', 'One Desk', 'Passport, Aadhaar, Voter, PAN, PF, Pension, Ayushman, Licence & all government exam forms filed accurately.', 'Globe', '{}'::jsonb, 3, true),
+('why_choose_us', 'Verifiable Records', 'Transparency', 'Online student exam result checking with PDF marksheet download and employee ID verification.', 'ShieldCheck', '{}'::jsonb, 4, true),
+('mission_pillar', 'Our Mission', '', 'Deliver practical, affordable computer education and dependable digital services for every student and family in Batala.', 'Target', '{}'::jsonb, 1, true),
+('mission_pillar', 'Our Philosophy', '', 'Every learner deserves individual attention and hands-on practice so skills translate directly into real work.', 'Lightbulb', '{}'::jsonb, 2, true),
+('mission_pillar', 'Our Vision', '', 'To be Batala’s trusted hub for modern computer literacy, programming, AI readiness, and citizen e-services.', 'Compass', '{}'::jsonb, 3, true),
+('mission_pillar', 'Our Strategy', '', 'Pair updated course curricula with accurate, privacy-conscious cyber cafe and document support.', 'TrendingUp', '{}'::jsonb, 4, true),
+
+-- Print & Document Services (meta.group = 'print_office')
+('project', 'Photostat', 'Print & Docs', 'Clear, fast black-and-white photocopy for documents, IDs, notes, and college files.', 'Layers', '{"group":"print_office"}'::jsonb, 1, true),
+('project', 'Printout (B&W & Colour)', 'Print & Docs', 'High-clarity document, resume, assignment, photo, and form printing.', 'Monitor', '{"group":"print_office"}'::jsonb, 2, true),
+('project', 'Spiral Binding', 'Print & Docs', 'Neat spiral binding for study notes, project reports, theses, and office manuals.', 'BookOpen', '{"group":"print_office"}'::jsonb, 3, true),
+('project', 'Lamination', 'Print & Docs', 'Protective glossy/matte lamination for certificates, ID cards, mark sheets, and important papers.', 'ShieldCheck', '{"group":"print_office"}'::jsonb, 4, true),
+
+-- Cyber Cafe & Government / Online Services (meta.group = 'govt_cyber')
+('project', 'Passport Apply', 'Cyber Cafe', 'New passport, renewal, and appointment form assistance with document checklist guidance.', 'Globe', '{"group":"govt_cyber"}'::jsonb, 5, true),
+('project', 'Aadhaar Card Apply', 'Cyber Cafe', 'Online Aadhaar services, address/detail update guidance, and PVC print support.', 'BadgeCheck', '{"group":"govt_cyber"}'::jsonb, 6, true),
+('project', 'Voter Card Apply', 'Cyber Cafe', 'New voter registration, correction, and EPIC download online assistance.', 'CheckCircle2', '{"group":"govt_cyber"}'::jsonb, 7, true),
+('project', 'PAN Card Apply', 'Cyber Cafe', 'New PAN card application, correction, and Aadhaar-PAN linking support.', 'Briefcase', '{"group":"govt_cyber"}'::jsonb, 8, true),
+('project', 'PF Apply', 'Cyber Cafe', 'EPF/PF withdrawal, KYC update, UAN activation, and claim submission help.', 'Target', '{"group":"govt_cyber"}'::jsonb, 9, true),
+('project', 'Pension Apply', 'Cyber Cafe', 'Online pension applications, status checking, and life certificate (Jeevan Pramaan) support.', 'Users', '{"group":"govt_cyber"}'::jsonb, 10, true),
+('project', 'Forms & All Govt. Test Apply', 'Cyber Cafe', 'College admissions, scholarships, police, army, rail, banking, and all competitive exam online forms.', 'GraduationCap', '{"group":"govt_cyber"}'::jsonb, 11, true),
+('project', 'Ayushman Card Apply', 'Cyber Cafe', 'Ayushman Bharat health card registration, KYC, and card printout service.', 'ShieldCheck', '{"group":"govt_cyber"}'::jsonb, 12, true),
+('project', 'Licence Apply', 'Cyber Cafe', 'Learner & driving licence online application, slot booking, and renewal assistance.', 'Compass', '{"group":"govt_cyber"}'::jsonb, 13, true),
+('project', 'All Online & Citizen Services', 'Cyber Cafe', 'Income/caste/residence certificates, ticket booking, bill payments, and general digital services.', 'Laptop', '{"group":"govt_cyber"}'::jsonb, 14, true);
 
 -- Genuine Campus Gallery Photos from Bajwa Computers
 insert into public.gallery_items (title, album, caption, image_url, sort_order, is_active) values
-('Bajwa Computers Center & Front Desk', 'Center', 'South City Phase - 1, Umarpura, Batala — Computer Center & Internet Cafe', '/images/campus-1.jpg', 1, true),
-('Student Service & Accessories Counter', 'Center', 'Student assistance, documentation, printing, and computer accessories at Bajwa Computers', '/images/campus-2.jpg', 2, true);
+('Bajwa Computers Center & Front Desk', 'Center', 'South City Phase - 1, Umarpura, Batala — Computer Center & Cyber Cafe', '/images/campus-1.jpg', 1, true),
+('Student Service & Accessories Counter', 'Center', 'Student assistance, documentation, printing, and digital services at Bajwa Computers', '/images/campus-2.jpg', 2, true);
 
 -- Genuine Student Reviews directly from Bajwa Computers (verified)
 insert into public.reviews (student_name, course_label, rating, comment, is_verified, is_published) values
@@ -143,129 +155,166 @@ insert into public.reviews (student_name, course_label, rating, comment, is_veri
 ('Nav Babal', 'Tally Accounts', 5, 'I suggest to all that if you want to learn tally accounts simply go at Perfect Bajwa Computer Institute. The best part was individual training. Good opportunity for having a great career in accounting field. I am specially thankful to Bajwa Sir.', true, true),
 ('Vishaljeet Singh Sohi', 'Computer Basics', 5, 'The experience of learning in this institute is really good. I have joined the Computer basics course and am doing well. Trainer knowledge is excellent and with this course I got useful knowledge. Course was practical and informative.', true, true);
 
--- Six core requested courses (fees left null until owner sets exact fees in /admin)
+-- Authentic Computer Center Courses (fees left null until owner sets exact fees in /admin)
 insert into public.courses (
   slug, title, category, short_description, full_description, duration,
   fee_amount, fee_currency, fee_note, syllabus, highlights, is_featured, sort_order, is_active
 ) values
 (
-  'computer-basics',
-  'Computer Basics',
+  'advance-basic',
+  'Advance Basic',
   'Foundation',
-  'A step-by-step process of learning computer skills and practical computer knowledge covering basics to advanced concepts.',
-  'Basic Computer Course: A step-by-step process of learning and teaching computer skills and practical computer knowledge. Covers Windows, MS Office, internet skills, and everyday productivity—ideal for students, beginners, and office roles.',
-  '3 Months',
-  null,
-  'INR',
-  'Contact institute for current batch fee',
+  'Complete office-ready computer training moving from essentials to advanced Windows, Word, Excel, PowerPoint, and internet skills.',
+  'Designed for students, beginners, and office job seekers who want strong command over everyday desktop work—covering system operations, document formatting, spreadsheets, presentations, email, and practical file workflows.',
+  '3–6 Months',
+  null, 'INR', 'Contact center for current batch fee',
   '[
-    {"module":"Module 1","title":"Computer Fundamentals & Operating System","topics":["Hardware & software basics","Windows desktop, file & folder management","System settings and basic troubleshooting"]},
-    {"module":"Module 2","title":"Microsoft Word","topics":["Document formatting and styles","Tables, mail merge, headers & footers","Print layout and PDF export"]},
-    {"module":"Module 3","title":"Microsoft Excel","topics":["Formulas, functions & cell referencing","Charts, sorting, filtering & data validation","Basic office reporting sheets"]},
-    {"module":"Module 4","title":"PowerPoint & Internet Skills","topics":["Slide design and presentations","Email etiquette, cloud storage & online forms","Digital safety fundamentals"]}
+    {"module":"Module 1","title":"Windows & File Operations","topics":["Desktop, folders, shortcuts & settings","USB, printing & scanning workflows","Basic troubleshooting & antivirus care"]},
+    {"module":"Module 2","title":"MS Word (Advanced)","topics":["Styles, tables, mail merge & resumes","Headers, footers & print-ready layouts","PDF conversion & official letters"]},
+    {"module":"Module 3","title":"MS Excel (Practical)","topics":["Formulas, IF/VLOOKUP & charts","Sorting, filtering & billing sheets","Attendance & data reporting"]},
+    {"module":"Module 4","title":"PowerPoint & Internet","topics":["Professional slide decks","Email, cloud storage & online forms","Digital safety essentials"]}
   ]'::jsonb,
-  '["Hands-on Smart Lab+ practice every session","Beginner-friendly individual training","Certificate upon exam completion"]'::jsonb,
+  '["Hands-on Smart Lab+ sessions","Ideal for beginners & office roles","ISO-certified course completion"]'::jsonb,
   true, 1, true
 ),
 (
-  'digital-marketing',
-  'Digital Marketing',
-  'Marketing',
-  'The marketing of products or services using digital technologies all over the Internet—SEO, social media, and campaigns.',
-  'Advanced Digital Marketing training in Batala covering SEO, social media marketing, paid advertising, content planning, Google Business Profile, and campaign measurement.',
-  '3–6 Months',
-  null,
-  'INR',
-  'Contact institute for current batch fee',
+  'dca-adca',
+  'DCA / ADCA',
+  'Diploma',
+  'Comprehensive Diploma & Advanced Diploma in Computer Applications covering office automation, internet, accounting, design, and IT basics.',
+  'Our flagship diploma track prepares learners for clerical, administrative, business, and computer-operator roles with broad practical coverage across fundamentals, MS Office, internet workflows, graphic design basics, and database/accounting concepts.',
+  '6–12 Months',
+  null, 'INR', 'Contact center for current batch fee',
   '[
-    {"module":"Module 1","title":"Digital Marketing Foundations","topics":["Online customer journey","Brand positioning & content planning","Website & landing page essentials"]},
-    {"module":"Module 2","title":"Search Engine Optimization (SEO)","topics":["Keyword research & search intent","On-page optimization & technical basics","Local SEO and Google Business Profile"]},
-    {"module":"Module 3","title":"Social Media & Content Marketing","topics":["Instagram, Facebook & YouTube strategies","Creative briefs and campaign calendars","Community management basics"]},
-    {"module":"Module 4","title":"Paid Advertising & Analytics","topics":["Search & social ad structure","Budgeting, targeting & A/B testing","Measuring traffic, conversions & ROI"]}
+    {"module":"Module 1","title":"Computer Fundamentals & OS","topics":["Architecture, memory & peripherals","Windows management & utilities","Data backup & security hygiene"]},
+    {"module":"Module 2","title":"Office Automation Suite","topics":["MS Word, Excel & PowerPoint mastery","Forms, reports & mail merge","Spreadsheet automation basics"]},
+    {"module":"Module 3","title":"Internet, Email & E-Governance","topics":["Browsing, cloud docs & online portals","Email etiquette & attachments","Digital documentation basics"]},
+    {"module":"Module 4","title":"Design & Practical Project (ADCA)","topics":["Intro to Photoshop & graphic tasks","Basic database / accounting concepts","Final lab project & exam"]}
   ]'::jsonb,
-  '["Campaign-focused practical exercises","Local and business marketing focus","Guided portfolio assignment"]'::jsonb,
+  '["Most-requested career diploma","Individual instructor attention","Verifiable certificate & result online"]'::jsonb,
   true, 2, true
 ),
 (
-  'tally',
-  'Tally',
-  'Accounting',
-  'Computerized accounting (Tally) with individual training covering ledgers, vouchers, inventory, GST entries, and reports.',
-  'Built for commerce students, business owners, and aspiring accountants seeking practical individual training in Tally—day-to-day ledgers, invoicing, GST compliance workflows, and financial statements.',
-  '3 Months',
-  null,
-  'INR',
-  'Contact institute for current batch fee',
+  'ms-word',
+  'MS Word',
+  'Office',
+  'Focused practical mastery of Microsoft Word for resumes, official letters, tables, mail merge, formatting, and print layouts.',
+  'A concise, skill-focused course for students and staff who want fast, clean command over Microsoft Word documents—from school assignments and resumes to multi-page office reports.',
+  '1 Month',
+  null, 'INR', 'Contact center for current batch fee',
   '[
-    {"module":"Module 1","title":"Accounting Basics & Setup","topics":["Company creation & configuration","Groups, ledgers & chart of accounts","Opening balances and security controls"]},
-    {"module":"Module 2","title":"Vouchers & Day-to-Day Entries","topics":["Payment, receipt, contra & journal vouchers","Sales and purchase invoicing","Bank reconciliation basics"]},
-    {"module":"Module 3","title":"Inventory & GST Workflows","topics":["Stock groups, units & godowns","GST setup, tax ledgers & invoice generation","E-way bill & return preparation concepts"]},
-    {"module":"Module 4","title":"Financial Reports","topics":["Trial balance & day book","Profit & loss statement and balance sheet","Data backup, export & audit review"]}
+    {"module":"Module 1","title":"Formatting & Page Setup","topics":["Fonts, paragraphs, spacing & margins","Bullets, numbering & borders","Headers, footers & page numbers"]},
+    {"module":"Module 2","title":"Tables, Shapes & Media","topics":["Designing structured tables","Inserting photos, charts & watermarks","Columns & brochure layouts"]},
+    {"module":"Module 3","title":"Mail Merge & Printing","topics":["Bulk letters & envelopes","Table of contents & references","Print preview & PDF export"]}
   ]'::jsonb,
-  '["Individual practical training","GST billing workflow coverage","Ideal for commerce and accounting careers"]'::jsonb,
+  '["Fast practical syllabus","Real document exercises","Suitable for students & office staff"]'::jsonb,
   true, 3, true
 ),
 (
-  'web-design',
-  'Web Design',
-  'Development',
-  'Build clean, mobile-responsive websites with HTML, CSS, Bootstrap concepts, JavaScript, and modern layout techniques.',
-  'Specialization program in Web Design at Bajwa Computers covering semantic HTML5, responsive CSS/Bootstrap layouts, JavaScript interactivity, and deploying fast, mobile-friendly websites.',
-  '4–6 Months',
-  null,
-  'INR',
-  'Contact institute for current batch fee',
+  'internet',
+  'Internet',
+  'Foundation',
+  'Essential internet training covering smart browsing, email, Google Workspace, online applications, downloads, and cyber safety.',
+  'Build confidence handling daily online tasks—searching accurately, managing Gmail and Google Drive, filling government and exam forms safely, video calls, PDF handling, and avoiding online scams.',
+  '1 Month',
+  null, 'INR', 'Contact center for current batch fee',
   '[
-    {"module":"Module 1","title":"Web Foundations & HTML5","topics":["How the web works","Semantic HTML elements & accessibility","Forms, tables & media embedding"]},
-    {"module":"Module 2","title":"Modern CSS & Bootstrap Concepts","topics":["Flexbox, CSS Grid & Bootstrap layouts","Typography, color & visual hierarchy","Mobile-first responsive design"]},
-    {"module":"Module 3","title":"JavaScript Interactivity","topics":["Variables, functions & DOM manipulation","Events, form validation & UI states","Working with JSON and APIs"]},
-    {"module":"Module 4","title":"Project & Deployment","topics":["Building a complete multi-page site","Image optimization & basic SEO","Domain, hosting & launch checklist"]}
+    {"module":"Module 1","title":"Browsing & Search Skills","topics":["Web browsers, tabs & bookmarks","Smart search & verifying websites","Safe downloading & PDF tools"]},
+    {"module":"Module 2","title":"Email & Cloud Tools","topics":["Gmail setup, drafts & attachments","Google Drive, Docs & sharing","Online meetings & calendar"]},
+    {"module":"Module 3","title":"Online Forms & Safety","topics":["Filling portals & uploading documents","Strong passwords & OTP awareness","Recognizing phishing & fraud"]}
   ]'::jsonb,
-  '["Basics to advanced responsive concepts","Real browser debugging practice","Portfolio-ready final project"]'::jsonb,
+  '["Everyday real-world practice","Online safety focused","Beginner-friendly pace"]'::jsonb,
   true, 4, true
 ),
 (
-  'photoshop',
-  'Photoshop',
+  'adobe-photoshop',
+  'Adobe Photoshop',
   'Design',
-  'Photoshop courses dealing with image editing, creation, retouching, social media creatives, and graphic design.',
-  'Hands-on Adobe Photoshop training dealing with editing, creation, masking, typography, color correction, marketing graphics, and print/web export.',
+  'Image editing, photo retouching, background removal, banners, posters, passport-photo layouts, and social media graphics.',
+  'Learn professional photo editing and graphic design in Adobe Photoshop—covering layers, selections, masking, color correction, typography, social creatives, and print/web exports.',
   '2–3 Months',
-  null,
-  'INR',
-  'Contact institute for current batch fee',
+  null, 'INR', 'Contact center for current batch fee',
   '[
-    {"module":"Module 1","title":"Workspace, Layers & Selections","topics":["Canvas sizes, resolution & color modes","Layers, blend modes & smart objects","Precision selection tools & paths"]},
-    {"module":"Module 2","title":"Masking & Retouching","topics":["Layer masks & non-destructive editing","Color correction & lighting adjustments","Object removal & portrait cleanup"]},
-    {"module":"Module 3","title":"Typography & Marketing Graphics","topics":["Social media posts, flyers & banners","Logo mockups & visual alignment","Working with templates and grids"]},
-    {"module":"Module 4","title":"Print & Web Export","topics":["CMYK vs RGB color preparation","Bleed, margins & print-ready PDF","Optimized PNG, JPEG & WebP export"]}
+    {"module":"Module 1","title":"Workspace, Layers & Selections","topics":["Canvas sizes, DPI & color modes","Layers, blend modes & smart objects","Selection tools & cutouts"]},
+    {"module":"Module 2","title":"Retouching & Masking","topics":["Layer masks & non-destructive edits","Color grading & light fixes","Background & object cleanup"]},
+    {"module":"Module 3","title":"Print & Social Graphics","topics":["Posters, flyers, thumbnails & banners","Passport photo sheet workflows","CMYK print & RGB web export"]}
   ]'::jsonb,
-  '["Non-destructive editing habits","Social & print creative practice","Guided critique sessions"]'::jsonb,
+  '["Practical studio & print workflows","Non-destructive editing habits","Portfolio-ready creative exercises"]'::jsonb,
   true, 5, true
 ),
 (
-  '3d-animation',
-  '3D Animation',
-  'Design',
-  'Specialized training in 3D modeling, materials, lighting, camera framing, and keyframe animation.',
-  'Core 3D Animation specialization at Bajwa Computers—from blocking shapes and polygon modeling to applying materials, lighting studio scenes, animating objects, and rendering final output.',
-  '6 Months',
-  null,
-  'INR',
-  'Contact institute for current batch fee',
+  'typing-courses',
+  'Typing Courses (Hindi, English, Punjabi)',
+  'Skill',
+  'Touch-typing speed and accuracy training in Hindi, English, and Punjabi for clerical exams, government tests, and office jobs.',
+  'Dedicated typing practice building proper finger placement, high words-per-minute speed, and minimal error rates across English, Hindi, and Punjabi (Raavi / standard exam layouts) with timed mock tests.',
+  '1–3 Months',
+  null, 'INR', 'Contact center for current batch fee',
   '[
-    {"module":"Module 1","title":"3D Workspace & Modeling","topics":["Navigation, viewports & coordinate axes","Primitive & polygon modeling basics","Scene hierarchy & clean geometry"]},
-    {"module":"Module 2","title":"Materials & Texturing","topics":["UV unwrapping fundamentals","PBR shaders, roughness & reflections","Applying image textures"]},
-    {"module":"Module 3","title":"Lighting & Cameras","topics":["Three-point & environment lighting","Camera focal length & framing","Composition principles"]},
-    {"module":"Module 4","title":"Animation & Rendering","topics":["Keyframes, timing & graph editor","Simple camera & object motion","Render settings & final video output"]}
+    {"module":"Module 1","title":"English Touch Typing","topics":["Home row & correct finger placement","Speed drills & rhythm building","Timed accuracy assessments"]},
+    {"module":"Module 2","title":"Hindi Typing","topics":["Hindi keyboard layout mastery","Matra & conjunct character drills","Exam-style paragraph tests"]},
+    {"module":"Module 3","title":"Punjabi Typing","topics":["Punjabi keyboard layout practice","Official typing speed targets","Mock tests & error review"]}
   ]'::jsonb,
-  '["Step-by-step 3D pipeline coverage","Practical scene-building assignments","Final rendered showcase project"]'::jsonb,
+  '["Covers Hindi, English & Punjabi","Exam-oriented speed drills","Regular timed mock tests"]'::jsonb,
   true, 6, true
+),
+(
+  'computer-fundamentals',
+  'Computer Fundamentals',
+  'Foundation',
+  'Strong core understanding of computer hardware, software, memory, operating systems, input/output devices, and digital basics.',
+  'Ideal for school/college learners and first-time computer users seeking clear conceptual grounding in how computers work, software categories, storage, networking basics, and safe system usage.',
+  '1–2 Months',
+  null, 'INR', 'Contact center for current batch fee',
+  '[
+    {"module":"Module 1","title":"Hardware & Architecture","topics":["CPU, RAM, storage & motherboard","Input & output peripherals","Generations & types of computers"]},
+    {"module":"Module 2","title":"Software & Operating Systems","topics":["System vs application software","File systems & task management","Installing & updating software safely"]},
+    {"module":"Module 3","title":"Networking & Security Basics","topics":["LAN, Wi-Fi & internet essentials","Viruses, malware & backups","Basic digital troubleshooting"]}
+  ]'::jsonb,
+  '["Clear conceptual foundation","Great for school & college exams","Simple step-by-step teaching"]'::jsonb,
+  true, 7, true
+),
+(
+  'computer-programming',
+  'Computer Programming (HTML, CSS, JavaScript, Python)',
+  'Development',
+  'Hands-on coding track covering HTML, CSS, JavaScript for responsive websites and Python for logic, automation, and problem solving.',
+  'Go from zero coding experience to building real web pages and Python scripts—learning semantic HTML5, modern CSS layout, JavaScript interactivity, and clean Python programming fundamentals.',
+  '4–6 Months',
+  null, 'INR', 'Contact center for current batch fee',
+  '[
+    {"module":"Module 1","title":"HTML5 & Semantic Structure","topics":["Elements, attributes & forms","Accessibility & page hierarchy","Multi-page site structure"]},
+    {"module":"Module 2","title":"Modern CSS & Responsive Design","topics":["Flexbox, Grid & spacing","Typography & color systems","Mobile-first layouts"]},
+    {"module":"Module 3","title":"JavaScript Essentials","topics":["Variables, functions & arrays","DOM manipulation & events","Interactive form validation"]},
+    {"module":"Module 4","title":"Python Programming","topics":["Syntax, loops & conditionals","Functions, lists & dictionaries","Mini automation & logic projects"]}
+  ]'::jsonb,
+  '["Covers Web + Python together","Build real mini-projects","Individual debugging guidance"]'::jsonb,
+  true, 8, true
+),
+(
+  'ai-courses',
+  'AI Courses',
+  'Emerging Tech',
+  'Practical Artificial Intelligence training: prompting, productivity workflows, AI tools for study & business, and responsible usage.',
+  'Understand how modern AI tools work and use them practically for writing, research, spreadsheets, coding assistance, design ideation, presentations, and everyday business productivity—safely and critically.',
+  '1–3 Months',
+  null, 'INR', 'Contact center for current batch fee',
+  '[
+    {"module":"Module 1","title":"AI Foundations","topics":["What modern AI & LLMs can and cannot do","Fact-checking, privacy & responsible use","Choosing the right AI tool for the task"]},
+    {"module":"Module 2","title":"Effective Prompting","topics":["Structured prompts & context framing","Iterating, summarizing & organizing notes","Research & study assistance workflows"]},
+    {"module":"Module 3","title":"AI for Office, Coding & Creative Work","topics":["Drafting docs, emails & spreadsheets faster","Using AI alongside HTML/CSS/Python","Creative brainstorming & presentations"]}
+  ]'::jsonb,
+  '["Practical everyday AI workflows","Safe & responsible usage focus","Updated hands-on exercises"]'::jsonb,
+  true, 9, true
 )
 on conflict (slug) do update set
   title = excluded.title,
   category = excluded.category,
   short_description = excluded.short_description,
   full_description = excluded.full_description,
+  duration = excluded.duration,
   syllabus = excluded.syllabus,
-  highlights = excluded.highlights;
+  highlights = excluded.highlights,
+  sort_order = excluded.sort_order,
+  is_featured = excluded.is_featured,
+  is_active = excluded.is_active;

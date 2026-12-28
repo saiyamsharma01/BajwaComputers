@@ -132,13 +132,14 @@ export function HeroCarousel({
               <div className="lg:col-span-8">
                 <h1 data-hero-enter className="display-hero text-balance text-white">
                   {homeContent.hero_fallback_heading ||
-                    "Welcome To Bajwa Computer Institute In Batala"}
+                    "Bajwa Computers — Center & Cyber Cafe"}
                 </h1>
                 <p
                   data-hero-enter
                   className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg"
                 >
-                  {homeContent.hero_fallback_subtitle || settings.tagline}
+                  {homeContent.hero_fallback_subtitle ||
+                    "Advance Basic, DCA/ADCA, MS Word, Internet, Adobe Photoshop, Typing (Hindi, English, Punjabi), Programming (HTML, CSS, JS, Python) & AI courses — plus photostat, printout, spiral binding, lamination & complete govt. online services in Batala."}
                 </p>
               </div>
 
@@ -154,10 +155,10 @@ export function HeroCarousel({
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/check-result"
+                  href="/services"
                   className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/40 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
                 >
-                  Check Result
+                  All Services
                 </Link>
               </div>
             </div>

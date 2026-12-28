@@ -109,6 +109,7 @@ export function SiteFooter({
               {[
                 { href: "/about", label: "About" },
                 { href: "/courses", label: "Courses" },
+                { href: "/services", label: "Cyber Cafe & Services" },
                 { href: "/shop", label: "Shop" },
                 { href: "/check-result", label: "Check Result" },
                 { href: "/verify-employee", label: "Verify Staff" },

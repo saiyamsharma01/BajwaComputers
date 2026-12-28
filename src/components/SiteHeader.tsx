@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/courses", label: "Courses" },
+  { href: "/services", label: "Services" },
   { href: "/shop", label: "Shop" },
   { href: "/check-result", label: "Results" },
   { href: "/verify-employee", label: "Verify" },
@@ -173,7 +174,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <BrandMark settings={settings} />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-4 lg:flex xl:gap-5">
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
             return (
