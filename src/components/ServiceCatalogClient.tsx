@@ -10,10 +10,12 @@ import type { Highlight } from "@/types/db";
 
 type TabFilter = "all" | "print_office" | "govt_cyber";
 
-function isPortraitPoster(svc: Highlight): boolean {
+function isContainFrame(svc: Highlight): boolean {
   if (svc.meta?.frame === "contain") return true;
   if (svc.meta?.frame === "cover") return false;
-  return /^\/images\/service-(aadhaar|voter|pan)\.jpg$/i.test(svc.image_url || "");
+  return /^\/images\/service-(aadhaar|voter|pan|forms|ayushman|exam-results)\.jpg$/i.test(
+    svc.image_url || ""
+  );
 }
 
 export function ServiceCatalogClient({
@@ -51,12 +53,62 @@ export function ServiceCatalogClient({
   const printCount = services.filter((s) => s.meta?.group === "print_office").length;
   const cyberCount = services.filter((s) => s.meta?.group === "govt_cyber").length;
 
-  // Balance a 4-column desktop grid (e.g., 11 tiles + 1 CTA tile = 12, or 7 + 1 = 8)
-  const showMoreTile =
-    !query.trim() && visualServices.length > 4 && visualServices.length % 4 === 3;
+  // Balance desktop 4-col grid cleanly with zero orphan cells:
+  // - remainder 2 (e.g. 14 on All, 10 on Cyber Cafe) -> 2-col wide matching-height banner on xl
+  // - remainder 3 (e.g. 11, 7) -> 1-col matching-height tile
+  const rem4 = visualServices.length % 4;
+  const showBannerTile = !query.trim() && visualServices.length > 4 && (rem4 === 2 || rem4 === 3);
+  const isWideOnXl = rem4 === 2;
   const moreWaHref = formatWhatsAppUrl(
     whatsapp,
     `Hello ${brandName}, I want to ask about document or online government form services.`
+  );
+
+  // When browsing unfiltered and the closing banner summarizes the lone general service,
+  // avoid rendering a lonely 1-card row underneath.
+  const showListStrip =
+    listServices.length > 0 && !(showBannerTile && !query.trim() && listServices.length === 1);
+
+  const bannerHref = compact ? "/services" : moreWaHref || "/contact";
+  const bannerIsExternal = !compact && Boolean(moreWaHref);
+
+  const bannerContent = (
+    <div className="flex h-full flex-col overflow-hidden border border-primary bg-primary text-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:bg-cobalt group-hover:shadow-lg">
+      <div className="flex min-h-[210px] flex-1 flex-col items-start justify-between p-6">
+        <span className="mono-index text-[10px] uppercase text-amber-300">
+          One Stop Desk
+        </span>
+        <div className="my-4 max-w-md">
+          <h3 className="font-display text-3xl leading-[1.08] text-white sm:text-4xl">
+            &amp; Many More Online &amp; Citizen Services
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-slate-200">
+            Income, caste &amp; residence certificates, ticket booking, bill payments, scanning, PDF conversion &amp; general digital support.
+          </p>
+        </div>
+        <span className="mono-index text-[10px] uppercase text-amber-300">
+          {compact ? "Open Full Catalog" : "Fast & Reliable Support"}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-white/15 px-4 py-3.5">
+        <div className="min-w-0">
+          <span className="mono-index block text-[10px] uppercase text-slate-300">
+            {compact ? "Full List" : "WhatsApp Desk"}
+          </span>
+          <p className="font-display mt-0.5 truncate text-lg leading-tight text-white">
+            {compact ? "All Services Hub" : "Message Our Counter"}
+          </p>
+          <p className="mt-0.5 line-clamp-1 text-xs text-slate-300">
+            {compact
+              ? "View complete desk services"
+              : "Get document checklist instantly"}
+          </p>
+        </div>
+        <span className="grid h-9 w-9 shrink-0 place-items-center bg-accent text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </div>
+    </div>
   );
 
   return (
@@ -104,7 +156,7 @@ export function ServiceCatalogClient({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Find Passport, PAN, Spiral..."
+            placeholder="Find Passport, Ayushman, Results..."
             aria-label="Search services"
             className="min-h-[44px] w-full border border-rule bg-white pl-10 pr-9 text-sm text-ink transition-colors focus:border-cobalt focus:outline-none"
           />
@@ -128,12 +180,12 @@ export function ServiceCatalogClient({
             No matching service found
           </p>
           <p className="mt-1 text-sm text-muted">
-            Try searching &ldquo;Passport&rdquo;, &ldquo;PAN&rdquo;, &ldquo;Photostat&rdquo;, or &ldquo;Form&rdquo;.
+            Try searching &ldquo;Passport&rdquo;, &ldquo;Ayushman&rdquo;, &ldquo;Result&rdquo;, or &ldquo;Photostat&rdquo;.
           </p>
         </div>
       ) : (
         <div key={`${tab}-${query}`} className="panel-enter space-y-8">
-          {/* Uniform Equal-Size Visual Service Grid (all cards share exact aspect-square frame & matching footer height) */}
+          {/* Uniform Equal-Size Visual Service Grid */}
           {visualServices.length > 0 && (
             <div>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -147,7 +199,7 @@ export function ServiceCatalogClient({
 
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {visualServices.map((svc) => {
-                  const contain = isPortraitPoster(svc);
+                  const contain = isContainFrame(svc);
                   const waHref = formatWhatsAppUrl(
                     whatsapp,
                     `Hello ${brandName}, I want help with ${svc.title}. Please share required documents and timing.`
@@ -156,7 +208,7 @@ export function ServiceCatalogClient({
                     <div className="flex h-full flex-col overflow-hidden border border-rule bg-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:shadow-lg">
                       <div
                         className={`relative aspect-square w-full overflow-hidden ${
-                          contain ? "bg-paper-soft p-2.5" : "bg-paper-soft"
+                          contain ? "bg-white p-2.5" : "bg-paper-soft"
                         }`}
                       >
                         {contain ? (
@@ -222,111 +274,24 @@ export function ServiceCatalogClient({
                   );
                 })}
 
-                {/* Symmetrical 12th/8th tile matching exact card height */}
-                {showMoreTile && (
-                  <article className="group h-full">
-                    {compact ? (
-                      <Link href="/services" className="block h-full">
-                        <div className="flex h-full flex-col overflow-hidden border border-primary bg-primary text-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:bg-cobalt group-hover:shadow-lg">
-                          <div className="flex aspect-square w-full flex-col items-start justify-between p-6">
-                            <span className="mono-index text-[10px] uppercase text-amber-300">
-                              One Stop Desk
-                            </span>
-                            <div>
-                              <h3 className="font-display text-3xl leading-[1.08] text-white">
-                                &amp; Many More Services
-                              </h3>
-                              <p className="mt-3 text-xs leading-relaxed text-slate-200">
-                                Form filling, scanning, PDF conversion, Ayushman Card, certificates &amp; exam portals.
-                              </p>
-                            </div>
-                            <span className="mono-index text-[10px] uppercase text-amber-300">
-                              Open Full Catalog
-                            </span>
-                          </div>
-                          <div className="flex flex-1 items-center justify-between gap-3 border-t border-white/15 px-4 py-3.5">
-                            <div className="min-w-0">
-                              <span className="mono-index block text-[10px] uppercase text-slate-300">
-                                Full List
-                              </span>
-                              <p className="font-display mt-0.5 truncate text-lg leading-tight text-white">
-                                All Services Hub
-                              </p>
-                              <p className="mt-0.5 line-clamp-1 text-xs text-slate-300">
-                                View complete desk services
-                              </p>
-                            </div>
-                            <span className="grid h-9 w-9 shrink-0 place-items-center bg-accent text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                          </div>
-                        </div>
-                      </Link>
-                    ) : moreWaHref ? (
+                {showBannerTile && (
+                  <article
+                    className={`group h-full ${
+                      isWideOnXl ? "sm:col-span-2 lg:col-span-1 xl:col-span-2" : ""
+                    }`}
+                  >
+                    {bannerIsExternal ? (
                       <a
-                        href={moreWaHref}
+                        href={bannerHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="block h-full"
                       >
-                        <div className="flex h-full flex-col overflow-hidden border border-primary bg-primary text-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:bg-cobalt group-hover:shadow-lg">
-                          <div className="flex aspect-square w-full flex-col items-start justify-between p-6">
-                            <span className="mono-index text-[10px] uppercase text-amber-300">
-                              One Stop Desk
-                            </span>
-                            <div>
-                              <h3 className="font-display text-3xl leading-[1.08] text-white">
-                                Need Another Service?
-                              </h3>
-                              <p className="mt-3 text-xs leading-relaxed text-slate-200">
-                                Scanning, PDF conversion, file prep, ticket booking, bill payments &amp; more.
-                              </p>
-                            </div>
-                            <span className="mono-index text-[10px] uppercase text-amber-300">
-                              Fast &amp; Reliable Support
-                            </span>
-                          </div>
-                          <div className="flex flex-1 items-center justify-between gap-3 border-t border-white/15 px-4 py-3.5">
-                            <div className="min-w-0">
-                              <span className="mono-index block text-[10px] uppercase text-slate-300">
-                                WhatsApp Desk
-                              </span>
-                              <p className="font-display mt-0.5 truncate text-lg leading-tight text-white">
-                                Message Our Counter
-                              </p>
-                              <p className="mt-0.5 line-clamp-1 text-xs text-slate-300">
-                                Get document checklist instantly
-                              </p>
-                            </div>
-                            <span className="grid h-9 w-9 shrink-0 place-items-center bg-accent text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                          </div>
-                        </div>
+                        {bannerContent}
                       </a>
                     ) : (
-                      <Link href="/contact" className="block h-full">
-                        <div className="flex h-full flex-col overflow-hidden border border-primary bg-primary text-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:bg-cobalt group-hover:shadow-lg">
-                          <div className="flex aspect-square w-full flex-col items-start justify-between p-6">
-                            <span className="mono-index text-[10px] uppercase text-amber-300">
-                              One Stop Desk
-                            </span>
-                            <h3 className="font-display text-3xl leading-[1.08] text-white">
-                              Need Another Service?
-                            </h3>
-                            <span className="mono-index text-[10px] uppercase text-amber-300">
-                              Contact Desk
-                            </span>
-                          </div>
-                          <div className="flex flex-1 items-center justify-between gap-3 border-t border-white/15 px-4 py-3.5">
-                            <p className="font-display truncate text-lg leading-tight text-white">
-                              Visit Umarpura Desk
-                            </p>
-                            <span className="grid h-9 w-9 shrink-0 place-items-center bg-accent text-white">
-                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                          </div>
-                        </div>
+                      <Link href={bannerHref} className="block h-full">
+                        {bannerContent}
                       </Link>
                     )}
                   </article>
@@ -335,8 +300,8 @@ export function ServiceCatalogClient({
             </div>
           )}
 
-          {/* Additional Document & Online Services Hairline Row */}
-          {listServices.length > 0 && (
+          {/* Extra text-only matches (shown on search or if multiple exist) */}
+          {showListStrip && (
             <div>
               {visualServices.length > 0 && (
                 <div className="mb-3 flex items-center justify-between">

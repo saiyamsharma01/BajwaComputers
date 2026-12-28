@@ -139,9 +139,10 @@ insert into public.highlights (section_type, title, subtitle, description, icon_
 ('project', 'PF Apply', 'Cyber Cafe', 'EPF/PF withdrawal, KYC update, UAN activation, and claim submission help.', 'Target', '/images/service-pf.jpg', '{"group":"govt_cyber"}'::jsonb, 9, true),
 ('project', 'Pension Apply', 'Cyber Cafe', 'Online pension applications, status checking, and life certificate (Jeevan Pramaan) support.', 'Users', '/images/service-pension.jpg', '{"group":"govt_cyber"}'::jsonb, 10, true),
 ('project', 'Licence Apply', 'Cyber Cafe', 'Learner & driving licence online application, slot booking, and renewal assistance.', 'Compass', '/images/service-licence.jpg', '{"group":"govt_cyber"}'::jsonb, 11, true),
-('project', 'Forms & All Govt. Test Apply', 'Cyber Cafe', 'College admissions, scholarships, police, army, rail, banking, and all competitive exam online forms.', 'GraduationCap', null, '{"group":"govt_cyber"}'::jsonb, 12, true),
-('project', 'Ayushman Card Apply', 'Cyber Cafe', 'Ayushman Bharat health card registration, KYC, and card printout service.', 'ShieldCheck', null, '{"group":"govt_cyber"}'::jsonb, 13, true),
-('project', 'All Online & Citizen Services', 'Cyber Cafe', 'Income/caste/residence certificates, ticket booking, bill payments, and general digital services.', 'Laptop', null, '{"group":"govt_cyber"}'::jsonb, 14, true);
+('project', 'Ayushman Card Apply', 'Cyber Cafe', 'Ayushman Bharat health card registration, KYC, and card printout service.', 'ShieldCheck', '/images/service-ayushman.jpg', '{"group":"govt_cyber","frame":"contain"}'::jsonb, 12, true),
+('project', 'Form Apply & All Govt. Tests', 'Cyber Cafe', 'Sarkari forms, competitive exams, recruitment, admit cards & college applications.', 'GraduationCap', '/images/service-forms.jpg', '{"group":"govt_cyber","frame":"contain"}'::jsonb, 13, true),
+('project', 'All Govt. Exam Results', 'Cyber Cafe', 'SSC, UPSC, Railway, State exams & admit card/result checking and printout desk.', 'Award', '/images/service-exam-results.jpg', '{"group":"govt_cyber","frame":"contain"}'::jsonb, 14, true),
+('project', 'All Online & Citizen Services', 'Cyber Cafe', 'Income/caste/residence certificates, ticket booking, bill payments, scanning & PDF conversion.', 'Laptop', null, '{"group":"govt_cyber"}'::jsonb, 15, true);
 
 -- Genuine Campus Gallery Photos from Bajwa Computers
 insert into public.gallery_items (title, album, caption, image_url, sort_order, is_active) values
