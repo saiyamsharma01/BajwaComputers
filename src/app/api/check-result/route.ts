@@ -76,65 +76,79 @@ export async function POST(req: NextRequest) {
 
     if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
       const supabase = createServiceSupabaseClient();
-      const { data, error } = await supabase
-        .schema("private")
-        .rpc("lookup_student_result", {
-          p_roll_number: roll_number,
-          p_dob: date_of_birth,
-        });
+      const normalizedRoll = roll_number.trim().replace(/[\\%_]/g, "\\$&");
 
-      if (error || !Array.isArray(data) || data.length === 0) {
+      // Match strictly by roll_number (case-insensitive exact) + exact date_of_birth
+      const { data: student, error: sErr } = await supabase
+        .from("students")
+        .select("id, roll_number, full_name, father_name, photo_path, course_id")
+        .ilike("roll_number", normalizedRoll)
+        .eq("date_of_birth", date_of_birth)
+        .maybeSingle();
+
+      if (sErr || !student) {
         return NextResponse.json(
           { error: "No published result matched that roll number and date of birth." },
           { status: 404 }
         );
       }
 
-      const row = data[0] as {
-        result_id: string;
-        roll_number: string;
-        student_name: string;
-        father_name: string;
-        photo_path: string | null;
-        course_title: string;
-        exam_name: string;
-        exam_session: string;
-        marks: ResultSubjectMark[];
-        total_marks: number;
-        obtained_marks: number;
-        percentage: number;
-        grade: string;
-        result_status: PublicResultLookup["result_status"];
-        certificate_number: string | null;
-        issue_date: string | null;
-      };
+      const { data: resRow, error: rErr } = await supabase
+        .from("results")
+        .select(
+          "id, course_id, exam_name, exam_session, marks, total_marks, obtained_marks, percentage, grade, result_status, certificate_number, issue_date, created_at"
+        )
+        .eq("student_id", student.id)
+        .eq("is_published", true)
+        .order("issue_date", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (rErr || !resRow) {
+        return NextResponse.json(
+          { error: "No published result matched that roll number and date of birth." },
+          { status: 404 }
+        );
+      }
+
+      let courseTitle = "";
+      const courseId = resRow.course_id || student.course_id;
+      if (courseId) {
+        const { data: course } = await supabase
+          .from("courses")
+          .select("title")
+          .eq("id", courseId)
+          .maybeSingle();
+        courseTitle = course?.title || "";
+      }
 
       let photoUrl: string | null = null;
-      if (row.photo_path) {
+      if (student.photo_path) {
         const { data: signed } = await supabase.storage
           .from("student-photos")
-          .createSignedUrl(row.photo_path, 300);
+          .createSignedUrl(student.photo_path, 300);
         photoUrl = signed?.signedUrl ?? null;
       }
 
       const result: PublicResultLookup = {
-        result_id: row.result_id,
-        roll_number: row.roll_number,
-        student_name: row.student_name,
-        father_name: row.father_name,
+        result_id: resRow.id,
+        roll_number: student.roll_number,
+        student_name: student.full_name,
+        father_name: student.father_name || "",
         photo_url: photoUrl,
-        course_title: row.course_title,
-        exam_name: row.exam_name,
-        exam_session: row.exam_session,
-        marks: row.marks ?? [],
-        total_marks: Number(row.total_marks),
-        obtained_marks: Number(row.obtained_marks),
-        percentage: Number(row.percentage),
-        grade: row.grade,
-        result_status: row.result_status,
-        certificate_number: row.certificate_number,
-        issue_date: row.issue_date,
-        pdf_token: signResultPdfToken(row.result_id, 600),
+        course_title: courseTitle,
+        exam_name: resRow.exam_name,
+        exam_session: resRow.exam_session || "",
+        marks: (resRow.marks as ResultSubjectMark[]) ?? [],
+        total_marks: Number(resRow.total_marks),
+        obtained_marks: Number(resRow.obtained_marks),
+        percentage: Number(resRow.percentage),
+        grade: resRow.grade || "",
+        result_status: resRow.result_status as PublicResultLookup["result_status"],
+        certificate_number: resRow.certificate_number,
+        issue_date: resRow.issue_date,
+        pdf_token: signResultPdfToken(resRow.id, 600),
       };
 
       return NextResponse.json({ ok: true, result });

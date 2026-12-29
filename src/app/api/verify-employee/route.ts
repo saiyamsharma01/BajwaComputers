@@ -64,24 +64,19 @@ export async function POST(req: NextRequest) {
     // STRICTLY return only: employee_id, full_name, photo_url, role_title, is_active
     if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
       const supabase = createServiceSupabaseClient();
-      const { data, error } = await supabase
-        .schema("private")
-        .rpc("verify_employee_public", { p_employee_id: employee_id });
+      const safeEmpId = employee_id.trim().replace(/[\\%_]/g, "\\$&");
+      const { data: row, error } = await supabase
+        .from("employees")
+        .select("employee_id, full_name, photo_path, role_title, is_active")
+        .ilike("employee_id", safeEmpId)
+        .maybeSingle();
 
-      if (error || !Array.isArray(data) || data.length === 0) {
+      if (error || !row) {
         return NextResponse.json(
           { error: "No employee record matched that ID." },
           { status: 404 }
         );
       }
-
-      const row = data[0] as {
-        employee_id: string;
-        full_name: string;
-        photo_path: string | null;
-        role_title: string;
-        is_active: boolean;
-      };
 
       let photoUrl: string | null = null;
       if (row.photo_path) {
