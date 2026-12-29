@@ -1,6 +1,9 @@
 "use client";
 
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   CheckCircle2,
   Download,
   ImageOff,
@@ -11,9 +14,10 @@ import {
   Search,
   Trash2,
   Upload,
+  UserRound,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CsvImportPanel } from "@/components/admin/CsvImportPanel";
 import {
   ImageListEditor,
@@ -39,6 +43,24 @@ function slugify(input: string): string {
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
+}
+
+function privateMediaUrl(bucket: string, filePath: string): string {
+  return `/api/admin/private-media?bucket=${encodeURIComponent(
+    bucket
+  )}&path=${encodeURIComponent(filePath)}`;
+}
+
+function formatReadableDate(raw: unknown): string {
+  if (!raw) return "—";
+  const str = String(raw);
+  const d = new Date(str.length === 10 ? `${str}T00:00:00` : str);
+  if (Number.isNaN(d.getTime())) return str.slice(0, 10);
+  return d.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function badgeTone(value: string): string {
@@ -70,6 +92,7 @@ function buildInitialForm(
   row?: RowRecord
 ): Record<string, unknown> {
   const state: Record<string, unknown> = {};
+  const todayIso = new Date().toISOString().slice(0, 10);
   for (const f of config.fields) {
     if (row && f.name in row) {
       if (f.type === "json") {
@@ -111,11 +134,58 @@ function buildInitialForm(
         f.defaultValue && typeof f.defaultValue === "object" ? f.defaultValue : {};
     } else if (f.type === "tags") {
       state[f.name] = "";
+    } else if (!row && f.name === "enrollment_date") {
+      state[f.name] = todayIso;
     } else {
       state[f.name] = f.defaultValue ?? "";
     }
   }
   return state;
+}
+
+function AvatarThumb({
+  src,
+  alt,
+  onClick,
+}: {
+  src: string | null;
+  alt: string;
+  onClick?: () => void;
+}) {
+  const [broken, setBroken] = useState(false);
+
+  if (!src || broken) {
+    return (
+      <div
+        className="grid h-11 w-11 place-items-center rounded-full border border-rule bg-paper-soft text-slate-400"
+        title="No photo uploaded"
+      >
+        <UserRound className="h-5 w-5" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  const img = (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setBroken(true)}
+      className="h-11 w-11 rounded-full border border-rule bg-white object-cover object-top"
+    />
+  );
+
+  if (!onClick) return img;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Preview photo of ${alt}`}
+      className="block rounded-full transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-cobalt"
+    >
+      {img}
+    </button>
+  );
 }
 
 export function ResourceManager({ config }: { config: ResourceConfig }) {
@@ -126,9 +196,17 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
   const [toast, setToast] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [editing, setEditing] = useState<RowRecord | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<RowRecord | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<{
+    src: string;
+    title: string;
+    subtitle: string;
+    meta?: string;
+  } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [togglingKey, setTogglingKey] = useState<string | null>(null);
   const [formState, setFormState] = useState<Record<string, unknown>>({});
@@ -165,8 +243,10 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     loadRows();
   }, [loadRows]);
 
-  // Load foreign-key lookup dropdowns only when needed by this resource
-  const needsLookups = config.fields.some((f) => f.type === "relation");
+  // Load foreign-key lookup dropdowns whenever any field OR column uses relation
+  const needsLookups =
+    config.fields.some((f) => f.type === "relation") ||
+    config.columns.some((c) => c.kind === "relation");
   useEffect(() => {
     if (!needsLookups) return;
     fetch("/api/admin/lookups")
@@ -176,17 +256,28 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
   }, [needsLookups]);
 
   useEffect(() => {
-    if (!isCreating && !editing && !confirmDelete) return;
+    if (!isCreating && !editing && !confirmDelete && !photoPreview) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setIsCreating(false);
         setEditing(null);
         setConfirmDelete(null);
+        setPhotoPreview(null);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isCreating, editing, confirmDelete]);
+  }, [isCreating, editing, confirmDelete, photoPreview]);
+
+  const resolveLookup = useCallback(
+    (lookupKey: LookupKey | undefined, idVal: unknown): string => {
+      if (!lookupKey || !idVal) return "—";
+      const list = lookups[lookupKey] ?? [];
+      const found = list.find((opt) => opt.value === String(idVal));
+      return found ? found.label : "—";
+    },
+    [lookups]
+  );
 
   function openCreate() {
     setEditing(null);
@@ -206,6 +297,15 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     setIsCreating(false);
     setEditing(null);
     setFormError(null);
+  }
+
+  function handleSort(colKey: string) {
+    if (sortKey === colKey) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(colKey);
+      setSortDir("asc");
+    }
   }
 
   async function handleToggle(row: RowRecord, colKey: string) {
@@ -354,14 +454,87 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     }
   }
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = rows
+      .map((row, originalIdx) => ({ row, originalIdx }))
+      .filter(({ row }) => {
+        if (
+          statusFilter !== "all" &&
+          config.statusFilterKey &&
+          String(row[config.statusFilterKey] ?? "") !== statusFilter
+        ) {
+          return false;
+        }
+        if (!q) return true;
+        const courseText = config.columns
+          .filter((c) => c.kind === "relation")
+          .map((c) => resolveLookup(c.lookup, row[c.key]).toLowerCase())
+          .join(" ");
+        return (
+          courseText.includes(q) ||
+          Object.values(row).some((v) => String(v ?? "").toLowerCase().includes(q))
+        );
+      });
+
+    if (!sortKey) return list;
+    const col = config.columns.find((c) => c.key === sortKey);
+    const factor = sortDir === "asc" ? 1 : -1;
+
+    return [...list].sort((a, b) => {
+      if (col?.kind === "index") {
+        return (a.originalIdx - b.originalIdx) * factor;
+      }
+      if (col?.kind === "relation") {
+        const av = resolveLookup(col.lookup, a.row[col.key]);
+        const bv = resolveLookup(col.lookup, b.row[col.key]);
+        return av.localeCompare(bv) * factor;
+      }
+      if (col?.kind === "private_image" || col?.kind === "image") {
+        const av = a.row[col.key] ? 1 : 0;
+        const bv = b.row[col.key] ? 1 : 0;
+        return (av - bv) * factor;
+      }
+      if (col?.kind === "date") {
+        const av = String(
+          a.row[col.key] || (col.fallbackKey ? a.row[col.fallbackKey] : "") || ""
+        );
+        const bv = String(
+          b.row[col.key] || (col.fallbackKey ? b.row[col.fallbackKey] : "") || ""
+        );
+        return av.localeCompare(bv) * factor;
+      }
+      if (col?.kind === "number" || col?.kind === "currency") {
+        return ((Number(a.row[col.key]) || 0) - (Number(b.row[col.key]) || 0)) * factor;
+      }
+      if (col?.kind === "boolean_toggle") {
+        return (Number(Boolean(a.row[col.key])) - Number(Boolean(b.row[col.key]))) * factor;
+      }
+      const av = String(a.row[sortKey] ?? "");
+      const bv = String(b.row[sortKey] ?? "");
+      return av.localeCompare(bv, undefined, { numeric: true, sensitivity: "base" }) * factor;
+    });
+  }, [rows, search, statusFilter, config.statusFilterKey, config.columns, sortKey, sortDir, resolveLookup]);
+
   function exportCsv() {
     if (filtered.length === 0) return;
-    const cols = config.columns.filter((c) => c.kind !== "image");
-    const escape = (v: unknown) =>
-      `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const cols = config.columns.filter(
+      (c) => c.kind !== "image" && c.kind !== "private_image"
+    );
+    const escape = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const header = cols.map((c) => escape(c.label)).join(",");
-    const lines = filtered.map((r) =>
-      cols.map((c) => escape(r[c.key])).join(",")
+    const lines = filtered.map(({ row, originalIdx }) =>
+      cols
+        .map((c) => {
+          if (c.kind === "index") return escape(originalIdx + 1);
+          if (c.kind === "relation") return escape(resolveLookup(c.lookup, row[c.key]));
+          if (c.kind === "date") {
+            const raw = row[c.key] || (c.fallbackKey ? row[c.fallbackKey] : "");
+            return escape(raw ? String(raw).slice(0, 10) : "");
+          }
+          return escape(row[c.key]);
+        })
+        .join(",")
     );
     const blob = new Blob([[header, ...lines].join("\n")], {
       type: "text/csv;charset=utf-8;",
@@ -374,21 +547,17 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     URL.revokeObjectURL(url);
   }
 
-  const filtered = rows.filter((row) => {
-    if (
-      statusFilter !== "all" &&
-      config.statusFilterKey &&
-      String(row[config.statusFilterKey] ?? "") !== statusFilter
-    ) {
-      return false;
-    }
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return Object.values(row).some((v) => String(v ?? "").toLowerCase().includes(q));
-  });
-
-  function renderCell(row: RowRecord, col: ColumnDef) {
+  function renderCell(row: RowRecord, col: ColumnDef, displayIndex: number) {
     const val = row[col.key];
+
+    if (col.kind === "index") {
+      return (
+        <span className="mono-index text-xs font-semibold text-muted">
+          {displayIndex + 1}
+        </span>
+      );
+    }
+
     if (col.kind === "image") {
       const src = Array.isArray(val) ? String(val[0] || "") : String(val || "");
       return src ? (
@@ -401,6 +570,41 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
           <ImageOff className="h-4 w-4" aria-hidden="true" />
         </div>
       );
+    }
+
+    if (col.kind === "private_image") {
+      const filePath = typeof val === "string" && val.trim() ? val.trim() : null;
+      const bucket = col.bucket || "student-photos";
+      const src = filePath ? privateMediaUrl(bucket, filePath) : null;
+      const displayName = String(row.full_name || config.singular);
+      const idLabel = String(row.roll_number || row.employee_id || "");
+      const courseLabel = row.course_id
+        ? resolveLookup("courses", row.course_id)
+        : String(row.role_title || "");
+
+      return (
+        <AvatarThumb
+          src={src}
+          alt={displayName}
+          onClick={
+            src
+              ? () =>
+                  setPhotoPreview({
+                    src,
+                    title: displayName,
+                    subtitle: idLabel,
+                    meta: courseLabel !== "—" ? courseLabel : undefined,
+                  })
+              : undefined
+          }
+        />
+      );
+    }
+
+    if (col.kind === "relation") {
+      const label = resolveLookup(col.lookup, val);
+      if (label === "—") return <span className="text-muted">—</span>;
+      return <span className="font-medium text-primary">{label}</span>;
     }
 
     if (col.kind === "boolean_toggle") {
@@ -429,7 +633,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
       const label = String(val || "—");
       return (
         <span
-          className={`mono-index inline-block border px-2 py-0.5 text-[10px] uppercase ${badgeTone(
+          className={`mono-index inline-block border px-2.5 py-0.5 text-[10px] font-semibold uppercase ${badgeTone(
             label
           )}`}
         >
@@ -439,17 +643,32 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     }
 
     if (col.kind === "currency") {
-      if (val === null || val === undefined || val === "") return <span className="text-muted">—</span>;
-      return <span className="mono-index font-medium text-primary">₹{Number(val).toLocaleString("en-IN")}</span>;
+      if (val === null || val === undefined || val === "") {
+        return <span className="text-muted">—</span>;
+      }
+      return (
+        <span className="mono-index font-medium text-primary">
+          ₹{Number(val).toLocaleString("en-IN")}
+        </span>
+      );
     }
 
     if (col.kind === "date") {
-      if (!val) return <span className="text-muted">—</span>;
-      return <span className="mono-index text-xs text-muted">{String(val).slice(0, 10)}</span>;
+      const raw = val || (col.fallbackKey ? row[col.fallbackKey] : null);
+      if (!raw) return <span className="text-muted">—</span>;
+      return (
+        <span className="mono-index whitespace-nowrap text-xs text-muted">
+          {formatReadableDate(raw)}
+        </span>
+      );
     }
 
     if (col.kind === "number") {
-      return <span className="mono-index text-xs text-ink">{val === null || val === undefined ? "—" : String(val)}</span>;
+      return (
+        <span className="mono-index text-xs text-ink">
+          {val === null || val === undefined ? "—" : String(val)}
+        </span>
+      );
     }
 
     if (val === null || val === undefined || val === "") {
@@ -584,7 +803,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
         </div>
       )}
 
-      {/* Editorial Table */}
+      {/* Editorial Grid Table with Working Sort Headers */}
       <div className="overflow-x-auto border border-rule bg-white">
         {loading ? (
           <div className="flex items-center justify-center gap-2 p-14 text-sm text-muted">
@@ -613,34 +832,79 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
             )}
           </div>
         ) : (
-          <table className="min-w-full divide-y divide-rule text-sm">
+          <table className="min-w-full border-collapse text-sm">
             <thead className="bg-paper-soft">
               <tr>
-                {config.columns.map((col) => (
-                  <th
-                    key={col.key}
-                    className="mono-index whitespace-nowrap px-4 py-3 text-left text-[10px] font-semibold uppercase text-muted"
-                  >
-                    {col.label}
-                  </th>
-                ))}
-                <th className="mono-index px-4 py-3 text-right text-[10px] font-semibold uppercase text-muted">
-                  Actions
+                {config.columns.map((col) => {
+                  const isSorted = sortKey === col.key;
+                  const canSort = col.sortable !== false;
+                  return (
+                    <th
+                      key={col.key}
+                      scope="col"
+                      aria-sort={
+                        isSorted
+                          ? sortDir === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                      }
+                      className="border-b border-r border-rule px-4 py-3 text-left last:border-r-0"
+                    >
+                      {canSort ? (
+                        <button
+                          type="button"
+                          onClick={() => handleSort(col.key)}
+                          className="group flex w-full items-center justify-between gap-2 whitespace-nowrap text-left text-xs font-bold tracking-wide text-ink transition-colors hover:text-cobalt"
+                        >
+                          <span>{col.label}</span>
+                          {isSorted ? (
+                            sortDir === "asc" ? (
+                              <ArrowUp
+                                className="h-3.5 w-3.5 shrink-0 text-cobalt"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <ArrowDown
+                                className="h-3.5 w-3.5 shrink-0 text-cobalt"
+                                aria-hidden="true"
+                              />
+                            )
+                          ) : (
+                            <ArrowUpDown
+                              className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-slate-500"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      ) : (
+                        <span className="whitespace-nowrap text-xs font-bold tracking-wide text-ink">
+                          {col.label}
+                        </span>
+                      )}
+                    </th>
+                  );
+                })}
+                <th
+                  scope="col"
+                  className="border-b border-rule px-4 py-3 text-right text-xs font-bold tracking-wide text-ink"
+                >
+                  Action
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-rule">
-              {filtered.map((row) => (
+              {filtered.map(({ row, originalIdx }) => (
                 <tr key={row.id} className="transition-colors hover:bg-paper-soft/70">
                   {config.columns.map((col) => (
                     <td
                       key={col.key}
-                      className="max-w-[260px] truncate px-4 py-3"
+                      className="max-w-[260px] truncate border-r border-rule px-4 py-3 align-middle"
                     >
-                      {renderCell(row, col)}
+                      {renderCell(row, col, originalIdx)}
                     </td>
                   ))}
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                  <td className="whitespace-nowrap px-4 py-3 text-right align-middle">
                     <div className="inline-flex items-center gap-1">
                       <button
                         type="button"
@@ -669,6 +933,50 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
           </table>
         )}
       </div>
+
+      {/* Full Photo Lightbox Modal */}
+      {photoPreview && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photo preview for ${photoPreview.title}`}
+        >
+          <div
+            className="fixed inset-0 bg-slate-950/75"
+            onClick={() => setPhotoPreview(null)}
+            aria-hidden="true"
+          />
+          <div className="relative w-full max-w-sm border border-rule bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-rule px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate font-display text-xl text-primary">
+                  {photoPreview.title}
+                </p>
+                <p className="mono-index text-[10px] uppercase text-muted">
+                  {[photoPreview.subtitle, photoPreview.meta].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPhotoPreview(null)}
+                aria-label="Close photo preview"
+                className="grid h-8 w-8 shrink-0 place-items-center text-muted hover:bg-paper-soft hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="bg-paper-soft p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photoPreview.src}
+                alt={photoPreview.title}
+                className="mx-auto max-h-[60vh] w-full border border-rule bg-white object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       {confirmDelete && (
@@ -765,6 +1073,13 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
             <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
               {config.fields.map((field) => {
                 const value = formState[field.name];
+                const previewSrc =
+                  field.type === "private_image" && value && field.bucket
+                    ? privateMediaUrl(field.bucket, String(value))
+                    : field.type === "image" && value
+                    ? String(value)
+                    : null;
+
                 return (
                   <div key={field.name} className="flex flex-col gap-1.5">
                     {field.type !== "boolean" && (
@@ -909,25 +1224,41 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                         }
                       />
                     ) : field.type === "image" || field.type === "private_image" ? (
-                      <div className="space-y-2 border border-rule bg-paper-soft p-3">
-                        {field.type === "image" && Boolean(value) && (
-                          <div className="relative h-32 w-full overflow-hidden border border-rule bg-white">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={String(value)}
-                              alt="Preview"
-                              className="h-full w-full object-contain"
-                            />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setFormState((p) => ({ ...p, [field.name]: "" }))
-                              }
-                              aria-label="Clear image"
-                              className="absolute right-2 top-2 grid h-7 w-7 place-items-center bg-primary/90 text-white hover:bg-red-600"
-                            >
-                              <X className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
+                      <div className="space-y-2.5 border border-rule bg-paper-soft p-3">
+                        {previewSrc && (
+                          <div className="flex items-center gap-4 border border-rule bg-white p-2.5">
+                            {field.type === "private_image" ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={previewSrc}
+                                alt="Uploaded photo preview"
+                                className="h-20 w-20 rounded-full border border-rule object-cover object-top"
+                              />
+                            ) : (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={previewSrc}
+                                alt="Preview"
+                                className="h-24 w-36 border border-rule object-contain"
+                              />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="mono-index truncate text-[10px] uppercase text-emerald-700">
+                                {field.type === "private_image"
+                                  ? "Protected Private Photo"
+                                  : "Uploaded Image"}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setFormState((p) => ({ ...p, [field.name]: "" }))
+                                }
+                                className="mt-1.5 inline-flex items-center gap-1 border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                              >
+                                <X className="h-3 w-3" aria-hidden="true" />
+                                <span>Remove Photo</span>
+                              </button>
+                            </div>
                           </div>
                         )}
                         <div className="flex items-center gap-2">
@@ -937,7 +1268,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                             required={field.required}
                             placeholder={
                               field.type === "private_image"
-                                ? "Upload private photo..."
+                                ? "Click Upload to add photo..."
                                 : "/images/... or https://... or upload"
                             }
                             value={String(value ?? "")}

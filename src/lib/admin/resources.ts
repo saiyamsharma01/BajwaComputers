@@ -41,7 +41,21 @@ export interface FieldDef {
 export interface ColumnDef {
   key: string;
   label: string;
-  kind?: "text" | "image" | "boolean_toggle" | "badge" | "currency" | "number" | "date";
+  kind?:
+    | "index"
+    | "text"
+    | "image"
+    | "private_image"
+    | "boolean_toggle"
+    | "badge"
+    | "currency"
+    | "number"
+    | "date"
+    | "relation";
+  bucket?: "student-photos" | "staff-photos";
+  lookup?: LookupKey;
+  fallbackKey?: string;
+  sortable?: boolean;
 }
 
 export interface ResourceConfig {
@@ -402,11 +416,31 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
       { value: "dropped", label: "Dropped" },
     ],
     columns: [
-      { key: "roll_number", label: "Roll No" },
-      { key: "full_name", label: "Student Name" },
-      { key: "date_of_birth", label: "DOB", kind: "date" },
-      { key: "batch_name", label: "Batch" },
-      { key: "status", label: "Status", kind: "badge" },
+      { key: "__index", label: "#", kind: "index", sortable: true },
+      {
+        key: "photo_path",
+        label: "Student Image",
+        kind: "private_image",
+        bucket: "student-photos",
+        sortable: true,
+      },
+      { key: "full_name", label: "Student Name", sortable: true },
+      { key: "roll_number", label: "Roll No.", sortable: true },
+      {
+        key: "course_id",
+        label: "Course",
+        kind: "relation",
+        lookup: "courses",
+        sortable: true,
+      },
+      {
+        key: "enrollment_date",
+        label: "Reg Date",
+        kind: "date",
+        fallbackKey: "created_at",
+        sortable: true,
+      },
+      { key: "status", label: "Status", kind: "badge", sortable: true },
     ],
     fields: [
       { name: "roll_number", label: "Roll Number", type: "text", required: true, placeholder: "BC-2026-001" },
@@ -496,10 +530,18 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
     group: "Students & Staff",
     icon: "BadgeCheck",
     columns: [
-      { key: "employee_id", label: "Emp ID" },
-      { key: "full_name", label: "Name" },
-      { key: "role_title", label: "Role" },
-      { key: "is_active", label: "Active", kind: "boolean_toggle" },
+      { key: "__index", label: "#", kind: "index", sortable: true },
+      {
+        key: "photo_path",
+        label: "Photo",
+        kind: "private_image",
+        bucket: "staff-photos",
+        sortable: true,
+      },
+      { key: "employee_id", label: "Emp ID", sortable: true },
+      { key: "full_name", label: "Name", sortable: true },
+      { key: "role_title", label: "Role", sortable: true },
+      { key: "is_active", label: "Active", kind: "boolean_toggle", sortable: true },
     ],
     fields: [
       { name: "employee_id", label: "Employee ID", type: "text", required: true, placeholder: "BC-EMP-001" },
