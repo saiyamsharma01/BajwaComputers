@@ -63,7 +63,7 @@ export default async function ServicesPage({
       <section className="bg-primary text-white">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div>
-            <span className="mono-index text-[11px] uppercase text-sky-300">
+            <span className="mono-index text-[11px] uppercase text-amber-300">
               Umarpura Desk · {settings.working_hours}
             </span>
             <h2 className="display-section mt-2 text-white">

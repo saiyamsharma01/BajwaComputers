@@ -37,11 +37,7 @@ export function EditorialPageHeader({
           }`}
         >
           <div className="flex items-center gap-3">
-            <span
-              className={`mono-index text-xs font-medium ${
-                isInk ? "text-sky-300" : "text-accent"
-              }`}
-            >
+            <span className="mono-index text-xs font-medium text-accent">
               {index}
             </span>
             <span
@@ -89,11 +85,7 @@ export function EditorialPageHeader({
             {italicWord && (
               <>
                 {" "}
-                <em
-                  className={`italic ${isInk ? "text-sky-300" : "text-accent"}`}
-                >
-                  {italicWord}
-                </em>
+                <em className="italic text-accent">{italicWord}</em>
               </>
             )}
           </h1>

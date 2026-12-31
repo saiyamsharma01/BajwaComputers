@@ -41,7 +41,7 @@ export function ServicesTicker({ items }: { items: string[] }) {
         onClick={() => setPaused((p) => !p)}
         aria-pressed={paused}
         aria-label={paused ? "Resume ticker animation" : "Pause ticker animation"}
-        className="tap-press relative z-10 grid h-11 w-11 shrink-0 place-items-center border-l border-white/15 bg-cobalt text-white transition-colors hover:bg-primary hover:text-sky-300"
+        className="tap-press relative z-10 grid h-11 w-11 shrink-0 place-items-center border-l border-white/15 bg-cobalt text-white transition-colors hover:bg-primary hover:text-amber-300"
       >
         {paused ? (
           <Play className="h-3.5 w-3.5" aria-hidden="true" />

@@ -41,7 +41,7 @@ insert into public.site_settings (
   'https://maps.google.com/maps?q=South%20City%20Phase%201%20Umarpura%20Batala%20Punjab%20143505&t=&z=15&ie=UTF8&iwloc=&output=embed',
   'https://maps.google.com/?q=South+City+Phase+1+Umarpura+Batala+Punjab+143505',
   '{"facebook":"https://www.facebook.com/bajwacomputers.in/","instagram":"https://www.instagram.com/bajwa_computers/"}'::jsonb,
-  '{"primary":"#04152d","primary_hover":"#0b3d78","accent":"#1565d8","accent_hover":"#0e4fb0","surface":"#f0f5fc","ink":"#07162a"}'::jsonb,
+  '{"primary":"#06182a","primary_hover":"#0f355c","accent":"#d97706","accent_hover":"#b45309","surface":"#f4f6f9","ink":"#0b1623"}'::jsonb,
   '{
     "hero_fallback_heading": "Bajwa Computers — Training, Cyber Cafe & Digital Services",
     "hero_fallback_subtitle": "ISO 9001-2015 certified computer center in Batala offering Advance Basic, DCA/ADCA, MS Word, Internet, Photoshop, Typing (Hindi, English, Punjabi), Computer Programming (HTML, CSS, JS, Python), and AI courses — alongside photostat, printout, spiral binding, lamination & complete govt. online services.",
@@ -105,7 +105,7 @@ insert into public.hero_sliders (
   'Bajwa Computers — Center & Cyber Cafe',
   'Advance Basic, DCA/ADCA, Photoshop, Typing (Hindi, English, Punjabi), Programming & AI courses — plus printing, binding, lamination, Passport, Aadhaar, PAN & all govt. online forms in Batala.',
   'ISO 9001-2015 Certified · Batala',
-  '/images/bajwa-storefront-v2.jpg',
+  '/images/bajwa-storefront.jpg',
   'Explore Courses',
   '/courses',
   'All Services',

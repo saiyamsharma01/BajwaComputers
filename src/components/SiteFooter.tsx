@@ -41,12 +41,12 @@ export function SiteFooter({
         {/* Top Monumental Wordmark Band */}
         <div className="flex flex-col justify-between gap-8 pb-14 hairline-b-dark lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <span className="mono-index text-[11px] uppercase text-sky-300">
+            <span className="mono-index text-[11px] uppercase text-amber-300">
               Umarpura · Batala · Punjab
             </span>
             <p className="display-section mt-3 text-white">
               Practical computer craft, taught{" "}
-              <em className="italic text-sky-300">personally.</em>
+              <em className="italic text-accent">personally.</em>
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -91,7 +91,7 @@ export function SiteFooter({
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="editorial-link mono-index text-[11px] uppercase text-white hover:text-sky-300"
+                    className="editorial-link mono-index text-[11px] uppercase text-white hover:text-amber-300"
                   >
                     <span>{social.label}</span>
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -139,7 +139,7 @@ export function SiteFooter({
                     href={`/courses/${course.slug}`}
                     className="editorial-link text-slate-200 hover:text-white"
                   >
-                    <span className="mono-index text-[11px] text-sky-300/80">
+                    <span className="mono-index text-[11px] text-amber-300/80">
                       0{idx + 1}
                     </span>
                     <span>{course.title}</span>
@@ -197,7 +197,7 @@ export function SiteFooter({
               href="https://devnxy.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-white underline-offset-4 transition-colors hover:text-sky-300 hover:underline"
+              className="font-semibold text-white underline-offset-4 transition-colors hover:text-amber-300 hover:underline"
             >
               DEVNXY PVTLTD
             </a>

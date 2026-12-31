@@ -24,7 +24,7 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center justify-center gap-2 bg-primary px-4 py-2 text-xs font-medium text-sky-300"
+      className="flex items-center justify-center gap-2 bg-primary px-4 py-2 text-xs font-medium text-amber-300"
     >
       <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>You appear to be offline. Some actions require a connection.</span>

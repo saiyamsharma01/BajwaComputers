@@ -91,7 +91,7 @@ export default async function AboutPage() {
         <section className="bg-primary text-white">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
             <div className="mb-10 flex items-center gap-3">
-              <span className="mono-index text-xs text-sky-300">02</span>
+              <span className="mono-index text-xs text-amber-300">02</span>
               <span className="mono-index text-[11px] uppercase text-slate-300">
                 Foundations
               </span>
@@ -103,7 +103,7 @@ export default async function AboutPage() {
                   data-stagger-item
                   className="py-8 sm:pr-8 lg:border-r lg:border-white/12 lg:px-7 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
                 >
-                  <div className="flex items-center justify-between text-sky-300">
+                  <div className="flex items-center justify-between text-amber-300">
                     <DynamicIcon name={pillar.icon_name} className="h-5 w-5" />
                     <span className="mono-index text-[11px] text-slate-400">
                       0{idx + 1}

@@ -127,7 +127,7 @@ export function ResultCheckerClient() {
         >
           <div className="flex flex-wrap items-center justify-between gap-4 bg-primary px-6 py-5 text-white">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
                 Verified Result
               </p>
               <h2 className="font-display mt-1 text-3xl">{result.student_name}</h2>

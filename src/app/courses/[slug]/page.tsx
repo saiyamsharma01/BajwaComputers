@@ -72,7 +72,7 @@ export default async function CourseDetailPage({
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>All Courses</span>
             </Link>
-            <span className="mono-index text-[11px] uppercase text-sky-300">
+            <span className="mono-index text-[11px] uppercase text-amber-300">
               {course.category}
             </span>
           </div>
@@ -98,7 +98,7 @@ export default async function CourseDetailPage({
                 <p className="mono-index text-[10px] uppercase text-slate-400">
                   Fee
                 </p>
-                <p className="mt-1 text-sm font-semibold text-sky-300">
+                <p className="mt-1 text-sm font-semibold text-amber-300">
                   {course.fee_amount !== null
                     ? formatCurrency(course.fee_amount, course.fee_currency)
                     : course.fee_note || "Contact Desk"}
