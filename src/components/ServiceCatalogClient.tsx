@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DynamicIcon } from "@/components/DynamicIcon";
+import { FramedImage } from "@/components/FramedImage";
 import { formatWhatsAppUrl } from "@/lib/utils";
 import type { Highlight } from "@/types/db";
 
@@ -206,33 +206,23 @@ export function ServiceCatalogClient({
                   );
                   const cardInner = (
                     <div className="flex h-full flex-col overflow-hidden border border-rule bg-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:shadow-lg">
-                      <div
-                        className={`relative aspect-square w-full overflow-hidden ${
-                          contain ? "bg-white p-2.5" : "bg-paper-soft"
-                        }`}
-                      >
-                        {contain ? (
-                          <div className="relative h-full w-full overflow-hidden">
-                            <Image
-                              src={svc.image_url!}
-                              alt={svc.title}
-                              fill
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                              className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-                              loading="lazy"
-                            />
-                          </div>
-                        ) : (
-                          <Image
-                            src={svc.image_url!}
-                            alt={svc.title}
-                            fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                            loading="lazy"
-                          />
-                        )}
-                      </div>
+                      <FramedImage
+                        src={svc.image_url!}
+                        alt={svc.title}
+                        aspectClass="aspect-square"
+                        targetRatio={1}
+                        fit={
+                          svc.meta?.frame === "cover"
+                            ? "cover"
+                            : contain
+                            ? "contain"
+                            : "auto"
+                        }
+                        bgClass={contain ? "bg-white" : "bg-paper-soft"}
+                        paddingClass="p-2.5"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                        imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
 
                       <div className="flex flex-1 items-center justify-between gap-3 border-t border-rule bg-white px-4 py-3.5">
                         <div className="min-w-0">

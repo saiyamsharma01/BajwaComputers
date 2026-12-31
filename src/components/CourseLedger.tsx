@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { useState } from "react";
+import { FramedImage } from "@/components/FramedImage";
 import { StaggerGroup } from "@/components/motion/MotionPrimitives";
 import { formatCurrency } from "@/lib/utils";
 import type { Course } from "@/types/db";
@@ -92,13 +92,14 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
         <aside className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:block">
           <div className="border-l border-rule pl-8">
             {activeCourse.thumbnail_url && (
-              <div className="relative mb-6 aspect-[16/10] w-full overflow-hidden bg-paper">
-                <Image
+              <div className="mb-6">
+                <FramedImage
                   src={activeCourse.thumbnail_url}
                   alt={activeCourse.title}
-                  fill
+                  aspectClass="aspect-[16/10]"
+                  targetRatio={16 / 10}
+                  fit="auto"
                   sizes="(max-width: 1280px) 40vw, 480px"
-                  className="object-cover"
                 />
               </div>
             )}

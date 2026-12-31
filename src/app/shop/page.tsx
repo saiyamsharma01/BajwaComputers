@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Package, Search } from "lucide-react";
 import { EditorialPageHeader } from "@/components/EditorialPageHeader";
+import { FramedImage } from "@/components/FramedImage";
 import { PublicShell } from "@/components/PublicShell";
 import { AddToCartButton, OrderRequestPanel } from "@/components/ShopClient";
 import {
@@ -129,19 +129,21 @@ export default async function ShopPage({
                   <article key={product.id} className="group flex flex-col">
                     <Link
                       href={`/shop/${product.slug}`}
-                      className="relative block aspect-[4/3] overflow-hidden bg-paper"
+                      className="block overflow-hidden bg-paper"
                     >
                       {img ? (
-                        <Image
+                        <FramedImage
                           src={img}
                           alt={product.name}
-                          fill
+                          aspectClass="aspect-square"
+                          targetRatio={1}
+                          fit="auto"
+                          bgClass="bg-white"
                           sizes="(max-width: 640px) 100vw, 33vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                          loading="lazy"
+                          imgClassName="transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="grid h-full w-full place-items-center text-muted">
+                        <div className="grid aspect-square w-full place-items-center text-muted">
                           <Package className="h-10 w-10" aria-hidden="true" />
                         </div>
                       )}

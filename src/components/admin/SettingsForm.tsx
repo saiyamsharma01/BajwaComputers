@@ -2,6 +2,8 @@
 
 import { CheckCircle2, Loader2, Upload } from "lucide-react";
 import { useState } from "react";
+import { ImageFrameModal } from "@/components/admin/ImageFrameModal";
+import { FRAME_PRESETS } from "@/lib/media/frame-presets";
 import type { SiteSettings } from "@/types/db";
 
 type SettingsTab = "brand" | "contact" | "home" | "about_seo";
@@ -11,6 +13,10 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   const [tab, setTab] = useState<SettingsTab>("brand");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
+  const [logoFrame, setLogoFrame] = useState<{
+    field: "logo_url" | "logo_dark_url" | "favicon_url";
+    file: File;
+  } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -193,7 +199,11 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/avif"
                         className="visually-hidden"
-                        onChange={(e) => uploadLogo(field, e.target.files?.[0] || null)}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) setLogoFrame({ field, file: f });
+                          e.target.value = "";
+                        }}
                       />
                     </label>
                   </div>
@@ -540,6 +550,21 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           <span>{status}</span>
         </div>
+      )}
+
+      {logoFrame && (
+        <ImageFrameModal
+          sourceFile={logoFrame.file}
+          preset={FRAME_PRESETS.brand_logo}
+          title={
+            logoFrame.field === "logo_url" ? "Frame Primary Logo" : "Frame Footer Logo"
+          }
+          onCancel={() => setLogoFrame(null)}
+          onConfirm={async (framed) => {
+            await uploadLogo(logoFrame.field, framed);
+            setLogoFrame(null);
+          }}
+        />
       )}
     </form>
   );

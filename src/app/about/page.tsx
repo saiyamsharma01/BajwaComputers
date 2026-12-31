@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Award } from "lucide-react";
 import { DynamicIcon } from "@/components/DynamicIcon";
 import { EditorialPageHeader } from "@/components/EditorialPageHeader";
+import { FramedImage } from "@/components/FramedImage";
 import {
   ApertureFrame,
   EditorialReveal,
@@ -174,18 +175,19 @@ export default async function AboutPage() {
                 <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                   {faculty.map((member) => (
                     <article key={member.id} className="group">
-                      <div className="relative aspect-[4/3] overflow-hidden bg-paper">
+                      <div className="overflow-hidden bg-paper">
                         {member.photo_url ? (
-                          <Image
+                          <FramedImage
                             src={member.photo_url}
                             alt={member.full_name}
-                            fill
+                            aspectClass="aspect-square"
+                            targetRatio={1}
+                            fit="cover"
                             sizes="(max-width: 640px) 100vw, 33vw"
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
+                            imgClassName="object-top transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="grid h-full w-full place-items-center font-display text-5xl text-primary">
+                          <div className="grid aspect-square w-full place-items-center font-display text-5xl text-primary">
                             {member.full_name.slice(0, 1)}
                           </div>
                         )}

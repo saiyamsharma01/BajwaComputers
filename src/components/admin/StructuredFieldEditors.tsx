@@ -240,15 +240,20 @@ export function ImageListEditor({
   const urls = Array.isArray(value) ? value : [];
   return (
     <div className="space-y-3 border border-rule bg-paper-soft p-3">
+      <div className="flex items-center justify-between">
+        <span className="mono-index text-[10px] uppercase text-muted">
+          Target Frame: 1:1 Square (900 × 900 px)
+        </span>
+      </div>
       {urls.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {urls.map((url, idx) => (
-            <div key={`${url}-${idx}`} className="group relative border border-rule bg-white p-1">
+            <div key={`${url}-${idx}`} className="group relative aspect-square border border-rule bg-white p-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={url}
                 alt={`Product image ${idx + 1}`}
-                className="h-20 w-full object-cover"
+                className="h-full w-full object-contain"
               />
               <button
                 type="button"
@@ -268,7 +273,7 @@ export function ImageListEditor({
         ) : (
           <Upload className="h-3.5 w-3.5" aria-hidden="true" />
         )}
-        <span>{uploading ? "Uploading..." : "Upload Product Photo"}</span>
+        <span>{uploading ? "Uploading..." : "Add & Frame Product Photo"}</span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,image/avif"

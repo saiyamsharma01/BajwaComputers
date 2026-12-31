@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
+  Crop,
   Download,
   ImageOff,
   Loader2,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CsvImportPanel } from "@/components/admin/CsvImportPanel";
+import { ImageFrameModal } from "@/components/admin/ImageFrameModal";
 import {
   ImageListEditor,
   KeyValueEditor,
@@ -26,6 +28,10 @@ import {
   StringListEditor,
   SyllabusEditor,
 } from "@/components/admin/StructuredFieldEditors";
+import {
+  resolveFramePreset,
+  type FramePreset,
+} from "@/lib/media/frame-presets";
 import type {
   ColumnDef,
   FieldDef,
@@ -213,6 +219,12 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
+  const [frameSession, setFrameSession] = useState<{
+    field: FieldDef;
+    preset: FramePreset;
+    file?: File | null;
+    url?: string | null;
+  } | null>(null);
 
   const notify = useCallback((kind: "ok" | "err", text: string) => {
     setToast({ kind, text });
@@ -334,6 +346,33 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     }
   }
 
+  function openFrameForFile(field: FieldDef, file: File | null) {
+    if (!file) return;
+    if (
+      file.type === "image/svg+xml" ||
+      file.name.toLowerCase().endsWith(".svg") ||
+      file.name.toLowerCase().endsWith(".html")
+    ) {
+      setFormError("SVG and HTML files are blocked. Please choose JPEG, PNG, WebP, or AVIF.");
+      return;
+    }
+    setFormError(null);
+    setFrameSession({
+      field,
+      preset: resolveFramePreset(config.key, field.name),
+      file,
+    });
+  }
+
+  function openFrameForUrl(field: FieldDef, url: string) {
+    setFormError(null);
+    setFrameSession({
+      field,
+      preset: resolveFramePreset(config.key, field.name),
+      url,
+    });
+  }
+
   async function handleUpload(field: FieldDef, file: File | null) {
     if (!file) return;
     setUploadingField(field.name);
@@ -361,7 +400,8 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
           [field.name]: field.type === "private_image" ? json.path : json.url,
         }));
       }
-      notify("ok", "Image uploaded.");
+      setFrameSession(null);
+      notify("ok", "Framed image uploaded.");
     } catch {
       setFormError("Upload failed due to a network error.");
     } finally {
@@ -1207,7 +1247,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                       <ImageListEditor
                         value={Array.isArray(value) ? (value as string[]) : []}
                         uploading={uploadingField === field.name}
-                        onUpload={(file) => handleUpload(field, file)}
+                        onUpload={(file) => openFrameForFile(field, file)}
                         onChange={(next) =>
                           setFormState((p) => ({ ...p, [field.name]: next }))
                         }
@@ -1224,78 +1264,104 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                         }
                       />
                     ) : field.type === "image" || field.type === "private_image" ? (
-                      <div className="space-y-2.5 border border-rule bg-paper-soft p-3">
-                        {previewSrc && (
-                          <div className="flex items-center gap-4 border border-rule bg-white p-2.5">
-                            {field.type === "private_image" ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={previewSrc}
-                                alt="Uploaded photo preview"
-                                className="h-20 w-20 rounded-full border border-rule object-cover object-top"
-                              />
-                            ) : (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={previewSrc}
-                                alt="Preview"
-                                className="h-24 w-36 border border-rule object-contain"
-                              />
+                      (() => {
+                        const preset = resolveFramePreset(config.key, field.name);
+                        return (
+                          <div className="space-y-2.5 border border-rule bg-paper-soft p-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="mono-index text-[10px] uppercase text-muted">
+                                Auto Frame: {preset.label} ({preset.width}×{preset.height})
+                              </span>
+                            </div>
+
+                            {previewSrc && (
+                              <div className="flex flex-wrap items-center gap-4 border border-rule bg-white p-3">
+                                <div
+                                  className={`relative w-32 shrink-0 overflow-hidden border border-rule bg-paper-soft ${
+                                    preset.roundGuide
+                                      ? "aspect-square rounded-full"
+                                      : preset.aspectClass
+                                  }`}
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={previewSrc}
+                                    alt="Framed preview"
+                                    className={`h-full w-full ${
+                                      preset.defaultFit === "contain"
+                                        ? "object-contain p-1"
+                                        : preset.roundGuide
+                                        ? "object-cover object-top"
+                                        : "object-cover"
+                                    }`}
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-2">
+                                  <p className="mono-index truncate text-[10px] uppercase text-emerald-700">
+                                    {field.type === "private_image"
+                                      ? "Protected Private Photo"
+                                      : "Ready in Frame"}
+                                  </p>
+                                  <div className="flex flex-wrap gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => openFrameForUrl(field, previewSrc)}
+                                      className="inline-flex items-center gap-1 border border-cobalt/40 bg-paper-soft px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary hover:text-white"
+                                    >
+                                      <Crop className="h-3 w-3" aria-hidden="true" />
+                                      <span>Adjust Frame</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setFormState((p) => ({ ...p, [field.name]: "" }))
+                                      }
+                                      className="inline-flex items-center gap-1 border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                                    >
+                                      <X className="h-3 w-3" aria-hidden="true" />
+                                      <span>Remove</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
                             )}
-                            <div className="min-w-0 flex-1">
-                              <p className="mono-index truncate text-[10px] uppercase text-emerald-700">
-                                {field.type === "private_image"
-                                  ? "Protected Private Photo"
-                                  : "Uploaded Image"}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setFormState((p) => ({ ...p, [field.name]: "" }))
+                            <div className="flex items-center gap-2">
+                              <input
+                                id={`field-${field.name}`}
+                                type="text"
+                                required={field.required}
+                                placeholder={
+                                  field.type === "private_image"
+                                    ? "Click Upload & Frame to add photo..."
+                                    : "/images/... or https://... or upload"
                                 }
-                                className="mt-1.5 inline-flex items-center gap-1 border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
-                              >
-                                <X className="h-3 w-3" aria-hidden="true" />
-                                <span>Remove Photo</span>
-                              </button>
+                                value={String(value ?? "")}
+                                onChange={(e) =>
+                                  setFormState((p) => ({ ...p, [field.name]: e.target.value }))
+                                }
+                                className="min-h-[40px] flex-1 border border-rule bg-white px-3 text-sm text-ink focus:border-cobalt focus:outline-none"
+                              />
+                              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 border border-primary/30 bg-white px-3.5 text-xs font-semibold text-primary hover:bg-primary hover:text-white">
+                                {uploadingField === field.name ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Upload className="h-3.5 w-3.5" />
+                                )}
+                                <span>Upload &amp; Frame</span>
+                                <input
+                                  type="file"
+                                  accept="image/jpeg,image/png,image/webp,image/avif"
+                                  className="visually-hidden"
+                                  onChange={(e) => {
+                                    openFrameForFile(field, e.target.files?.[0] || null);
+                                    e.target.value = "";
+                                  }}
+                                />
+                              </label>
                             </div>
                           </div>
-                        )}
-                        <div className="flex items-center gap-2">
-                          <input
-                            id={`field-${field.name}`}
-                            type="text"
-                            required={field.required}
-                            placeholder={
-                              field.type === "private_image"
-                                ? "Click Upload to add photo..."
-                                : "/images/... or https://... or upload"
-                            }
-                            value={String(value ?? "")}
-                            onChange={(e) =>
-                              setFormState((p) => ({ ...p, [field.name]: e.target.value }))
-                            }
-                            className="min-h-[40px] flex-1 border border-rule bg-white px-3 text-sm text-ink focus:border-cobalt focus:outline-none"
-                          />
-                          <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 border border-primary/30 bg-white px-3.5 text-xs font-semibold text-primary hover:bg-primary hover:text-white">
-                            {uploadingField === field.name ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Upload className="h-3.5 w-3.5" />
-                            )}
-                            <span>Upload</span>
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp,image/avif"
-                              className="visually-hidden"
-                              onChange={(e) => {
-                                handleUpload(field, e.target.files?.[0] || null);
-                                e.target.value = "";
-                              }}
-                            />
-                          </label>
-                        </div>
-                      </div>
+                        );
+                      })()
                     ) : (
                       <input
                         id={`field-${field.name}`}
@@ -1353,6 +1419,18 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
             </div>
           </form>
         </div>
+      )}
+
+      {/* Interactive Image Frame & Auto-Crop Studio */}
+      {frameSession && (
+        <ImageFrameModal
+          sourceFile={frameSession.file}
+          sourceUrl={frameSession.url}
+          preset={frameSession.preset}
+          title={`Frame ${frameSession.field.label}`}
+          onCancel={() => setFrameSession(null)}
+          onConfirm={(file) => handleUpload(frameSession.field, file)}
+        />
       )}
     </div>
   );

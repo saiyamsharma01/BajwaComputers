@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Search } from "lucide-react";
 import { EditorialPageHeader } from "@/components/EditorialPageHeader";
+import { FramedImage } from "@/components/FramedImage";
 import { PublicShell } from "@/components/PublicShell";
 import {
   getBlogCategories,
@@ -156,14 +156,15 @@ export default async function BlogPage({
 
                     <div className="flex items-center justify-end md:col-span-4">
                       {post.cover_image_url ? (
-                        <div className="relative aspect-[16/10] w-full max-w-[260px] overflow-hidden bg-paper">
-                          <Image
+                        <div className="w-full max-w-[280px]">
+                          <FramedImage
                             src={post.cover_image_url}
                             alt={post.title}
-                            fill
-                            sizes="260px"
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
+                            aspectClass="aspect-video"
+                            targetRatio={16 / 9}
+                            fit="auto"
+                            sizes="280px"
+                            imgClassName="transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
                       ) : (

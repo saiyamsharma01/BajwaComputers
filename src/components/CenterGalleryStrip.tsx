@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FramedImage } from "@/components/FramedImage";
 import { ApertureFrame } from "@/components/motion/MotionPrimitives";
 import type { GalleryItem } from "@/types/db";
 
@@ -71,16 +71,14 @@ export function CenterGalleryStrip({ items }: { items: GalleryItem[] }) {
               aria-label={`${idx + 1} of ${items.length}`}
               className="carousel-slide"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
-                <Image
-                  src={item.image_url}
-                  alt={item.title}
-                  fill
-                  sizes="100vw"
-                  className="object-cover"
-                  loading="lazy"
-                />
-              </div>
+              <FramedImage
+                src={item.image_url}
+                alt={item.title}
+                aspectClass="aspect-[4/3]"
+                targetRatio={4 / 3}
+                fit="auto"
+                sizes="100vw"
+              />
               <figcaption className="mt-3 flex items-baseline justify-between gap-3 pb-3 hairline-b">
                 <span className="text-sm font-semibold text-ink">
                   {item.title}
@@ -133,14 +131,14 @@ export function CenterGalleryStrip({ items }: { items: GalleryItem[] }) {
               : "md:col-span-4";
           return (
             <figure key={item.id} className={spanClass}>
-              <ApertureFrame className="relative aspect-[16/10] w-full overflow-hidden bg-paper">
-                <Image
+              <ApertureFrame className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
+                <FramedImage
                   src={item.image_url}
                   alt={item.title}
-                  fill
+                  aspectClass="aspect-[4/3]"
+                  targetRatio={4 / 3}
+                  fit="auto"
                   sizes="(max-width: 1024px) 55vw, 60vw"
-                  className="object-cover"
-                  loading="lazy"
                 />
               </ApertureFrame>
               <figcaption className="mt-3 flex items-baseline justify-between gap-4 pb-3 hairline-b">
