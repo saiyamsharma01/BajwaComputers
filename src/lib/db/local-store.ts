@@ -122,7 +122,7 @@ function createInitialStore(): LocalDbShape {
       footer_content: {
         summary:
           "ISO 9001-2015 certified Computer Center, Cyber Cafe, Printing & Online Govt. Services in South City Phase - 1, Umarpura, Batala.",
-        copyright: "Bajwa Computers by Renew Coder PVT LTD. All Rights Reserved.",
+        copyright: "Bajwa Computers by DEVNXY PVTLTD. All Rights Reserved.",
       },
       seo_defaults: {
         title_template: "%s | Bajwa Computers",

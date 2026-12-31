@@ -190,19 +190,19 @@ export function SiteFooter({
         </div>
 
         {/* Bottom Legal Line */}
-        <div className="flex flex-col items-start justify-between gap-4 pt-6 hairline-t-dark text-xs text-slate-400 sm:flex-row sm:items-center">
-          <p>
-            &copy; {year}{" "}
-            {settings.footer_content?.copyright || settings.brand_name}
+        <div className="flex items-center justify-between gap-4 pt-6 hairline-t-dark text-xs text-slate-400">
+          <p className="leading-relaxed">
+            &copy; {year} {settings.brand_name} by{" "}
+            <a
+              href="https://devnxy.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-white underline-offset-4 transition-colors hover:text-amber-300 hover:underline"
+            >
+              DEVNXY PVTLTD
+            </a>
+            . All Rights Reserved.
           </p>
-          <div className="mono-index flex items-center gap-6 text-[11px] uppercase">
-            <Link href="/sitemap.xml" className="hover:text-white">
-              Sitemap
-            </Link>
-            <Link href="/admin" className="hover:text-white">
-              Admin
-            </Link>
-          </div>
         </div>
       </div>
     </footer>
