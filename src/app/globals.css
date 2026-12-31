@@ -17,6 +17,7 @@
   --muted: #4e5d70;
   --cobalt: #0f3b66;
   --signal-green: #059669;
+  --header-h: 77px;
 }
 
 @theme inline {
@@ -36,12 +37,6 @@
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-serif: var(--font-serif-display), "Instrument Serif", Georgia, serif;
   --font-mono: var(--font-mono-index), "JetBrains Mono", ui-monospace, monospace;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
 }
 
 body {
@@ -94,7 +89,7 @@ select:user-invalid {
 
 .display-hero {
   font-family: var(--font-serif);
-  font-size: clamp(2.65rem, 6vw, 5.4rem);
+  font-size: clamp(2.35rem, 6vw, 5.25rem);
   line-height: 0.98;
   letter-spacing: -0.025em;
 }
@@ -174,17 +169,24 @@ select:user-invalid {
   transform: scale(0.98);
 }
 
-/* Interactive horizontal card elevation (restrained, studio-grade) */
-.interactive-row {
-  transition: background-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease;
+/* Subtle Ken Burns ambient zoom on desktop active hero image */
+@keyframes bc-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
 }
 
-.interactive-row:hover {
-  background-color: var(--paper-soft);
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .hero-kenburns {
+    animation: bc-kenburns 18s ease-in-out infinite alternate;
+    will-change: transform;
+  }
 }
 
-/* Smooth continuous ticker marquee (pauses on hover & reduced motion) */
+/* Smooth continuous ticker marquee (pauses on hover, focus, toggle & reduced motion) */
 @keyframes bc-marquee {
   from {
     transform: translate3d(0, 0, 0);

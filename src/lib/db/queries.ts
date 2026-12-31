@@ -1,3 +1,4 @@
+import { cache } from "react";
 import {
   createServerSupabaseClient,
   isLocalDevMode,
@@ -51,7 +52,7 @@ const EMPTY_SETTINGS: SiteSettings = {
   updated_at: new Date().toISOString(),
 };
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createServerSupabaseClient();
@@ -72,7 +73,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 
   return EMPTY_SETTINGS;
-}
+});
 
 export async function getDatabaseConnectionState(): Promise<
   "supabase" | "local_dev" | "unconfigured"
@@ -100,7 +101,7 @@ export async function getHeroSliders(): Promise<HeroSlider[]> {
   return [];
 }
 
-export async function getHighlights(sectionType?: HighlightSectionType): Promise<Highlight[]> {
+export const getHighlights = cache(async (sectionType?: HighlightSectionType): Promise<Highlight[]> => {
   if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     let q = supabase
@@ -120,9 +121,9 @@ export async function getHighlights(sectionType?: HighlightSectionType): Promise
       .sort((a, b) => a.sort_order - b.sort_order);
   }
   return [];
-}
+});
 
-export async function getCourses(featuredOnly = false): Promise<Course[]> {
+export const getCourses = cache(async (featuredOnly = false): Promise<Course[]> => {
   if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     let q = supabase
@@ -140,7 +141,7 @@ export async function getCourses(featuredOnly = false): Promise<Course[]> {
       .sort((a, b) => a.sort_order - b.sort_order);
   }
   return [];
-}
+});
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   if (isSupabaseConfigured()) {

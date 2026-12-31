@@ -95,7 +95,7 @@ export function EmployeeVerifierClient() {
       </search>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div role="alert" className="border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-800">
           {error}
         </div>
       )}
@@ -122,7 +122,7 @@ export function EmployeeVerifierClient() {
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               ID: {employee.employee_id}
             </p>
-            <h2 className="mt-1 font-serif text-3xl text-primary">
+            <h2 className="font-display mt-1 text-3xl text-primary">
               {employee.full_name}
             </h2>
             <p className="mt-1 text-base font-medium text-ink">
@@ -131,12 +131,12 @@ export function EmployeeVerifierClient() {
 
             <div className="mt-4">
               {employee.is_active ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wide text-emerald-800">
+                <span className="mono-index inline-flex items-center gap-1.5 border border-emerald-300 bg-emerald-50 px-3.5 py-1 text-[11px] font-semibold uppercase text-emerald-800">
                   <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                   <span>Active</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wide text-red-800">
+                <span className="mono-index inline-flex items-center gap-1.5 border border-red-300 bg-red-50 px-3.5 py-1 text-[11px] font-semibold uppercase text-red-800">
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                   <span>Inactive</span>
                 </span>

@@ -5,6 +5,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { CartProvider } from "@/components/CartContext";
+import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { getSiteSettings } from "@/lib/db/queries";
 import { sanitizeHexColor } from "@/lib/utils";
 import "./globals.css";
@@ -63,6 +64,14 @@ export async function generateMetadata(): Promise<Metadata> {
       description:
         settings.seo_defaults?.default_description || settings.tagline || undefined,
       url: baseUrl,
+      images: [
+        {
+          url: "/images/bajwa-storefront.jpg",
+          width: 1600,
+          height: 1200,
+          alt: `${settings.brand_name} in Batala`,
+        },
+      ],
     },
   };
 }
@@ -75,12 +84,12 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
   const c = settings.theme_colors;
   const cssVars = {
-    "--brand-primary": sanitizeHexColor(c?.primary, "#051c33"),
-    "--brand-primary-hover": sanitizeHexColor(c?.primary_hover, "#0d2e4f"),
+    "--brand-primary": sanitizeHexColor(c?.primary, "#06182a"),
+    "--brand-primary-hover": sanitizeHexColor(c?.primary_hover, "#0f355c"),
     "--brand-accent": sanitizeHexColor(c?.accent, "#d97706"),
     "--brand-accent-hover": sanitizeHexColor(c?.accent_hover, "#b45309"),
-    "--brand-surface": sanitizeHexColor(c?.surface, "#f5f2ec"),
-    "--brand-ink": sanitizeHexColor(c?.ink, "#0f172a"),
+    "--brand-surface": sanitizeHexColor(c?.surface, "#f4f6f9"),
+    "--brand-ink": sanitizeHexColor(c?.ink, "#0b1623"),
   } as React.CSSProperties;
 
   return (
@@ -96,7 +105,10 @@ export default async function RootLayout({
         >
           Skip to main content
         </a>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <SmoothScrollProvider />
+          {children}
+        </CartProvider>
       </body>
     </html>
   );

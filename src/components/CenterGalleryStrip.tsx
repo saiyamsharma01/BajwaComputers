@@ -131,13 +131,13 @@ export function CenterGalleryStrip({ items }: { items: GalleryItem[] }) {
               : "md:col-span-4";
           return (
             <figure key={item.id} className={spanClass}>
-              <ApertureFrame className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
+              <ApertureFrame className="relative h-[320px] w-full overflow-hidden bg-paper lg:h-[400px]">
                 <FramedImage
                   src={item.image_url}
                   alt={item.title}
-                  aspectClass="aspect-[4/3]"
+                  aspectClass="h-full"
                   targetRatio={4 / 3}
-                  fit="auto"
+                  fit="cover"
                   sizes="(max-width: 1024px) 55vw, 60vw"
                 />
               </ApertureFrame>

@@ -113,7 +113,7 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
     return (
       <div
         role="status"
-        className="mb-10 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+        className="mb-10 border border-emerald-300 bg-emerald-50 p-6 sm:p-8"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -148,7 +148,7 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <ShoppingBag className="h-5 w-5 text-primary" aria-hidden="true" />
-          <h2 className="font-serif text-2xl text-primary">Order Request Form</h2>
+          <h2 className="font-display text-2xl text-primary">Order Request Form</h2>
         </div>
         <button
           type="button"
@@ -174,7 +174,7 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
                 {items.map((item) => (
                   <li
                     key={item.productId}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm"
+                    className="flex items-center justify-between gap-3 border border-rule bg-white p-3 text-sm"
                   >
                     <div className="flex items-center gap-3">
                       {item.imageUrl && (

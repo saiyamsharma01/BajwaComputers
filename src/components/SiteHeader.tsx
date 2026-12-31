@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Phone, ShoppingBag, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartContext";
 import { ScrollProgressRule } from "@/components/motion/MotionPrimitives";
@@ -174,7 +175,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <BrandMark settings={settings} />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-4 lg:flex xl:gap-5">
+        <nav aria-label="Primary" className="hidden items-center gap-3.5 lg:flex xl:gap-5">
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
             return (
@@ -239,74 +240,91 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
       <ScrollProgressRule />
 
-      {menuOpen && (
-        <div
-          ref={drawerRef}
-          id="mobile-primary-menu"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation"
-          className="fixed inset-x-0 top-[76px] bottom-0 z-50 flex flex-col justify-between overflow-y-auto bg-paper px-6 pt-6 pb-safe lg:hidden"
-        >
-          <nav
-            aria-label="Mobile navigation"
-            className="divide-y divide-rule hairline-t hairline-b"
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            key="mobile-drawer"
+            ref={drawerRef}
+            id="mobile-primary-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -14 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-[var(--header-h)] z-50 flex h-[calc(100dvh-var(--header-h))] flex-col justify-between overflow-y-auto bg-paper px-6 pt-6 pb-safe lg:hidden"
           >
-            {NAV_LINKS.map((link, idx) => {
-              const active = isActive(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className="tap-press flex min-h-[56px] items-center justify-between py-2 transition-colors hover:text-accent"
-                >
-                  <span className="flex items-baseline gap-4">
-                    <span className="mono-index text-xs text-accent">
-                      0{idx + 1}
-                    </span>
-                    <span
-                      className={`font-display text-3xl ${
-                        active ? "italic text-accent" : "text-primary"
-                      }`}
+            <nav
+              aria-label="Mobile navigation"
+              className="divide-y divide-rule hairline-t hairline-b"
+            >
+              {NAV_LINKS.map((link, idx) => {
+                const active = isActive(link.href);
+                return (
+                  <motion.div
+                    key={link.href}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      delay: Math.min(0.28, idx * 0.03),
+                      duration: 0.28,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className="tap-press flex min-h-[56px] items-center justify-between py-2 transition-colors hover:text-accent"
                     >
-                      {link.label}
-                    </span>
-                  </span>
-                  <ArrowUpRight className="h-5 w-5 text-muted" aria-hidden="true" />
-                </Link>
-              );
-            })}
-          </nav>
+                      <span className="flex items-baseline gap-4">
+                        <span className="mono-index text-xs text-accent">
+                          0{idx + 1}
+                        </span>
+                        <span
+                          className={`font-display text-3xl ${
+                            active ? "italic text-accent" : "text-primary"
+                          }`}
+                        >
+                          {link.label}
+                        </span>
+                      </span>
+                      <ArrowUpRight className="h-5 w-5 text-muted" aria-hidden="true" />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
 
-          <div className="mt-8 space-y-3 pt-4">
-            {telHref && (
-              <a
-                href={telHref}
-                className="tap-press flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-widest text-white"
-              >
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                <span>Call {settings.phone}</span>
-              </a>
-            )}
-            {waHref && (
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tap-press flex min-h-[50px] w-full items-center justify-center border border-primary px-5 text-xs font-semibold uppercase tracking-widest text-primary"
-              >
-                WhatsApp Enquiry
-              </a>
-            )}
-            {settings.address && (
-              <p className="mono-index pt-2 text-center text-[10px] uppercase leading-relaxed text-muted">
-                {settings.address}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+            <div className="mt-8 space-y-3 pt-4">
+              {telHref && (
+                <a
+                  href={telHref}
+                  className="tap-press flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-widest text-white"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  <span>Call {settings.phone}</span>
+                </a>
+              )}
+              {waHref && (
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tap-press flex min-h-[50px] w-full items-center justify-center border border-primary px-5 text-xs font-semibold uppercase tracking-widest text-primary"
+                >
+                  WhatsApp Enquiry
+                </a>
+              )}
+              {settings.address && (
+                <p className="mono-index pt-2 text-center text-[10px] uppercase leading-relaxed text-muted">
+                  {settings.address}
+                </p>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

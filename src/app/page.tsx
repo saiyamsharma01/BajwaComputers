@@ -9,6 +9,10 @@ import {
   EditorialReveal,
   StaggerGroup,
 } from "@/components/motion/MotionPrimitives";
+import {
+  CountUpStat,
+  WordScrollHighlight,
+} from "@/components/motion/StoryMotion";
 import { PublicShell } from "@/components/PublicShell";
 import { ReviewShowcase } from "@/components/ReviewShowcase";
 import { ServiceCatalogClient } from "@/components/ServiceCatalogClient";
@@ -64,6 +68,9 @@ export default async function HomePage() {
     ...projects.slice(0, 10).map((p) => p.title),
   ];
 
+  const sameAs = Object.values(settings.socials ?? {}).filter(
+    (u): u is string => typeof u === "string" && u.startsWith("https://")
+  );
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
@@ -71,8 +78,18 @@ export default async function HomePage() {
     url: settings.domain_url || undefined,
     telephone: settings.phone || undefined,
     email: settings.email || undefined,
+    openingHours: settings.working_hours || undefined,
+    areaServed: "Batala, Punjab, India",
+    sameAs: sameAs.length > 0 ? sameAs : undefined,
     address: settings.address
-      ? { "@type": "PostalAddress", streetAddress: settings.address }
+      ? {
+          "@type": "PostalAddress",
+          streetAddress: settings.address,
+          addressLocality: "Batala",
+          addressRegion: "Punjab",
+          postalCode: "143505",
+          addressCountry: "IN",
+        }
       : undefined,
   };
 
@@ -96,7 +113,7 @@ export default async function HomePage() {
             {stats.map((stat) => (
               <div key={stat.id} className="px-4 py-8 text-center">
                 <p className="font-display text-4xl text-primary sm:text-5xl">
-                  {stat.title}
+                  <CountUpStat raw={stat.title} />
                 </p>
                 <p className="mono-index mt-1 text-[10px] uppercase text-muted">
                   {stat.subtitle || stat.description}
@@ -129,9 +146,10 @@ export default async function HomePage() {
               <h2 className="display-section text-primary">
                 {home.about_heading || settings.brand_name}
               </h2>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink/80 sm:text-lg">
-                {home.about_body || settings.about_content?.story_body}
-              </p>
+              <WordScrollHighlight
+                text={home.about_body || settings.about_content?.story_body || ""}
+                className="mt-6 max-w-2xl text-base leading-relaxed text-ink/90 sm:text-lg"
+              />
 
               <div className="mt-10 grid gap-6 pt-7 hairline-t sm:grid-cols-3">
                 <div>
@@ -222,53 +240,77 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 03 — Midnight Navy Smart Lab+ Pillars Monolith */}
+      {/* 03 — Asymmetric Smart Lab+ Bento with Sticky Storytelling Column */}
       {whyItems.length > 0 && (
         <section className="bg-primary text-white">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-            <div className="flex flex-col justify-between gap-6 pb-12 hairline-b-dark lg:flex-row lg:items-end">
-              <div>
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+              <div className="lg:sticky lg:top-28 lg:col-span-4">
                 <div className="flex items-center gap-3">
                   <span className="mono-index text-xs font-medium text-amber-300">
                     03
                   </span>
                   <span className="mono-index text-[11px] uppercase text-slate-300">
-                    Approach
+                    Approach &amp; Trust
                   </span>
                 </div>
                 <h2 className="display-section mt-3 text-white">
                   {home.why_heading || "Why Choose Us"}
                 </h2>
-              </div>
-              {home.why_subtitle && (
-                <p className="max-w-md text-sm leading-relaxed text-slate-300">
-                  {home.why_subtitle}
-                </p>
-              )}
-            </div>
-
-            <StaggerGroup className="grid divide-y divide-white/12 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
-              {whyItems.map((item, idx) => (
-                <article
-                  key={item.id}
-                  data-stagger-item
-                  className="py-8 sm:pr-8 lg:border-r lg:border-white/12 lg:px-7 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
-                >
-                  <div className="flex items-center justify-between text-amber-300">
-                    <DynamicIcon name={item.icon_name} className="h-5 w-5" />
-                    <span className="mono-index text-[11px] text-slate-400">
-                      0{idx + 1}
-                    </span>
-                  </div>
-                  <h3 className="font-display mt-6 text-2xl text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                    {item.description}
+                {home.why_subtitle && (
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                    {home.why_subtitle}
                   </p>
-                </article>
-              ))}
-            </StaggerGroup>
+                )}
+                <div className="mt-7 flex flex-wrap gap-2.5 pt-6 hairline-t-dark">
+                  <Link
+                    href="/check-result"
+                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-amber-300 hover:text-amber-300"
+                  >
+                    <span>Check Result</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/verify-employee"
+                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-amber-300 hover:text-amber-300"
+                  >
+                    <span>Verify Staff</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+                {whyItems.map((item, idx) => (
+                  <article
+                    key={item.id}
+                    data-stagger-item
+                    className={`border border-white/12 p-7 transition-colors hover:border-amber-400/50 ${
+                      idx === 0
+                        ? "bg-cobalt/45 sm:col-span-2"
+                        : "bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-amber-300">
+                      <DynamicIcon name={item.icon_name} className="h-5 w-5" />
+                      <span className="mono-index text-[11px] text-slate-300">
+                        0{idx + 1} · {item.subtitle || "Pillar"}
+                      </span>
+                    </div>
+                    <h3
+                      className={`font-display mt-6 text-white ${
+                        idx === 0 ? "text-3xl sm:text-4xl" : "text-2xl"
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-200">
+                      {item.description}
+                    </p>
+                  </article>
+                ))}
+              </StaggerGroup>
+            </div>
           </div>
         </section>
       )}

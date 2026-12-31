@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CenterOpenBadge } from "@/components/CenterOpenBadge";
+import { MagneticAction } from "@/components/motion/StoryMotion";
 import { QuickFinderBar } from "@/components/QuickFinderBar";
 import { MOTION } from "@/lib/motion/tokens";
 import { safeHref } from "@/lib/utils";
@@ -108,19 +109,19 @@ export function HeroCarousel({
   if (sliders.length === 0) {
     return (
       <section ref={heroRef} className="relative bg-primary text-white">
-        <div className="relative min-h-[78svh] w-full sm:min-h-[84svh]">
+        <div className="relative min-h-[76svh] max-h-[920px] w-full sm:min-h-[84svh]">
           <Image
             src="/images/bajwa-storefront.jpg"
             alt={`${settings.brand_name} storefront in Batala`}
             fill
             sizes="100vw"
-            className="object-cover object-[50%_24%] sm:object-[50%_26%]"
+            className="hero-kenburns object-cover object-[50%_24%] sm:object-[50%_26%]"
             priority
             fetchPriority="high"
           />
           <div className="photo-scrim-editorial absolute inset-0" aria-hidden="true" />
 
-          <div className="relative mx-auto flex min-h-[78svh] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
+          <div className="relative mx-auto flex min-h-[76svh] max-h-[920px] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b-dark">
               <span className="mono-index text-[11px] uppercase text-amber-300">
                 {settings.brand_name} · ISO 9001-2015 Certified
@@ -150,13 +151,15 @@ export function HeroCarousel({
                 data-hero-enter
                 className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-end"
               >
-                <Link
-                  href="/courses"
-                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover sm:w-auto lg:min-w-[230px]"
-                >
-                  <span>Explore Courses</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                <MagneticAction className="w-full sm:w-auto">
+                  <Link
+                    href="/courses"
+                    className="tap-press inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover sm:w-auto lg:min-w-[230px]"
+                  >
+                    <span>Explore Courses</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </MagneticAction>
                 <Link
                   href="/services"
                   className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/40 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
@@ -196,21 +199,50 @@ export function HeroCarousel({
               role="group"
               aria-roledescription="slide"
               aria-label={`${idx + 1} of ${sliders.length}`}
-              className="carousel-slide relative min-h-[78svh] w-full sm:min-h-[84svh]"
+              className="carousel-slide relative min-h-[76svh] max-h-[920px] w-full overflow-hidden sm:min-h-[84svh]"
             >
-              <Image
-                src={slide.image_url}
-                alt={slide.title}
-                fill
-                sizes="100vw"
-                className="object-cover object-[50%_24%] sm:object-[50%_26%]"
-                priority={isFirst}
-                loading={isFirst ? undefined : "lazy"}
-                fetchPriority={isFirst ? "high" : "low"}
-              />
+              {slide.mobile_image_url ? (
+                <>
+                  <Image
+                    src={slide.mobile_image_url}
+                    alt={slide.title}
+                    fill
+                    sizes="100vw"
+                    className="object-cover object-center md:hidden"
+                    priority={isFirst}
+                    loading={isFirst ? undefined : "lazy"}
+                    fetchPriority={isFirst ? "high" : "low"}
+                  />
+                  <Image
+                    src={slide.image_url}
+                    alt={slide.title}
+                    fill
+                    sizes="100vw"
+                    className={`hidden object-cover object-[50%_26%] md:block ${
+                      isFirst ? "hero-kenburns" : ""
+                    }`}
+                    priority={isFirst}
+                    loading={isFirst ? undefined : "lazy"}
+                    fetchPriority={isFirst ? "high" : "low"}
+                  />
+                </>
+              ) : (
+                <Image
+                  src={slide.image_url}
+                  alt={slide.title}
+                  fill
+                  sizes="100vw"
+                  className={`object-cover object-[50%_24%] sm:object-[50%_26%] ${
+                    isFirst ? "hero-kenburns" : ""
+                  }`}
+                  priority={isFirst}
+                  loading={isFirst ? undefined : "lazy"}
+                  fetchPriority={isFirst ? "high" : "low"}
+                />
+              )}
               <div className="photo-scrim-editorial absolute inset-0" aria-hidden="true" />
 
-              <div className="relative mx-auto flex min-h-[78svh] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
+              <div className="relative mx-auto flex min-h-[76svh] max-h-[920px] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
                 {/* Top Hairline Masthead */}
                 <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b-dark">
                   <span className="mono-index text-[11px] uppercase text-amber-300">
@@ -254,13 +286,15 @@ export function HeroCarousel({
                     className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-end"
                   >
                     {primaryHref && slide.primary_cta_label && (
-                      <Link
-                        href={primaryHref}
-                        className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover sm:w-auto lg:min-w-[230px]"
-                      >
-                        <span>{slide.primary_cta_label}</span>
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
+                      <MagneticAction className="w-full sm:w-auto">
+                        <Link
+                          href={primaryHref}
+                          className="tap-press inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover sm:w-auto lg:min-w-[230px]"
+                        >
+                          <span>{slide.primary_cta_label}</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </MagneticAction>
                     )}
                     {secondaryHref && slide.secondary_cta_label && (
                       <Link
@@ -286,7 +320,7 @@ export function HeroCarousel({
               <span className="mono-index text-xs text-amber-300">
                 0{activeIndex + 1} / 0{sliders.length}
               </span>
-              <div className="hidden items-center gap-2 sm:flex" role="tablist" aria-label="Choose slide">
+              <div className="hidden items-center gap-1 sm:flex" role="tablist" aria-label="Choose slide">
                 {sliders.map((slide, idx) => (
                   <button
                     key={slide.id}
@@ -294,12 +328,16 @@ export function HeroCarousel({
                     onClick={() => scrollToSlide(idx)}
                     aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
                     aria-current={idx === activeIndex ? "true" : undefined}
-                    className={`h-[2px] transition-all ${
-                      idx === activeIndex
-                        ? "w-12 bg-accent"
-                        : "w-6 bg-white/30 hover:bg-white/60"
-                    }`}
-                  />
+                    className="group flex min-h-[44px] min-w-[32px] items-center justify-center px-1"
+                  >
+                    <span
+                      className={`block h-[2px] transition-all ${
+                        idx === activeIndex
+                          ? "w-12 bg-accent"
+                          : "w-6 bg-white/35 group-hover:bg-white/70"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -309,7 +347,7 @@ export function HeroCarousel({
                 type="button"
                 onClick={() => scrollToSlide(activeIndex - 1)}
                 aria-label="Previous slide"
-                className="grid h-10 w-10 place-items-center border border-white/20 text-white transition-colors hover:border-accent hover:text-accent"
+                className="tap-press grid h-11 w-11 place-items-center border border-white/25 text-white transition-colors hover:border-accent hover:text-accent"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -317,7 +355,7 @@ export function HeroCarousel({
                 type="button"
                 onClick={() => scrollToSlide(activeIndex + 1)}
                 aria-label="Next slide"
-                className="grid h-10 w-10 place-items-center border border-white/20 text-white transition-colors hover:border-accent hover:text-accent"
+                className="tap-press grid h-11 w-11 place-items-center border border-white/25 text-white transition-colors hover:border-accent hover:text-accent"
               >
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>

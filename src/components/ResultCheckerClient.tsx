@@ -115,7 +115,7 @@ export function ResultCheckerClient() {
       </search>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div role="alert" className="border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-800">
           {error}
         </div>
       )}
@@ -130,7 +130,7 @@ export function ResultCheckerClient() {
               <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
                 Verified Result
               </p>
-              <h2 className="mt-1 font-serif text-2xl">{result.student_name}</h2>
+              <h2 className="font-display mt-1 text-3xl">{result.student_name}</h2>
               <p className="text-sm text-slate-200">
                 Roll No: <strong>{result.roll_number}</strong>
                 {result.course_title ? ` • ${result.course_title}` : ""}
@@ -154,7 +154,7 @@ export function ResultCheckerClient() {
                 <img
                   src={result.photo_url}
                   alt={result.student_name}
-                  className="h-24 w-24 rounded-xl border border-slate-200 object-cover"
+                  className="h-24 w-24 border border-rule object-cover object-top"
                 />
               )}
               <dl className="grid flex-1 grid-cols-2 gap-4 text-sm sm:grid-cols-3">
@@ -184,10 +184,10 @@ export function ResultCheckerClient() {
                   <dt className="text-xs font-semibold uppercase text-slate-500">Status</dt>
                   <dd className="mt-0.5">
                     <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${
+                      className={`mono-index inline-block border px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
                         result.result_status === "pass"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-800"
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                          : "border-amber-300 bg-amber-50 text-amber-900"
                       }`}
                     >
                       {result.result_status}

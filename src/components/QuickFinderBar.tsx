@@ -24,7 +24,7 @@ export function QuickFinderBar() {
     const lower = q.toLowerCase();
     const isCourse = COURSE_HINTS.some((kw) => lower.includes(kw));
     if (isCourse) {
-      router.push(`/courses`);
+      router.push(`/courses?q=${encodeURIComponent(q)}`);
     } else {
       router.push(`/services?q=${encodeURIComponent(q)}`);
     }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
+import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { DynamicIcon } from "@/components/DynamicIcon";
 import { FramedImage } from "@/components/FramedImage";
@@ -135,13 +136,21 @@ export function ServiceCatalogClient({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(key)}
-                className={`tap-press mono-index min-h-[42px] px-4 text-[11px] uppercase transition-colors ${
+                className={`tap-press mono-index relative min-h-[44px] px-4 text-[11px] uppercase transition-colors ${
                   active
-                    ? "bg-primary text-white"
+                    ? "text-white"
                     : "border border-rule bg-paper-soft text-ink hover:border-cobalt hover:text-cobalt"
                 }`}
               >
-                {label}
+                {active && (
+                  <motion.span
+                    layoutId={compact ? "svc-tab-home" : "svc-tab-page"}
+                    transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                    className="absolute inset-0 bg-primary"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{label}</span>
               </button>
             );
           })}
@@ -165,7 +174,7 @@ export function ServiceCatalogClient({
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center text-muted hover:text-ink"
+              className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-muted hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -70,6 +70,9 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
                         </span>
                       )}
                     </div>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted lg:hidden">
+                      {course.short_description}
+                    </p>
                   </div>
                 </div>
 

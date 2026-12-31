@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
 import { useCart } from "@/components/CartContext";
 import { formatCurrency } from "@/lib/utils";
@@ -20,21 +21,32 @@ export function CartDrawer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isDrawerOpen, closeDrawer]);
 
-  if (!isDrawerOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Shopping cart"
-    >
-      <div
-        className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px]"
-        onClick={closeDrawer}
-        aria-hidden="true"
-      />
-      <aside className="relative flex h-full w-full max-w-md flex-col bg-paper-soft shadow-2xl">
+    <AnimatePresence>
+      {isDrawerOpen && (
+        <div
+          key="cart-overlay"
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Shopping cart"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+            onClick={closeDrawer}
+            aria-hidden="true"
+          />
+          <motion.aside
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex h-[100dvh] w-full max-w-md flex-col border-l border-rule bg-paper-soft shadow-2xl"
+          >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -43,7 +55,7 @@ export function CartDrawer() {
           <button
             type="button"
             onClick={closeDrawer}
-            className="grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink"
+            className="grid h-11 w-11 place-items-center text-muted hover:bg-paper hover:text-ink"
             aria-label="Close cart"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -66,7 +78,7 @@ export function CartDrawer() {
               <Link
                 href="/shop"
                 onClick={closeDrawer}
-                className="mt-6 inline-flex items-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
+                className="mt-6 inline-flex min-h-[46px] items-center bg-primary px-6 text-xs font-semibold uppercase tracking-widest text-white hover:bg-cobalt"
               >
                 Browse Shop
               </Link>
@@ -76,9 +88,9 @@ export function CartDrawer() {
               {items.map((item) => (
                 <li
                   key={item.productId}
-                  className="flex gap-4 rounded-xl border border-slate-200 p-3"
+                  className="flex gap-4 border border-rule bg-white p-3"
                 >
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden bg-paper-soft">
                     {item.imageUrl ? (
                       <Image
                         src={item.imageUrl}
@@ -112,7 +124,7 @@ export function CartDrawer() {
                       </button>
                     </div>
                     <div className="mt-2 flex items-center justify-between">
-                      <div className="inline-flex items-center rounded-lg border border-slate-200">
+                      <div className="inline-flex items-center border border-rule">
                         <button
                           type="button"
                           onClick={() =>
@@ -167,7 +179,9 @@ export function CartDrawer() {
             </Link>
           </div>
         )}
-      </aside>
-    </div>
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }
