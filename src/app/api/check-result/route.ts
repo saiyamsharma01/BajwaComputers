@@ -6,6 +6,7 @@ import { verifySameOrigin } from "@/lib/security/http";
 import {
   checkRateLimit,
   getClientIp,
+  signCertificatePdfToken,
   signResultPdfToken,
   verifyTurnstile,
 } from "@/lib/security/rate-limit";
@@ -149,6 +150,10 @@ export async function POST(req: NextRequest) {
         certificate_number: resRow.certificate_number,
         issue_date: resRow.issue_date,
         pdf_token: signResultPdfToken(resRow.id, 600),
+        certificate_token:
+          resRow.result_status === "pass"
+            ? signCertificatePdfToken(resRow.id, 600)
+            : null,
       };
 
       return NextResponse.json({ ok: true, result });
@@ -198,6 +203,10 @@ export async function POST(req: NextRequest) {
         certificate_number: resRow.certificate_number,
         issue_date: resRow.issue_date,
         pdf_token: signResultPdfToken(resRow.id, 600),
+        certificate_token:
+          resRow.result_status === "pass"
+            ? signCertificatePdfToken(resRow.id, 600)
+            : null,
       };
 
       return NextResponse.json({ ok: true, result });

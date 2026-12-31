@@ -22,6 +22,11 @@ const cspDirectives = [
   .join("; ");
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/certificates/pdf": ["./src/assets/templates/**/*"],
+    "/api/admin/certificates/pdf": ["./src/assets/templates/**/*"],
+    "/api/admin/certificates/template": ["./src/assets/templates/**/*"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

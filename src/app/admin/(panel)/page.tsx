@@ -179,6 +179,7 @@ export default async function AdminDashboardPage() {
     { label: "Add Course", href: "/admin/courses", icon: Plus },
     { label: "Add Service Card", href: "/admin/highlights", icon: Layers },
     { label: "Add Student", href: "/admin/students", icon: UserCheck },
+    { label: "Issue Certificate", href: "/admin/certificate-studio", icon: Award },
     { label: "Bulk Result CSV", href: "/admin/results", icon: FileSpreadsheet },
     { label: "Add Product", href: "/admin/products", icon: Package },
     { label: "Site Settings", href: "/admin/settings", icon: Settings },

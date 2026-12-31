@@ -331,6 +331,7 @@ export interface PublicResultLookup {
   certificate_number: string | null;
   issue_date: string | null;
   pdf_token?: string;
+  certificate_token?: string | null;
 }
 
 export interface Employee {

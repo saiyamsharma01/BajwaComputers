@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Loader2, Search, ShieldCheck } from "lucide-react";
+import { Award, Download, Loader2, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { PublicResultLookup } from "@/types/db";
 
@@ -136,15 +136,30 @@ export function ResultCheckerClient() {
                 {result.course_title ? ` • ${result.course_title}` : ""}
               </p>
             </div>
-            {result.pdf_token && (
-              <a
-                href={`/api/results/pdf?token=${encodeURIComponent(result.pdf_token)}`}
-                className="inline-flex min-h-[44px] items-center gap-2 bg-accent px-5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent-hover"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Download PDF</span>
-              </a>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {result.certificate_token && (
+                <a
+                  href={`/api/certificates/pdf?token=${encodeURIComponent(result.certificate_token)}`}
+                  className="inline-flex min-h-[44px] items-center gap-2 bg-accent px-5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent-hover"
+                >
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                  <span>Download Certificate</span>
+                </a>
+              )}
+              {result.pdf_token && (
+                <a
+                  href={`/api/results/pdf?token=${encodeURIComponent(result.pdf_token)}`}
+                  className={`inline-flex min-h-[44px] items-center gap-2 px-5 text-xs font-semibold uppercase tracking-widest transition-colors ${
+                    result.certificate_token
+                      ? "border border-white/35 bg-white/10 text-white hover:bg-white hover:text-primary"
+                      : "bg-accent text-white hover:bg-accent-hover"
+                  }`}
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Download Marksheet</span>
+                </a>
+              )}
+            </div>
           </div>
 
           <div className="p-6">

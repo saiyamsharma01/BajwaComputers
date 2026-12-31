@@ -130,3 +130,39 @@ export function verifyResultPdfToken(token: string): string | null {
   }
   return resultId;
 }
+
+/**
+ * Domain-separated HMAC token specifically for downloading official certificates.
+ * A marksheet pdf_token cannot be replayed on /api/certificates/pdf.
+ */
+export function signCertificatePdfToken(resultId: string, ttlSeconds = 600): string {
+  const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const payload = `cert:${resultId}.${expiresAt}`;
+  const sig = crypto
+    .createHmac("sha256", getPdfSecret())
+    .update(payload)
+    .digest("base64url");
+  return `${resultId}.${expiresAt}.${sig}`;
+}
+
+export function verifyCertificatePdfToken(token: string): string | null {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [resultId, expStr, providedSig] = parts;
+  const exp = Number(expStr);
+  if (!resultId || !Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) {
+    return null;
+  }
+  const payload = `cert:${resultId}.${expStr}`;
+  const expectedSig = crypto
+    .createHmac("sha256", getPdfSecret())
+    .update(payload)
+    .digest("base64url");
+
+  const a = Buffer.from(providedSig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return null;
+  }
+  return resultId;
+}

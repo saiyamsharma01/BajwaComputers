@@ -6,6 +6,7 @@ import {
   Award,
   BadgeCheck,
   ExternalLink,
+  FileBadge2,
   FileSpreadsheet,
   FolderOpen,
   GraduationCap,
@@ -173,6 +174,30 @@ export function AdminSidebar({
                   );
                 })}
               </ul>
+              {group === "Students & Staff" && (
+                <ul className="mt-0.5">
+                  <li>
+                    <Link
+                      href="/admin/certificate-studio"
+                      onClick={() => setOpen(false)}
+                      aria-current={
+                        pathname === "/admin/certificate-studio" ? "page" : undefined
+                      }
+                      className={`flex items-center gap-2.5 px-3 py-1.5 text-sm transition-colors ${
+                        pathname === "/admin/certificate-studio"
+                          ? "bg-white/15 font-semibold text-white"
+                          : "text-amber-200 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      <FileBadge2
+                        className="h-3.5 w-3.5 shrink-0 text-amber-300"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">Issue Certificate</span>
+                    </Link>
+                  </li>
+                </ul>
+              )}
             </div>
           );
         })}
