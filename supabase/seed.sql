@@ -144,10 +144,14 @@ insert into public.highlights (section_type, title, subtitle, description, icon_
 ('project', 'All Govt. Exam Results', 'Cyber Cafe', 'SSC, UPSC, Railway, State exams & admit card/result checking and printout desk.', 'Award', '/images/service-exam-results.jpg', '{"group":"govt_cyber","frame":"contain"}'::jsonb, 14, true),
 ('project', 'All Online & Citizen Services', 'Cyber Cafe', 'Income/caste/residence certificates, ticket booking, bill payments, scanning & PDF conversion.', 'Laptop', null, '{"group":"govt_cyber"}'::jsonb, 15, true);
 
--- Genuine Campus Gallery Photos from Bajwa Computers
+-- Genuine Interior & Campus Gallery Photos from Bajwa Computers
 insert into public.gallery_items (title, album, caption, image_url, sort_order, is_active) values
-('Bajwa Computers Center & Front Desk', 'Center', 'South City Phase - 1, Umarpura, Batala — Computer Center & Cyber Cafe', '/images/campus-1.jpg', 1, true),
-('Student Service & Accessories Counter', 'Center', 'Student assistance, documentation, printing, and digital services at Bajwa Computers', '/images/campus-2.jpg', 2, true);
+('Main Counter & ISO Certificates', 'Center', 'Bajwa Computers main service counter with ISO 9001-2015 certification display in Batala', '/images/center-main-counter.jpg', 1, true),
+('Printing, Photostat & Document Desk', 'Printing', 'Dedicated Epson & Ricoh printing, photostat, scanning, and document preparation station', '/images/center-print-desk.jpg', 2, true),
+('Computer Centre & Govt. Services', 'Cyber Cafe', 'Computer Centre entrance alongside PF, Passport, PAN, Aadhaar, Pension, Licence & online form desk', '/images/center-cyber-desk.jpg', 3, true),
+('Student & Client Support Desk', 'Center', 'Daily student guidance, digital forms, and quick UPI-enabled counter assistance', '/images/center-customer-desk.jpg', 4, true),
+('Mobile Covers & Accessories Wall', 'Accessories', 'Dedicated display for phone covers, tempered glass, mounts, chargers, and mobile accessories', '/images/center-accessories-wall.jpg', 5, true),
+('Front Desk & Binding Station', 'Center', 'Spacious interior at South City Phase - 1, Umarpura, Batala with spiral binding & lamination desk', '/images/campus-1.jpg', 6, true);
 
 -- Genuine Student Reviews directly from Bajwa Computers (verified)
 insert into public.reviews (student_name, course_label, rating, comment, is_verified, is_published) values

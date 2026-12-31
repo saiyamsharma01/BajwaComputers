@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Award } from "lucide-react";
 import { DynamicIcon } from "@/components/DynamicIcon";
@@ -126,30 +125,48 @@ export default async function AboutPage() {
       {/* Real Center Visual Spread */}
       <section className="bg-paper hairline-b">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 sm:px-6 md:grid-cols-12 md:py-20 lg:px-8">
-          <div className="md:col-span-7">
-            <ApertureFrame className="relative aspect-[16/10] overflow-hidden bg-white">
-              <Image
-                src="/images/campus-1.jpg"
-                alt={`${settings.brand_name} main desk`}
-                fill
+          <figure className="md:col-span-7">
+            <ApertureFrame className="relative aspect-[4/3] overflow-hidden bg-white">
+              <FramedImage
+                src="/images/center-main-counter.jpg"
+                alt={`${settings.brand_name} main counter and ISO certification wall`}
+                aspectClass="h-full"
+                targetRatio={4 / 3}
+                fit="cover"
                 sizes="(max-width: 768px) 100vw, 58vw"
-                className="object-cover"
-                loading="lazy"
               />
             </ApertureFrame>
-          </div>
-          <div className="flex flex-col justify-between md:col-span-5">
-            <ApertureFrame className="relative aspect-[16/10] overflow-hidden bg-white">
-              <Image
-                src="/images/campus-2.jpg"
-                alt={`${settings.brand_name} student counter`}
-                fill
-                sizes="(max-width: 768px) 100vw, 40vw"
-                className="object-cover"
-                loading="lazy"
-              />
-            </ApertureFrame>
-            <p className="mt-6 text-sm leading-relaxed text-muted">
+            <figcaption className="mt-3 flex items-baseline justify-between gap-4 pb-3 hairline-b">
+              <span className="text-sm font-semibold text-ink">
+                Main Counter &amp; ISO Certification Wall
+              </span>
+              <span className="mono-index shrink-0 text-[10px] uppercase text-muted">
+                Center
+              </span>
+            </figcaption>
+          </figure>
+          <div className="flex flex-col justify-between gap-6 md:col-span-5">
+            <figure>
+              <ApertureFrame className="relative aspect-[4/3] overflow-hidden bg-white">
+                <FramedImage
+                  src="/images/center-cyber-desk.jpg"
+                  alt={`${settings.brand_name} computer centre and government services desk`}
+                  aspectClass="h-full"
+                  targetRatio={4 / 3}
+                  fit="cover"
+                  sizes="(max-width: 768px) 100vw, 40vw"
+                />
+              </ApertureFrame>
+              <figcaption className="mt-3 flex items-baseline justify-between gap-4 pb-3 hairline-b">
+                <span className="text-sm font-semibold text-ink">
+                  Computer Centre &amp; Govt. Services Desk
+                </span>
+                <span className="mono-index shrink-0 text-[10px] uppercase text-muted">
+                  Cyber Cafe
+                </span>
+              </figcaption>
+            </figure>
+            <p className="text-sm leading-relaxed text-muted">
               Visit us at{" "}
               <strong className="font-semibold text-ink">
                 {settings.address}
