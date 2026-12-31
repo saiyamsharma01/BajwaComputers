@@ -247,7 +247,7 @@ export default async function HomePage() {
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:sticky lg:top-28 lg:col-span-4">
                 <div className="flex items-center gap-3">
-                  <span className="mono-index text-xs font-medium text-amber-300">
+                  <span className="mono-index text-xs font-medium text-sky-300">
                     03
                   </span>
                   <span className="mono-index text-[11px] uppercase text-slate-300">
@@ -265,14 +265,14 @@ export default async function HomePage() {
                 <div className="mt-7 flex flex-wrap gap-2.5 pt-6 hairline-t-dark">
                   <Link
                     href="/check-result"
-                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-amber-300 hover:text-amber-300"
+                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-sky-300 hover:text-sky-300"
                   >
                     <span>Check Result</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/verify-employee"
-                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-amber-300 hover:text-amber-300"
+                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-sky-300 hover:text-sky-300"
                   >
                     <span>Verify Staff</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -285,13 +285,13 @@ export default async function HomePage() {
                   <article
                     key={item.id}
                     data-stagger-item
-                    className={`border border-white/12 p-7 transition-colors hover:border-amber-400/50 ${
+                    className={`border border-white/12 p-7 transition-colors hover:border-sky-400/50 ${
                       idx === 0
                         ? "bg-cobalt/45 sm:col-span-2"
                         : "bg-white/[0.03]"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-amber-300">
+                    <div className="flex items-center justify-between text-sky-300">
                       <DynamicIcon name={item.icon_name} className="h-5 w-5" />
                       <span className="mono-index text-[11px] text-slate-300">
                         0{idx + 1} · {item.subtitle || "Pillar"}

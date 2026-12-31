@@ -166,7 +166,7 @@ export default async function CoursesPage({
                         <div className="flex items-center justify-between gap-3">
                           <span
                             className={`mono-index text-[10px] uppercase ${
-                              isFlagship ? "text-amber-300" : "text-accent"
+                              isFlagship ? "text-sky-300" : "text-accent"
                             }`}
                           >
                             0{idx + 1} · {course.category}
@@ -213,7 +213,7 @@ export default async function CoursesPage({
                                   }`}
                                 >
                                   <Check
-                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400"
+                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400"
                                     aria-hidden="true"
                                   />
                                   <span>{item}</span>
@@ -230,7 +230,7 @@ export default async function CoursesPage({
                       >
                         <span
                           className={`mono-index text-[11px] font-medium ${
-                            isFlagship ? "text-amber-300" : "text-primary"
+                            isFlagship ? "text-sky-300" : "text-primary"
                           }`}
                         >
                           {course.fee_amount !== null

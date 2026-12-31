@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #06182a;
-  --brand-primary-hover: #0f355c;
-  --brand-accent: #d97706;
-  --brand-accent-hover: #b45309;
-  --brand-surface: #f4f6f9;
-  --brand-ink: #0b1623;
+  --brand-primary: #04152d;
+  --brand-primary-hover: #0b3d78;
+  --brand-accent: #1565d8;
+  --brand-accent-hover: #0e4fb0;
+  --brand-surface: #f0f5fc;
+  --brand-ink: #07162a;
 
-  /* Modern Digital Center Tokens (Zero AI neon/purple slop) */
-  --paper: #f4f6f9;
-  --paper-soft: #fafbfc;
-  --paper-deep: #e8edf3;
-  --rule: #d6dde6;
+  /* Illuminated Blue-Navy Storefront Tokens (Zero AI neon/purple slop) */
+  --paper: #f0f5fc;
+  --paper-soft: #f7faff;
+  --paper-deep: #e1ebf7;
+  --rule: #cddbf0;
   --rule-dark: rgba(255, 255, 255, 0.14);
-  --muted: #4e5d70;
-  --cobalt: #0f3b66;
+  --muted: #425670;
+  --cobalt: #0c4ea2;
   --signal-green: #059669;
   --header-h: 77px;
 }
@@ -261,14 +261,14 @@ select:user-invalid {
   scroll-snap-align: center;
 }
 
-/* Balanced photographic scrim keeping storefront signboard crisp & readable */
+/* Balanced royal-navy scrim keeping illuminated storefront signboard crisp & readable */
 .photo-scrim-editorial {
   background: linear-gradient(
     to top,
-    rgba(6, 24, 42, 0.95) 0%,
-    rgba(6, 24, 42, 0.76) 35%,
-    rgba(6, 24, 42, 0.14) 64%,
-    rgba(6, 24, 42, 0.44) 100%
+    rgba(4, 17, 38, 0.96) 0%,
+    rgba(4, 21, 45, 0.80) 32%,
+    rgba(4, 21, 45, 0.10) 60%,
+    rgba(4, 17, 38, 0.42) 100%
   );
 }
 

@@ -12,6 +12,8 @@ import { MOTION } from "@/lib/motion/tokens";
 import { safeHref } from "@/lib/utils";
 import type { HeroSlider, HomeContent, SiteSettings } from "@/types/db";
 
+const DEFAULT_HERO_IMAGE = "/images/bajwa-storefront-v2.jpg";
+
 export function HeroCarousel({
   sliders,
   homeContent,
@@ -109,27 +111,44 @@ export function HeroCarousel({
   if (sliders.length === 0) {
     return (
       <section ref={heroRef} className="relative bg-primary text-white">
-        <div className="relative min-h-[76svh] max-h-[920px] w-full sm:min-h-[84svh]">
+        <div className="relative w-full md:min-h-[82svh] md:max-h-[900px]">
+          {/* Desktop full-bleed illuminated storefront */}
           <Image
-            src="/images/bajwa-storefront.jpg"
+            src={DEFAULT_HERO_IMAGE}
             alt={`${settings.brand_name} storefront in Batala`}
             fill
             sizes="100vw"
-            className="hero-kenburns object-cover object-[50%_24%] sm:object-[50%_26%]"
+            className="hero-kenburns hidden object-cover object-top md:block"
             priority
             fetchPriority="high"
           />
-          <div className="photo-scrim-editorial absolute inset-0" aria-hidden="true" />
+          <div
+            className="photo-scrim-editorial absolute inset-0 hidden md:block"
+            aria-hidden="true"
+          />
 
-          <div className="relative mx-auto flex min-h-[76svh] max-h-[920px] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b-dark">
-              <span className="mono-index text-[11px] uppercase text-amber-300">
+          <div className="relative mx-auto flex max-w-7xl flex-col justify-between md:min-h-[82svh] md:max-h-[900px] md:px-6 md:pb-14 md:pt-8 lg:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hairline-b-dark md:px-0 md:pb-4 md:pt-0">
+              <span className="mono-index text-[11px] uppercase text-sky-300">
                 {settings.brand_name} · ISO 9001-2015 Certified
               </span>
               <CenterOpenBadge dark />
             </div>
 
-            <div className="mt-auto grid gap-8 pt-16 lg:grid-cols-12 lg:items-end">
+            {/* Mobile uncropped 16:9 illuminated storefront frame */}
+            <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-sky-400/25 bg-primary md:hidden">
+              <Image
+                src={DEFAULT_HERO_IMAGE}
+                alt={`${settings.brand_name} storefront in Batala`}
+                fill
+                sizes="100vw"
+                className="object-cover object-center"
+                priority
+                fetchPriority="high"
+              />
+            </div>
+
+            <div className="mt-auto grid gap-8 px-4 pb-10 pt-8 md:px-0 md:pb-0 md:pt-20 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-8">
                 <h1 data-hero-enter className="display-hero text-balance text-white">
                   {homeContent.hero_fallback_heading ||
@@ -162,7 +181,7 @@ export function HeroCarousel({
                 </MagneticAction>
                 <Link
                   href="/services"
-                  className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/40 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/50 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
                 >
                   All Services
                 </Link>
@@ -192,6 +211,8 @@ export function HeroCarousel({
           const primaryHref = safeHref(slide.primary_cta_href);
           const secondaryHref = safeHref(slide.secondary_cta_href);
           const isFirst = idx === 0;
+          const desktopSrc = slide.image_url || DEFAULT_HERO_IMAGE;
+          const mobileSrc = slide.mobile_image_url || desktopSrc;
 
           return (
             <div
@@ -199,60 +220,51 @@ export function HeroCarousel({
               role="group"
               aria-roledescription="slide"
               aria-label={`${idx + 1} of ${sliders.length}`}
-              className="carousel-slide relative min-h-[76svh] max-h-[920px] w-full overflow-hidden sm:min-h-[84svh]"
+              className="carousel-slide relative w-full overflow-hidden md:min-h-[82svh] md:max-h-[900px]"
             >
-              {slide.mobile_image_url ? (
-                <>
-                  <Image
-                    src={slide.mobile_image_url}
-                    alt={slide.title}
-                    fill
-                    sizes="100vw"
-                    className="object-cover object-center md:hidden"
-                    priority={isFirst}
-                    loading={isFirst ? undefined : "lazy"}
-                    fetchPriority={isFirst ? "high" : "low"}
-                  />
-                  <Image
-                    src={slide.image_url}
-                    alt={slide.title}
-                    fill
-                    sizes="100vw"
-                    className={`hidden object-cover object-[50%_26%] md:block ${
-                      isFirst ? "hero-kenburns" : ""
-                    }`}
-                    priority={isFirst}
-                    loading={isFirst ? undefined : "lazy"}
-                    fetchPriority={isFirst ? "high" : "low"}
-                  />
-                </>
-              ) : (
-                <Image
-                  src={slide.image_url}
-                  alt={slide.title}
-                  fill
-                  sizes="100vw"
-                  className={`object-cover object-[50%_24%] sm:object-[50%_26%] ${
-                    isFirst ? "hero-kenburns" : ""
-                  }`}
-                  priority={isFirst}
-                  loading={isFirst ? undefined : "lazy"}
-                  fetchPriority={isFirst ? "high" : "low"}
-                />
-              )}
-              <div className="photo-scrim-editorial absolute inset-0" aria-hidden="true" />
+              {/* Desktop full-bleed illuminated storefront */}
+              <Image
+                src={desktopSrc}
+                alt={slide.title}
+                fill
+                sizes="100vw"
+                className={`hidden object-cover object-top md:block ${
+                  isFirst ? "hero-kenburns" : ""
+                }`}
+                priority={isFirst}
+                loading={isFirst ? undefined : "lazy"}
+                fetchPriority={isFirst ? "high" : "low"}
+              />
+              <div
+                className="photo-scrim-editorial absolute inset-0 hidden md:block"
+                aria-hidden="true"
+              />
 
-              <div className="relative mx-auto flex min-h-[76svh] max-h-[920px] max-w-7xl flex-col justify-between px-4 pb-10 pt-8 sm:min-h-[84svh] sm:px-6 sm:pb-14 lg:px-8">
+              <div className="relative mx-auto flex max-w-7xl flex-col justify-between md:min-h-[82svh] md:max-h-[900px] md:px-6 md:pb-14 md:pt-8 lg:px-8">
                 {/* Top Hairline Masthead */}
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 hairline-b-dark">
-                  <span className="mono-index text-[11px] uppercase text-amber-300">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hairline-b-dark md:px-0 md:pb-4 md:pt-0">
+                  <span className="mono-index text-[11px] uppercase text-sky-300">
                     {slide.badge_text || settings.brand_name}
                   </span>
                   <CenterOpenBadge dark />
                 </div>
 
+                {/* Mobile uncropped 16:9 illuminated storefront frame */}
+                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-sky-400/25 bg-primary md:hidden">
+                  <Image
+                    src={mobileSrc}
+                    alt={slide.title}
+                    fill
+                    sizes="100vw"
+                    className="object-cover object-center"
+                    priority={isFirst}
+                    loading={isFirst ? undefined : "lazy"}
+                    fetchPriority={isFirst ? "high" : "low"}
+                  />
+                </div>
+
                 {/* Bottom-Anchored Editorial Composition */}
-                <div className="mt-auto grid gap-8 pt-16 lg:grid-cols-12 lg:items-end">
+                <div className="mt-auto grid gap-8 px-4 pb-10 pt-8 md:px-0 md:pb-0 md:pt-20 lg:grid-cols-12 lg:items-end">
                   <div className="lg:col-span-8">
                     {isFirst ? (
                       <h1
@@ -299,7 +311,7 @@ export function HeroCarousel({
                     {secondaryHref && slide.secondary_cta_label && (
                       <Link
                         href={secondaryHref}
-                        className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/40 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
+                        className="inline-flex min-h-[52px] w-full items-center justify-center border border-white/35 bg-primary/50 px-7 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-primary sm:w-auto lg:min-w-[230px]"
                       >
                         {slide.secondary_cta_label}
                       </Link>
@@ -317,7 +329,7 @@ export function HeroCarousel({
         <div className="bg-primary text-white hairline-t-dark">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
             <div className="flex items-center gap-4">
-              <span className="mono-index text-xs text-amber-300">
+              <span className="mono-index text-xs text-sky-300">
                 0{activeIndex + 1} / 0{sliders.length}
               </span>
               <div className="hidden items-center gap-1 sm:flex" role="tablist" aria-label="Choose slide">
@@ -347,7 +359,7 @@ export function HeroCarousel({
                 type="button"
                 onClick={() => scrollToSlide(activeIndex - 1)}
                 aria-label="Previous slide"
-                className="tap-press grid h-11 w-11 place-items-center border border-white/25 text-white transition-colors hover:border-accent hover:text-accent"
+                className="tap-press grid h-11 w-11 place-items-center border border-white/25 text-white transition-colors hover:border-sky-300 hover:text-sky-300"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -355,7 +367,7 @@ export function HeroCarousel({
                 type="button"
                 onClick={() => scrollToSlide(activeIndex + 1)}
                 aria-label="Next slide"
-                className="tap-press grid h-11 w-11 place-items-center border border-white/25 text-white transition-colors hover:border-accent hover:text-accent"
+                className="tap-press grid h-11 w-11 place-items-center border border-white/25 text-white transition-colors hover:border-sky-300 hover:text-sky-300"
               >
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>

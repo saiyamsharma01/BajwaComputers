@@ -73,12 +73,12 @@ function createInitialStore(): LocalDbShape {
         instagram: "https://www.instagram.com/bajwa_computers/",
       },
       theme_colors: {
-        primary: "#06182a",
-        primary_hover: "#0f355c",
-        accent: "#d97706",
-        accent_hover: "#b45309",
-        surface: "#f4f6f9",
-        ink: "#0b1623",
+        primary: "#04152d",
+        primary_hover: "#0b3d78",
+        accent: "#1565d8",
+        accent_hover: "#0e4fb0",
+        surface: "#f0f5fc",
+        ink: "#07162a",
       },
       home_content: {
         hero_fallback_heading:
@@ -138,7 +138,7 @@ function createInitialStore(): LocalDbShape {
         subtitle:
           "Advance Basic, DCA/ADCA, Photoshop, Typing (Hindi, English, Punjabi), Programming & AI courses — plus printing, binding, lamination, Passport, Aadhaar, PAN & all govt. online forms in Batala.",
         badge_text: "ISO 9001-2015 Certified · Batala",
-        image_url: "/images/bajwa-storefront.jpg",
+        image_url: "/images/bajwa-storefront-v2.jpg",
         mobile_image_url: null,
         primary_cta_label: "Explore Courses",
         primary_cta_href: "/courses",

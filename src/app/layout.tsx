@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#06182a",
+  themeColor: "#04152d",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,10 +66,10 @@ export async function generateMetadata(): Promise<Metadata> {
       url: baseUrl,
       images: [
         {
-          url: "/images/bajwa-storefront.jpg",
-          width: 1600,
-          height: 1200,
-          alt: `${settings.brand_name} in Batala`,
+          url: "/images/bajwa-storefront-v2.jpg",
+          width: 1672,
+          height: 941,
+          alt: `${settings.brand_name} storefront in Batala`,
         },
       ],
     },
@@ -84,12 +84,12 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
   const c = settings.theme_colors;
   const cssVars = {
-    "--brand-primary": sanitizeHexColor(c?.primary, "#06182a"),
-    "--brand-primary-hover": sanitizeHexColor(c?.primary_hover, "#0f355c"),
-    "--brand-accent": sanitizeHexColor(c?.accent, "#d97706"),
-    "--brand-accent-hover": sanitizeHexColor(c?.accent_hover, "#b45309"),
-    "--brand-surface": sanitizeHexColor(c?.surface, "#f4f6f9"),
-    "--brand-ink": sanitizeHexColor(c?.ink, "#0b1623"),
+    "--brand-primary": sanitizeHexColor(c?.primary, "#04152d"),
+    "--brand-primary-hover": sanitizeHexColor(c?.primary_hover, "#0b3d78"),
+    "--brand-accent": sanitizeHexColor(c?.accent, "#1565d8"),
+    "--brand-accent-hover": sanitizeHexColor(c?.accent_hover, "#0e4fb0"),
+    "--brand-surface": sanitizeHexColor(c?.surface, "#f0f5fc"),
+    "--brand-ink": sanitizeHexColor(c?.ink, "#07162a"),
   } as React.CSSProperties;
 
   return (

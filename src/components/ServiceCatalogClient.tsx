@@ -76,7 +76,7 @@ export function ServiceCatalogClient({
   const bannerContent = (
     <div className="flex h-full flex-col overflow-hidden border border-primary bg-primary text-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:bg-cobalt group-hover:shadow-lg">
       <div className="flex min-h-[210px] flex-1 flex-col items-start justify-between p-6">
-        <span className="mono-index text-[10px] uppercase text-amber-300">
+        <span className="mono-index text-[10px] uppercase text-sky-300">
           One Stop Desk
         </span>
         <div className="my-4 max-w-md">
@@ -87,7 +87,7 @@ export function ServiceCatalogClient({
             Income, caste &amp; residence certificates, ticket booking, bill payments, scanning, PDF conversion &amp; general digital support.
           </p>
         </div>
-        <span className="mono-index text-[10px] uppercase text-amber-300">
+        <span className="mono-index text-[10px] uppercase text-sky-300">
           {compact ? "Open Full Catalog" : "Fast & Reliable Support"}
         </span>
       </div>
@@ -322,7 +322,7 @@ export function ServiceCatalogClient({
                     >
                       <div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="grid h-9 w-9 place-items-center bg-paper text-cobalt transition-colors group-hover:bg-primary group-hover:text-amber-300">
+                          <span className="grid h-9 w-9 place-items-center bg-paper text-cobalt transition-colors group-hover:bg-primary group-hover:text-sky-300">
                             <DynamicIcon name={svc.icon_name} className="h-4 w-4" />
                           </span>
                           <span className="mono-index text-[10px] uppercase text-muted">
