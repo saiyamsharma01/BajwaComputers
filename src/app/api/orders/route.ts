@@ -92,7 +92,9 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const human = await verifyTurnstileWithReason(data.turnstile_token, ip);
+    const human = await verifyTurnstileWithReason(data.turnstile_token, ip, {
+      expectedAction: "order",
+    });
     if (!human.ok) {
       return NextResponse.json(
         { error: turnstileErrorMessage(human.reason) },

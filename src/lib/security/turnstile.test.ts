@@ -61,10 +61,53 @@ describe("turnstile mode and verification", () => {
     process.env.TURNSTILE_SECRET_KEY = "secret";
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "site";
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ success: true }), { status: 200 })
+      new Response(
+        JSON.stringify({
+          success: true,
+          action: "enquiry",
+          hostname: "www.bajwacomputers.in",
+        }),
+        { status: 200 }
+      )
     );
-    const result = await verifyTurnstileWithReason("valid-token", "1.2.3.4");
+    const result = await verifyTurnstileWithReason("valid-token", "1.2.3.4", {
+      expectedAction: "enquiry",
+      expectedHostnames: ["www.bajwacomputers.in"],
+    });
     expect(result).toEqual({ ok: true });
+  });
+
+  it("rejects token when Cloudflare action or hostname does not match", async () => {
+    process.env.TURNSTILE_SECRET_KEY = "secret";
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "site";
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ success: true, action: "order" }),
+        { status: 200 }
+      )
+    );
+    expect(
+      await verifyTurnstileWithReason("valid-token", "1.2.3.4", {
+        expectedAction: "enquiry",
+      })
+    ).toEqual({ ok: false, reason: "rejected" });
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: true,
+          action: "enquiry",
+          hostname: "evil.example",
+        }),
+        { status: 200 }
+      )
+    );
+    expect(
+      await verifyTurnstileWithReason("valid-token", "1.2.3.4", {
+        expectedAction: "enquiry",
+        expectedHostnames: ["www.bajwacomputers.in"],
+      })
+    ).toEqual({ ok: false, reason: "rejected" });
   });
 
   it("rejects token when Cloudflare returns success=false", async () => {

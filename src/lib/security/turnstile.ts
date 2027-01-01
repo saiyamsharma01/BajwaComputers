@@ -41,9 +41,15 @@ export function turnstileErrorMessage(reason: TurnstileFailureReason): string {
   }
 }
 
+export interface TurnstileVerifyOptions {
+  expectedAction?: string;
+  expectedHostnames?: string[];
+}
+
 export async function verifyTurnstileWithReason(
   token: string | undefined,
-  remoteIp?: string
+  remoteIp?: string,
+  options?: TurnstileVerifyOptions
 ): Promise<TurnstileResult> {
   const mode = getTurnstileMode();
   if (mode === "off") return { ok: true };
@@ -82,10 +88,34 @@ export async function verifyTurnstileWithReason(
 
     if (!response.ok) return { ok: false, reason: "unavailable" };
 
-    const data = (await response.json()) as { success?: boolean };
-    return data.success === true
-      ? { ok: true }
-      : { ok: false, reason: "rejected" };
+    const data = (await response.json()) as {
+      success?: boolean;
+      action?: string;
+      hostname?: string;
+    };
+    if (data.success !== true) {
+      return { ok: false, reason: "rejected" };
+    }
+
+    if (
+      options?.expectedAction &&
+      data.action &&
+      data.action !== options.expectedAction
+    ) {
+      return { ok: false, reason: "rejected" };
+    }
+
+    if (options?.expectedHostnames && options.expectedHostnames.length > 0 && data.hostname) {
+      const normalized = data.hostname.toLowerCase();
+      const allowed = options.expectedHostnames.some(
+        (h) => h.toLowerCase() === normalized
+      );
+      if (!allowed) {
+        return { ok: false, reason: "rejected" };
+      }
+    }
+
+    return { ok: true };
   } catch {
     return { ok: false, reason: "unavailable" };
   }

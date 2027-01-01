@@ -55,7 +55,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Employee ID not found." }, { status: 404 });
     }
 
-    const human = await verifyTurnstileWithReason(turnstile_token, ip);
+    const human = await verifyTurnstileWithReason(turnstile_token, ip, {
+      expectedAction: "verify-employee",
+    });
     if (!human.ok) {
       return NextResponse.json(
         { error: turnstileErrorMessage(human.reason) },

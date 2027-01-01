@@ -57,7 +57,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No matching published result found." }, { status: 404 });
     }
 
-    const human = await verifyTurnstileWithReason(turnstile_token, ip);
+    const human = await verifyTurnstileWithReason(turnstile_token, ip, {
+      expectedAction: "check-result",
+    });
     if (!human.ok) {
       return NextResponse.json(
         { error: turnstileErrorMessage(human.reason) },
