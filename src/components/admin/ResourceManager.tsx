@@ -602,7 +602,6 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
       const src = Array.isArray(val) ? String(val[0] || "") : String(val || "");
       return src ? (
         <div className="h-10 w-10 overflow-hidden border border-rule bg-paper-soft">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           {/* Private signed URLs must bypass next/image optimizer caching */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

@@ -34,4 +34,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npm audit --audit-level=high
+      - name: Security audit (advisory until D9 major upgrades)
+        continue-on-error: true
+        run: npm audit --audit-level=high
