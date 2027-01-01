@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { logAdminAudit } from "@/lib/admin/audit";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
 import { verifySameOrigin } from "@/lib/security/http";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
@@ -30,6 +31,15 @@ export async function POST(req: NextRequest) {
 
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "results",
+      metadata: { action: "csv_import" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const body = (await req.json()) as { rows?: unknown[] };
   if (!Array.isArray(body.rows) || body.rows.length === 0) {

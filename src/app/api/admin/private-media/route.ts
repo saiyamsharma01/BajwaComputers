@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
+import { logAdminAudit } from "@/lib/admin/audit";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import { detectImageMimeByMagicBytes } from "@/lib/security/http";
 import {
@@ -16,6 +17,15 @@ export async function GET(req: NextRequest) {
   const admin = await getAuthenticatedAdmin();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "private_media",
+      metadata: { action: "read" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const bucket = req.nextUrl.searchParams.get("bucket") || "";

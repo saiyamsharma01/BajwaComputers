@@ -26,7 +26,7 @@ export const enquirySchema = z.object({
     .max(2000),
   website: z.string().max(0).optional().default(""), // Honeypot
   started_at: z.number().optional(),
-  turnstile_token: z.string().optional().default(""),
+  turnstile_token: z.string().max(2048).optional().default(""),
 });
 
 export const resultLookupSchema = z.object({
@@ -39,7 +39,7 @@ export const resultLookupSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Please choose a valid date of birth."),
   website: z.string().max(0).optional().default(""),
-  turnstile_token: z.string().optional().default(""),
+  turnstile_token: z.string().max(2048).optional().default(""),
 });
 
 export const employeeVerifySchema = z.object({
@@ -49,7 +49,7 @@ export const employeeVerifySchema = z.object({
     .min(2, "Please enter a valid employee ID.")
     .max(40),
   website: z.string().max(0).optional().default(""),
-  turnstile_token: z.string().optional().default(""),
+  turnstile_token: z.string().max(2048).optional().default(""),
 });
 
 export const orderRequestSchema = z.object({
@@ -83,7 +83,7 @@ export const orderRequestSchema = z.object({
     .max(30),
   website: z.string().max(0).optional().default(""),
   started_at: z.number().optional(),
-  turnstile_token: z.string().optional().default(""),
+  turnstile_token: z.string().max(2048).optional().default(""),
 });
 
 export const csvResultRowSchema = z.object({

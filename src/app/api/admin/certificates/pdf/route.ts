@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { logAdminAudit } from "@/lib/admin/audit";
 import { renderCertificatePdf } from "@/lib/certificates/render-pdf";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import { safeInternalError, verifySameOrigin } from "@/lib/security/http";
@@ -26,6 +27,15 @@ export async function POST(req: NextRequest) {
   const admin = await getAuthenticatedAdmin();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "certificates",
+      metadata: { action: "pdf_preview" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {

@@ -1,12 +1,14 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
-import { verifySameOrigin } from "@/lib/security/http";
+import { safeInternalError, verifySameOrigin } from "@/lib/security/http";
 import {
   checkRateLimit,
   getClientIp,
   isBotByTiming,
-  verifyTurnstile,
+  turnstileErrorMessage,
+  turnstileErrorStatus,
+  verifyTurnstileWithReason,
 } from "@/lib/security/rate-limit";
 import { orderRequestSchema } from "@/lib/security/validation";
 import {
@@ -19,6 +21,40 @@ function generateOrderNumber(): string {
   const stamp = new Date().toISOString().slice(2, 10).replace(/-/g, "");
   const rand = crypto.randomBytes(2).toString("hex").toUpperCase();
   return `BC-${stamp}-${rand}`;
+}
+
+function mapCreateOrderRpcError(message: string): NextResponse | null {
+  if (message.includes("EMPTY_ORDER")) {
+    return NextResponse.json(
+      { error: "Your cart is empty." },
+      { status: 422 }
+    );
+  }
+  if (message.includes("TOO_MANY_LINES")) {
+    return NextResponse.json(
+      { error: "Too many items in a single order request." },
+      { status: 422 }
+    );
+  }
+  if (message.includes("INVALID_QUANTITY")) {
+    return NextResponse.json(
+      { error: "Invalid item quantity requested." },
+      { status: 422 }
+    );
+  }
+  if (message.includes("PRODUCT_UNAVAILABLE")) {
+    return NextResponse.json(
+      { error: "One or more selected products are no longer available." },
+      { status: 422 }
+    );
+  }
+  if (message.includes("OUT_OF_STOCK")) {
+    return NextResponse.json(
+      { error: "Insufficient stock for one or more items in your cart." },
+      { status: 409 }
+    );
+  }
+  return null;
 }
 
 export async function POST(req: NextRequest) {
@@ -39,7 +75,9 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: parsed.error.issues[0]?.message || "Please check your order details.",
+          error:
+            parsed.error.issues[0]?.message ||
+            "Please check your order details.",
         },
         { status: 400 }
       );
@@ -54,11 +92,11 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const humanOk = await verifyTurnstile(data.turnstile_token, ip);
-    if (!humanOk) {
+    const human = await verifyTurnstileWithReason(data.turnstile_token, ip);
+    if (!human.ok) {
       return NextResponse.json(
-        { error: "Human verification failed. Please refresh and try again." },
-        { status: 403 }
+        { error: turnstileErrorMessage(human.reason) },
+        { status: turnstileErrorStatus(human.reason) }
       );
     }
 
@@ -66,76 +104,39 @@ export async function POST(req: NextRequest) {
 
     if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
       const supabase = createServiceSupabaseClient();
-      const ids = data.items.map((i) => i.product_id);
-      const { data: products, error: prodErr } = await supabase
-        .from("products")
-        .select("id, name, price, currency, stock_qty, is_active")
-        .in("id", ids)
-        .eq("is_active", true);
-
-      if (prodErr || !products || products.length === 0) {
-        return NextResponse.json(
-          { error: "One or more selected products are no longer available." },
-          { status: 400 }
-        );
-      }
-
-      const productMap = new Map(products.map((p) => [p.id, p]));
-      let totalAmount = 0;
-      const orderItems = [];
-
-      for (const reqItem of data.items) {
-        const prod = productMap.get(reqItem.product_id);
-        if (!prod) {
-          return NextResponse.json(
-            { error: "One or more items in your cart are unavailable." },
-            { status: 400 }
-          );
+      const { data: rpcResult, error: rpcErr } = await supabase.rpc(
+        "create_order",
+        {
+          p_order_number: orderNumber,
+          p_customer_name: data.customer_name,
+          p_customer_email: data.customer_email || "",
+          p_customer_phone: data.customer_phone,
+          p_shipping_address: data.shipping_address,
+          p_notes: data.notes || "",
+          p_items: data.items,
         }
-        const unitPrice = Number(prod.price);
-        const lineTotal = unitPrice * reqItem.quantity;
-        totalAmount += lineTotal;
-        orderItems.push({
-          product_id: prod.id,
-          product_name_snapshot: prod.name,
-          unit_price_snapshot: unitPrice,
-          quantity: reqItem.quantity,
-          line_total: lineTotal,
-        });
+      );
+
+      if (rpcErr || !rpcResult) {
+        if (rpcErr?.message) {
+          const mapped = mapCreateOrderRpcError(rpcErr.message);
+          if (mapped) return mapped;
+        }
+        return safeInternalError("create-order", rpcErr ?? "missing_result");
       }
 
-      const { data: order, error: orderErr } = await supabase
-        .from("orders")
-        .insert({
-          order_number: orderNumber,
-          customer_name: data.customer_name,
-          customer_email: data.customer_email || "",
-          customer_phone: data.customer_phone,
-          shipping_address: data.shipping_address,
-          notes: data.notes || "",
-          total_amount: totalAmount,
-          currency: products[0].currency || "INR",
-          status: "pending",
-        })
-        .select("id, order_number, total_amount, currency")
-        .single();
-
-      if (orderErr || !order) {
-        return NextResponse.json(
-          { error: "Could not save your order request. Please try again." },
-          { status: 500 }
-        );
-      }
-
-      await supabase
-        .from("order_items")
-        .insert(orderItems.map((item) => ({ ...item, order_id: order.id })));
+      const result = rpcResult as {
+        order_id: string;
+        order_number: string;
+        total_amount: number;
+        currency: string;
+      };
 
       return NextResponse.json({
         ok: true,
-        order_number: order.order_number,
-        total_amount: Number(order.total_amount),
-        currency: order.currency,
+        order_number: result.order_number,
+        total_amount: Number(result.total_amount),
+        currency: result.currency || "INR",
       });
     }
 
@@ -146,12 +147,23 @@ export async function POST(req: NextRequest) {
       const orderId = crypto.randomUUID();
       const createdItems = [];
 
+      // Validate all items & stock before mutating state
+      const pendingUpdates: { prodIdx: number; qty: number }[] = [];
       for (const reqItem of data.items) {
-        const prod = db.products.find((p) => p.id === reqItem.product_id && p.is_active);
-        if (!prod) {
+        const prodIdx = db.products.findIndex(
+          (p) => p.id === reqItem.product_id && p.is_active
+        );
+        if (prodIdx === -1) {
           return NextResponse.json(
             { error: "One or more items in your cart are unavailable." },
-            { status: 400 }
+            { status: 422 }
+          );
+        }
+        const prod = db.products[prodIdx];
+        if (prod.stock_qty < reqItem.quantity) {
+          return NextResponse.json(
+            { error: "Insufficient stock for one or more items in your cart." },
+            { status: 409 }
           );
         }
         const unitPrice = Number(prod.price);
@@ -166,6 +178,11 @@ export async function POST(req: NextRequest) {
           quantity: reqItem.quantity,
           line_total: lineTotal,
         });
+        pendingUpdates.push({ prodIdx, qty: reqItem.quantity });
+      }
+
+      for (const u of pendingUpdates) {
+        db.products[u.prodIdx].stock_qty -= u.qty;
       }
 
       db.orders.unshift({
@@ -184,7 +201,10 @@ export async function POST(req: NextRequest) {
         updated_at: now,
       });
       db.order_items.push(...createdItems);
-      appendLocalAudit(db, "public_order", "orders", orderId, { orderNumber, totalAmount });
+      appendLocalAudit(db, "public_order", "orders", orderId, {
+        orderNumber,
+        totalAmount,
+      });
       writeLocalDb(db);
 
       return NextResponse.json({

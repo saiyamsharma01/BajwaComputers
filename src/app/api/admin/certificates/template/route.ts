@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logAdminAudit } from "@/lib/admin/audit";
 import { readCertificateTemplateBytes } from "@/lib/certificates/render-pdf";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 
@@ -10,6 +11,15 @@ export async function GET() {
   const admin = await getAuthenticatedAdmin();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "certificates",
+      metadata: { action: "template_read" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {

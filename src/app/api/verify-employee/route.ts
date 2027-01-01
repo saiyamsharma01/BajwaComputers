@@ -6,7 +6,9 @@ import { verifySameOrigin } from "@/lib/security/http";
 import {
   checkRateLimit,
   getClientIp,
-  verifyTurnstile,
+  turnstileErrorMessage,
+  turnstileErrorStatus,
+  verifyTurnstileWithReason,
 } from "@/lib/security/rate-limit";
 import { employeeVerifySchema } from "@/lib/security/validation";
 import {
@@ -53,11 +55,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Employee ID not found." }, { status: 404 });
     }
 
-    const humanOk = await verifyTurnstile(turnstile_token, ip);
-    if (!humanOk) {
+    const human = await verifyTurnstileWithReason(turnstile_token, ip);
+    if (!human.ok) {
       return NextResponse.json(
-        { error: "Human verification failed. Please try again." },
-        { status: 403 }
+        { error: turnstileErrorMessage(human.reason) },
+        { status: turnstileErrorStatus(human.reason) }
       );
     }
 

@@ -5,6 +5,10 @@ import Link from "next/link";
 import { CheckCircle2, Loader2, ShoppingBag, ShoppingCart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/CartContext";
+import {
+  isTurnstileClientEnabled,
+  TurnstileWidget,
+} from "@/components/security/TurnstileWidget";
 import { formatCurrency } from "@/lib/utils";
 import type { Product } from "@/types/db";
 
@@ -49,6 +53,9 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
   const [startedAt, setStartedAt] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const needsTurnstile = isTurnstileClientEnabled();
   const [confirmation, setConfirmation] = useState<{
     order_number: string;
     total_amount: number;
@@ -82,6 +89,7 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
           items: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })),
           website: String(fd.get("website") || ""),
           started_at: startedAt,
+          turnstile_token: turnstileToken || "",
         }),
       });
       const json = (await res.json()) as {
@@ -106,6 +114,7 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
       setError("Network error. Please try again.");
     } finally {
       setSubmitting(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   }
 
@@ -295,9 +304,19 @@ export function OrderRequestPanel({ autoOpen }: { autoOpen?: boolean }) {
               </div>
             )}
 
+            <TurnstileWidget
+              action="order"
+              resetKey={turnstileResetKey}
+              onToken={setTurnstileToken}
+            />
+
             <button
               type="submit"
-              disabled={submitting || items.length === 0}
+              disabled={
+                submitting ||
+                items.length === 0 ||
+                (needsTurnstile && !turnstileToken)
+              }
               className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-accent px-7 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent-hover disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

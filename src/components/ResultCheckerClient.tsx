@@ -2,6 +2,10 @@
 
 import { Award, Download, Loader2, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import {
+  isTurnstileClientEnabled,
+  TurnstileWidget,
+} from "@/components/security/TurnstileWidget";
 import type { PublicResultLookup } from "@/types/db";
 
 export function ResultCheckerClient() {
@@ -10,6 +14,9 @@ export function ResultCheckerClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PublicResultLookup | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const needsTurnstile = isTurnstileClientEnabled();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -26,6 +33,7 @@ export function ResultCheckerClient() {
           roll_number: rollNumber,
           date_of_birth: dob,
           website: String(fd.get("website") || ""),
+          turnstile_token: turnstileToken || "",
         }),
       });
       const json = (await res.json()) as {
@@ -42,6 +50,7 @@ export function ResultCheckerClient() {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   }
 
@@ -93,6 +102,14 @@ export function ResultCheckerClient() {
             </div>
           </div>
 
+          <div className="mt-4">
+            <TurnstileWidget
+              action="check-result"
+              resetKey={turnstileResetKey}
+              onToken={setTurnstileToken}
+            />
+          </div>
+
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <p className="inline-flex items-center gap-1.5 text-xs text-slate-500">
               <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -100,7 +117,7 @@ export function ResultCheckerClient() {
             </p>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || (needsTurnstile && !turnstileToken)}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent disabled:opacity-60"
             >
               {loading ? (

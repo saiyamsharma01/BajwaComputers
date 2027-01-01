@@ -12,6 +12,7 @@ export function isSupabaseConfigured(): boolean {
 export function isLocalDevMode(): boolean {
   return (
     process.env.NODE_ENV !== "production" &&
+    process.env.VERCEL_ENV !== "production" &&
     process.env.LOCAL_DEV_MODE === "true" &&
     !isSupabaseConfigured()
   );

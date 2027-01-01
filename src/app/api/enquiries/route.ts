@@ -6,7 +6,9 @@ import {
   checkRateLimit,
   getClientIp,
   isBotByTiming,
-  verifyTurnstile,
+  turnstileErrorMessage,
+  turnstileErrorStatus,
+  verifyTurnstileWithReason,
 } from "@/lib/security/rate-limit";
 import { enquirySchema } from "@/lib/security/validation";
 import {
@@ -52,11 +54,11 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const humanOk = await verifyTurnstile(data.turnstile_token, ip);
-    if (!humanOk) {
+    const human = await verifyTurnstileWithReason(data.turnstile_token, ip);
+    if (!human.ok) {
       return NextResponse.json(
-        { error: "Human verification failed. Please refresh and try again." },
-        { status: 403 }
+        { error: turnstileErrorMessage(human.reason) },
+        { status: turnstileErrorStatus(human.reason) }
       );
     }
 

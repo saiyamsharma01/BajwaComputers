@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { logAdminAudit } from "@/lib/admin/audit";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
 import { getSiteSettings } from "@/lib/db/queries";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
@@ -71,6 +72,15 @@ const settingsPatchSchema = z
 export async function GET() {
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "site_settings",
+      metadata: { action: "read" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const settings = await getSiteSettings();
   return NextResponse.json({ settings });
 }
@@ -81,6 +91,15 @@ export async function PATCH(req: NextRequest) {
 
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "site_settings",
+      metadata: { action: "update" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   let rawBody: Record<string, unknown>;
   try {

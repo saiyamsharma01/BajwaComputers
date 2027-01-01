@@ -1,14 +1,18 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { logAdminAudit } from "@/lib/admin/audit";
+import { can } from "@/lib/admin/permissions";
 import { ADMIN_RESOURCES, type ResourceConfig } from "@/lib/admin/resources";
+import { buildResourceSchema, isUuid } from "@/lib/admin/schema";
 import {
   appendLocalAudit,
   readLocalDb,
   writeLocalDb,
   type LocalDbShape,
 } from "@/lib/db/local-store";
-import { safeInternalError, verifySameOrigin } from "@/lib/security/http";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
+import { mapDbError } from "@/lib/security/db-errors";
+import { safeInternalError, verifySameOrigin } from "@/lib/security/http";
 import {
   createServiceSupabaseClient,
   isLocalDevMode,
@@ -16,31 +20,35 @@ import {
 } from "@/lib/supabase/server";
 import type { ResultSubjectMark } from "@/types/db";
 
-function sanitizePayload(
-  config: ResourceConfig,
+const SENSITIVE_TABLES = new Set([
+  "students",
+  "results",
+  "employees",
+  "enquiries",
+  "orders",
+]);
+
+function stripServerControlledFields(
   raw: Record<string, unknown>
 ): Record<string, unknown> {
-  const clean: Record<string, unknown> = {};
+  const clean: Record<string, unknown> = { ...raw };
+  delete clean.created_at;
+  delete clean.updated_at;
+  delete clean.created_by;
+  return clean;
+}
+
+function finalizePayload(
+  config: ResourceConfig,
+  validated: Record<string, unknown>
+): Record<string, unknown> {
+  const clean: Record<string, unknown> = { ...validated };
+  delete clean.id;
+
   for (const field of config.fields) {
-    if (!(field.name in raw)) continue;
-    const val = raw[field.name];
-    if (field.type === "number") {
-      if (val === "" || val === null || val === undefined) {
-        clean[field.name] = null;
-      } else {
-        const parsed = Number(val);
-        clean[field.name] = Number.isFinite(parsed) ? parsed : null;
-      }
-    } else if (field.type === "boolean") {
-      clean[field.name] = Boolean(val);
-    } else if (field.type === "date") {
-      clean[field.name] = val === "" ? null : val;
-    } else if ((field.type === "relation" || field.name.endsWith("_id")) && val === "") {
+    if (!(field.name in clean)) continue;
+    if (field.name === "sku" && clean[field.name] === "") {
       clean[field.name] = null;
-    } else if (field.name === "sku" && val === "") {
-      clean[field.name] = null;
-    } else {
-      clean[field.name] = val;
     }
   }
 
@@ -56,35 +64,87 @@ function sanitizePayload(
     clean.marks = marks;
     clean.total_marks = total;
     clean.obtained_marks = obtained;
-    clean.percentage = total > 0 ? Number(((obtained / total) * 100).toFixed(2)) : 0;
+    clean.percentage =
+      total > 0 ? Number(((obtained / total) * 100).toFixed(2)) : 0;
   }
 
-  if (config.table === "blog_posts" && clean.status === "published" && !clean.published_at) {
+  if (
+    config.table === "blog_posts" &&
+    clean.status === "published" &&
+    !clean.published_at
+  ) {
     clean.published_at = new Date().toISOString();
   }
 
   return clean;
 }
 
+function dbErrorResponse(context: string, error: { code?: string | null }) {
+  const mapped = mapDbError(error);
+  if (mapped) {
+    return NextResponse.json(
+      { error: mapped.message },
+      { status: mapped.status }
+    );
+  }
+  return safeInternalError(context, error);
+}
+
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ resource: string }> }
 ) {
   const admin = await getAuthenticatedAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const { resource } = await context.params;
   const config = ADMIN_RESOURCES[resource];
-  if (!config) return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  if (!config) {
+    return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  }
+
+  if (!can(admin.role, resource, "read")) {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: config.table,
+      metadata: { resource, action: "read" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const rawLimit = req.nextUrl.searchParams.get("limit");
+  const rawOffset = req.nextUrl.searchParams.get("offset");
+  const limit = rawLimit ? Number(rawLimit) : null;
+  const offset = rawOffset ? Number(rawOffset) : 0;
+
+  if (
+    (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 100)) ||
+    !Number.isInteger(offset) ||
+    offset < 0
+  ) {
+    return NextResponse.json(
+      { error: "Invalid pagination parameters." },
+      { status: 400 }
+    );
+  }
 
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceSupabaseClient();
     const hasSortOrder = config.fields.some((f) => f.name === "sort_order");
-    const query = supabase.from(config.table).select("*");
-    const { data, error } = hasSortOrder
-      ? await query.order("sort_order", { ascending: true }).order("created_at", { ascending: false })
-      : await query.order("created_at", { ascending: false });
-    if (error) return safeInternalError(`admin-get-${resource}`, error);
+    let query = supabase.from(config.table).select("*");
+    query = hasSortOrder
+      ? query
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: false })
+      : query.order("created_at", { ascending: false });
+    if (limit !== null) {
+      query = query.range(offset, offset + limit - 1);
+    }
+    const { data, error } = await query;
+    if (error) return dbErrorResponse(`admin-get-${resource}`, error);
     return NextResponse.json({ rows: data ?? [] });
   }
 
@@ -92,7 +152,8 @@ export async function GET(
     const db = readLocalDb();
     const key = config.table as keyof LocalDbShape;
     const rows = Array.isArray(db[key]) ? db[key] : [];
-    return NextResponse.json({ rows });
+    const sliced = limit !== null ? rows.slice(offset, offset + limit) : rows;
+    return NextResponse.json({ rows: sliced });
   }
 
   return NextResponse.json({ rows: [] });
@@ -106,17 +167,55 @@ export async function POST(
   if (originErr) return originErr;
 
   const admin = await getAuthenticatedAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const { resource } = await context.params;
   const config = ADMIN_RESOURCES[resource];
-  if (!config) return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  if (!config) {
+    return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  }
   if (config.allowCreate === false) {
-    return NextResponse.json({ error: "Creation not allowed for this resource." }, { status: 405 });
+    return NextResponse.json(
+      { error: "Creation not allowed for this resource." },
+      { status: 405 }
+    );
   }
 
-  const body = (await req.json()) as Record<string, unknown>;
-  const payload = sanitizePayload(config, body);
+  if (!can(admin.role, resource, "create")) {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: config.table,
+      metadata: { resource, action: "create" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = stripServerControlledFields(
+      (await req.json()) as Record<string, unknown>
+    );
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+  }
+
+  const parsed = buildResourceSchema(config, "create").safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error:
+          parsed.error.issues[0]?.message ||
+          "Please check the submitted fields.",
+      },
+      { status: 422 }
+    );
+  }
+
+  const payload = finalizePayload(config, parsed.data as Record<string, unknown>);
+  const changedFields = Object.keys(payload);
 
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceSupabaseClient();
@@ -125,15 +224,21 @@ export async function POST(
       .insert(payload)
       .select("*")
       .single();
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) return dbErrorResponse(`admin-post-${resource}`, error);
 
-    await supabase.from("audit_logs").insert({
-      admin_user_id: admin.userId,
+    await logAdminAudit({
+      admin,
       action: "create",
-      entity_type: config.table,
-      entity_id: String((data as { id?: string }).id || ""),
-      metadata: { resource },
+      entityType: config.table,
+      entityId: String((data as { id?: string }).id || ""),
+      metadata: {
+        resource,
+        fields: SENSITIVE_TABLES.has(config.table)
+          ? changedFields
+          : changedFields,
+      },
     });
+    // TODO (Phase 2, BC-005): revalidate cached public catalog tags for this resource
     return NextResponse.json({ row: data }, { status: 201 });
   }
 
@@ -149,7 +254,10 @@ export async function POST(
       updated_at: now,
     };
     list.unshift(row);
-    appendLocalAudit(db, "create", config.table, String(row.id), { resource });
+    appendLocalAudit(db, "create", config.table, String(row.id), {
+      resource,
+      fields: changedFields,
+    });
     writeLocalDb(db);
     return NextResponse.json({ row }, { status: 201 });
   }
@@ -165,17 +273,54 @@ export async function PATCH(
   if (originErr) return originErr;
 
   const admin = await getAuthenticatedAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const { resource } = await context.params;
   const config = ADMIN_RESOURCES[resource];
-  if (!config) return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  if (!config) {
+    return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  }
 
-  const body = (await req.json()) as Record<string, unknown>;
+  if (!can(admin.role, resource, "update")) {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: config.table,
+      metadata: { resource, action: "update" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = stripServerControlledFields(
+      (await req.json()) as Record<string, unknown>
+    );
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+  }
+
   const id = String(body.id || "");
-  if (!id) return NextResponse.json({ error: "Missing record id" }, { status: 400 });
+  if (!id || (isSupabaseConfigured() && !isUuid(id))) {
+    return NextResponse.json({ error: "Invalid record id." }, { status: 400 });
+  }
 
-  const payload = sanitizePayload(config, body);
+  const parsed = buildResourceSchema(config, "update").safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error:
+          parsed.error.issues[0]?.message ||
+          "Please check the submitted fields.",
+      },
+      { status: 422 }
+    );
+  }
+
+  const payload = finalizePayload(config, parsed.data as Record<string, unknown>);
+  const changedFields = Object.keys(payload);
 
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceSupabaseClient();
@@ -185,15 +330,16 @@ export async function PATCH(
       .eq("id", id)
       .select("*")
       .single();
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) return dbErrorResponse(`admin-patch-${resource}`, error);
 
-    await supabase.from("audit_logs").insert({
-      admin_user_id: admin.userId,
+    await logAdminAudit({
+      admin,
       action: "update",
-      entity_type: config.table,
-      entity_id: id,
-      metadata: { resource },
+      entityType: config.table,
+      entityId: id,
+      metadata: { resource, fields: changedFields },
     });
+    // TODO (Phase 2, BC-005): revalidate cached public catalog tags for this resource
     return NextResponse.json({ row: data });
   }
 
@@ -202,9 +348,18 @@ export async function PATCH(
     const key = config.table as keyof LocalDbShape;
     const list = db[key] as unknown as Record<string, unknown>[];
     const idx = list.findIndex((r) => r.id === id);
-    if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    list[idx] = { ...list[idx], ...payload, updated_at: new Date().toISOString() };
-    appendLocalAudit(db, "update", config.table, id, { resource });
+    if (idx === -1) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    list[idx] = {
+      ...list[idx],
+      ...payload,
+      updated_at: new Date().toISOString(),
+    };
+    appendLocalAudit(db, "update", config.table, id, {
+      resource,
+      fields: changedFields,
+    });
     writeLocalDb(db);
     return NextResponse.json({ row: list[idx] });
   }
@@ -220,27 +375,44 @@ export async function DELETE(
   if (originErr) return originErr;
 
   const admin = await getAuthenticatedAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const { resource } = await context.params;
   const config = ADMIN_RESOURCES[resource];
-  if (!config) return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  if (!config) {
+    return NextResponse.json({ error: "Unknown resource" }, { status: 404 });
+  }
+
+  if (!can(admin.role, resource, "delete")) {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: config.table,
+      metadata: { resource, action: "delete" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const id = req.nextUrl.searchParams.get("id") || "";
-  if (!id) return NextResponse.json({ error: "Missing id query param" }, { status: 400 });
+  if (!id || (isSupabaseConfigured() && !isUuid(id))) {
+    return NextResponse.json({ error: "Invalid record id." }, { status: 400 });
+  }
 
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceSupabaseClient();
     const { error } = await supabase.from(config.table).delete().eq("id", id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) return dbErrorResponse(`admin-delete-${resource}`, error);
 
-    await supabase.from("audit_logs").insert({
-      admin_user_id: admin.userId,
+    await logAdminAudit({
+      admin,
       action: "delete",
-      entity_type: config.table,
-      entity_id: id,
+      entityType: config.table,
+      entityId: id,
       metadata: { resource },
     });
+    // TODO (Phase 2, BC-005): revalidate cached public catalog tags for this resource
     return NextResponse.json({ ok: true });
   }
 

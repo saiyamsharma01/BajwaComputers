@@ -2,6 +2,10 @@
 
 import { BadgeCheck, Loader2, Search, ShieldAlert, User } from "lucide-react";
 import { useState } from "react";
+import {
+  isTurnstileClientEnabled,
+  TurnstileWidget,
+} from "@/components/security/TurnstileWidget";
 import type { PublicEmployeeVerification } from "@/types/db";
 
 export function EmployeeVerifierClient() {
@@ -9,6 +13,9 @@ export function EmployeeVerifierClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [employee, setEmployee] = useState<PublicEmployeeVerification | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const needsTurnstile = isTurnstileClientEnabled();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -24,6 +31,7 @@ export function EmployeeVerifierClient() {
         body: JSON.stringify({
           employee_id: employeeId,
           website: String(fd.get("website") || ""),
+          turnstile_token: turnstileToken || "",
         }),
       });
       const json = (await res.json()) as {
@@ -40,6 +48,7 @@ export function EmployeeVerifierClient() {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   }
 
@@ -77,7 +86,7 @@ export function EmployeeVerifierClient() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || (needsTurnstile && !turnstileToken)}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent disabled:opacity-60"
             >
               {loading ? (
@@ -87,6 +96,13 @@ export function EmployeeVerifierClient() {
               )}
               <span>{loading ? "Verifying..." : "Verify"}</span>
             </button>
+          </div>
+          <div className="mt-4">
+            <TurnstileWidget
+              action="verify-employee"
+              resetKey={turnstileResetKey}
+              onToken={setTurnstileToken}
+            />
           </div>
           <p className="mt-3 text-xs text-slate-500">
             For privacy, verification displays only name, photo, role, and active status.

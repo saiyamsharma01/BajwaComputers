@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -149,9 +150,23 @@ export function safeInternalError(
   context: string,
   error: unknown
 ): NextResponse {
-  console.error(`[security:${context}]`, error instanceof Error ? error.message : "error");
+  const reference = crypto.randomUUID().slice(0, 8);
+  console.error(
+    `[security:${context}]`,
+    JSON.stringify({
+      reference,
+      code:
+        typeof error === "object" && error !== null && "code" in error
+          ? String((error as { code?: unknown }).code ?? "")
+          : undefined,
+      message: error instanceof Error ? error.message : "error",
+    })
+  );
   return NextResponse.json(
-    { error: "Unable to process request right now. Please try again." },
+    {
+      error: "Unable to process request right now. Please try again.",
+      reference,
+    },
     { status: 500 }
   );
 }

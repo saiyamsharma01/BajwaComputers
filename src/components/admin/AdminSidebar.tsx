@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState, type ComponentType } from "react";
+import { can } from "@/lib/admin/permissions";
 import { ADMIN_NAV_GROUPS, ADMIN_RESOURCES } from "@/lib/admin/resources";
 
 const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
@@ -52,11 +53,13 @@ const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
 export function AdminSidebar({
   brandName,
   adminEmail,
+  role = "editor",
   mode,
   badges,
 }: {
   brandName: string;
   adminEmail: string;
+  role?: "super_admin" | "editor";
   mode: "supabase" | "local_dev";
   badges?: Record<string, number>;
 }) {
@@ -130,8 +133,9 @@ export function AdminSidebar({
 
         {ADMIN_NAV_GROUPS.map((group) => {
           const items = Object.values(ADMIN_RESOURCES).filter(
-            (r) => r.group === group
+            (r) => r.group === group && can(role, r.key, "read")
           );
+          if (items.length === 0) return null;
           return (
             <div key={group} className="mt-5">
               <p className="mono-index px-3 text-[10px] uppercase text-slate-400">
@@ -174,7 +178,7 @@ export function AdminSidebar({
                   );
                 })}
               </ul>
-              {group === "Students & Staff" && (
+              {group === "Students & Staff" && role === "super_admin" && (
                 <ul className="mt-0.5">
                   <li>
                     <Link
@@ -203,19 +207,21 @@ export function AdminSidebar({
         })}
 
         <div className="mt-5 border-t border-white/12 pt-4">
-          <Link
-            href="/admin/settings"
-            onClick={() => setOpen(false)}
-            aria-current={pathname === "/admin/settings" ? "page" : undefined}
-            className={`flex items-center gap-2.5 px-3 py-2 text-sm font-medium transition-colors ${
-              pathname === "/admin/settings"
-                ? "bg-white/15 text-white"
-                : "text-slate-300 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <Settings className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-            <span>Site Settings</span>
-          </Link>
+          {role === "super_admin" && (
+            <Link
+              href="/admin/settings"
+              onClick={() => setOpen(false)}
+              aria-current={pathname === "/admin/settings" ? "page" : undefined}
+              className={`flex items-center gap-2.5 px-3 py-2 text-sm font-medium transition-colors ${
+                pathname === "/admin/settings"
+                  ? "bg-white/15 text-white"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Settings className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+              <span>Site Settings</span>
+            </Link>
+          )}
           <Link
             href="/"
             target="_blank"

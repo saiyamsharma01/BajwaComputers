@@ -61,33 +61,20 @@ export function isBotByTiming(startedAt?: number, minElapsedMs = 1200): boolean 
   return elapsed >= 0 && elapsed < minElapsedMs;
 }
 
-export async function verifyTurnstile(token?: string, remoteIp?: string): Promise<boolean> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) {
-    // Turnstile not configured; rely on honeypot + timing + rate limiting.
-    return true;
-  }
-  if (!token) return false;
+export {
+  getTurnstileMode,
+  turnstileErrorMessage,
+  turnstileErrorStatus,
+  verifyTurnstileWithReason,
+} from "@/lib/security/turnstile";
+import { verifyTurnstileWithReason } from "@/lib/security/turnstile";
 
-  try {
-    const form = new URLSearchParams();
-    form.append("secret", secret);
-    form.append("response", token);
-    if (remoteIp && remoteIp !== "unknown") {
-      form.append("remoteip", remoteIp);
-    }
-
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: form.toString(),
-    });
-    if (!res.ok) return false;
-    const json = (await res.json()) as { success?: boolean };
-    return json.success === true;
-  } catch {
-    return false;
-  }
+export async function verifyTurnstile(
+  token?: string,
+  remoteIp?: string
+): Promise<boolean> {
+  const result = await verifyTurnstileWithReason(token, remoteIp);
+  return result.ok;
 }
 
 function getPdfSecret(): string {

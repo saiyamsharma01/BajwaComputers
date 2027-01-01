@@ -2,6 +2,10 @@
 
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import {
+  isTurnstileClientEnabled,
+  TurnstileWidget,
+} from "@/components/security/TurnstileWidget";
 
 interface EnquiryFormProps {
   sourceType: "contact" | "course" | "general";
@@ -24,6 +28,9 @@ export function EnquiryForm({
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const needsTurnstile = isTurnstileClientEnabled();
 
   useEffect(() => {
     setStartedAt(Date.now());
@@ -47,6 +54,7 @@ export function EnquiryForm({
       message: String(fd.get("message") || ""),
       website: String(fd.get("website") || ""),
       started_at: startedAt,
+      turnstile_token: turnstileToken || "",
     };
 
     setSubmitting(true);
@@ -79,6 +87,7 @@ export function EnquiryForm({
       setError("Network error. Please try again in a moment.");
     } finally {
       setSubmitting(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   }
 
@@ -254,9 +263,15 @@ export function EnquiryForm({
         </div>
       )}
 
+      <TurnstileWidget
+        action="enquiry"
+        resetKey={turnstileResetKey}
+        onToken={setTurnstileToken}
+      />
+
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || (needsTurnstile && !turnstileToken)}
         className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent disabled:opacity-60 sm:w-auto"
       >
         {submitting && (

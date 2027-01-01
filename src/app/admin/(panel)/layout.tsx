@@ -51,6 +51,7 @@ export default async function AdminPanelLayout({
       <AdminSidebar
         brandName={settings.brand_name}
         adminEmail={admin.email}
+        role={admin.role}
         mode={admin.mode}
         badges={badges}
       />

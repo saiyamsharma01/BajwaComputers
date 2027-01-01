@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
+import { logAdminAudit } from "@/lib/admin/audit";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import {
   detectImageMimeByMagicBytes,
@@ -46,6 +47,15 @@ export async function POST(req: NextRequest) {
 
   if (!ALLOWED_BUCKETS.has(bucket)) {
     return NextResponse.json({ error: "Invalid storage bucket." }, { status: 400 });
+  }
+  if (bucket !== "public-media" && admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "storage_upload",
+      metadata: { bucket },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "No file provided." }, { status: 400 });

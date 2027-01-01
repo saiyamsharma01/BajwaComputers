@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logAdminAudit } from "@/lib/admin/audit";
 import { readLocalDb } from "@/lib/db/local-store";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import {
@@ -10,6 +11,15 @@ import {
 export async function GET() {
   const admin = await getAuthenticatedAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (admin.role !== "super_admin") {
+    await logAdminAudit({
+      admin,
+      action: "denied",
+      entityType: "lookups",
+      metadata: { action: "read" },
+    });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceSupabaseClient();

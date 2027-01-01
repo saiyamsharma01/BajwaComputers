@@ -1,6 +1,7 @@
 import { CertificateStudioClient } from "@/components/admin/CertificateStudioClient";
 import { readLocalDb } from "@/lib/db/local-store";
 import { getSiteSettings } from "@/lib/db/queries";
+import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import {
   createServiceSupabaseClient,
   isLocalDevMode,
@@ -11,6 +12,18 @@ import type { Course, ExamResult, Student } from "@/types/db";
 export const dynamic = "force-dynamic";
 
 export default async function AdminCertificateStudioPage() {
+  const admin = await getAuthenticatedAdmin();
+  if (!admin || admin.role !== "super_admin") {
+    return (
+      <section className="border border-red-200 bg-red-50 p-8 text-red-900">
+        <h1 className="font-display text-2xl">403 — Access Denied</h1>
+        <p className="mt-2 text-sm">
+          Only super administrators can issue student certificates.
+        </p>
+      </section>
+    );
+  }
+
   const settings = await getSiteSettings();
   let students: Student[] = [];
   let courses: Course[] = [];
