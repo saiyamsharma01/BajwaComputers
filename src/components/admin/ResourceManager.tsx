@@ -603,7 +603,18 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
       return src ? (
         <div className="h-10 w-10 overflow-hidden border border-rule bg-paper-soft">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt="" className="h-full w-full object-cover" />
+          {/* Private signed URLs must bypass next/image optimizer caching */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt=""
+            width={40}
+            height={40}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+          />
         </div>
       ) : (
         <div className="grid h-10 w-10 place-items-center border border-rule bg-paper-soft text-slate-300">

@@ -1,6 +1,6 @@
 import { cache } from "react";
+import { createPublicSupabaseClient } from "@/lib/supabase/public-client";
 import {
-  createServerSupabaseClient,
   isLocalDevMode,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
@@ -55,7 +55,7 @@ const EMPTY_SETTINGS: SiteSettings = {
 export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   if (isSupabaseConfigured()) {
     try {
-      const supabase = await createServerSupabaseClient();
+      const supabase = createPublicSupabaseClient();
       const { data } = await supabase
         .from("site_settings")
         .select("*")
@@ -85,7 +85,7 @@ export async function getDatabaseConnectionState(): Promise<
 
 export async function getHeroSliders(): Promise<HeroSlider[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("hero_sliders")
       .select("*")
@@ -103,7 +103,7 @@ export async function getHeroSliders(): Promise<HeroSlider[]> {
 
 export const getHighlights = cache(async (sectionType?: HighlightSectionType): Promise<Highlight[]> => {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     let q = supabase
       .from("highlights")
       .select("*")
@@ -125,7 +125,7 @@ export const getHighlights = cache(async (sectionType?: HighlightSectionType): P
 
 export const getCourses = cache(async (featuredOnly = false): Promise<Course[]> => {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     let q = supabase
       .from("courses")
       .select("*")
@@ -145,7 +145,7 @@ export const getCourses = cache(async (featuredOnly = false): Promise<Course[]> 
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("courses")
       .select("*")
@@ -164,7 +164,7 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
 
 export async function getFaculty(): Promise<FacultyMember[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("faculty")
       .select("*")
@@ -182,7 +182,7 @@ export async function getFaculty(): Promise<FacultyMember[]> {
 
 export async function getCertificates(): Promise<Certificate[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("certificates")
       .select("*")
@@ -200,7 +200,7 @@ export async function getCertificates(): Promise<Certificate[]> {
 
 export async function getGalleryItems(limit?: number): Promise<GalleryItem[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     let q = supabase
       .from("gallery_items")
       .select("*")
@@ -221,7 +221,7 @@ export async function getGalleryItems(limit?: number): Promise<GalleryItem[]> {
 
 export async function getPublishedReviews(limit?: number): Promise<Review[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     let q = supabase
       .from("reviews")
       .select("*")
@@ -242,7 +242,7 @@ export async function getPublishedReviews(limit?: number): Promise<Review[]> {
 
 export async function getProductCategories(): Promise<ProductCategory[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("product_categories")
       .select("*")
@@ -265,7 +265,7 @@ export async function getProducts(filters?: {
   const qLower = filters?.query?.trim().toLowerCase() ?? "";
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     let categoryId: string | undefined;
     if (filters?.categorySlug) {
       const { data: cat } = await supabase
@@ -319,7 +319,7 @@ export async function getProducts(filters?: {
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("products")
       .select("*")
@@ -338,7 +338,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 
 export async function getBlogCategories(): Promise<BlogCategory[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("blog_categories")
       .select("*")
@@ -360,7 +360,7 @@ export async function getBlogPosts(filters?: {
   const qLower = filters?.query?.trim().toLowerCase() ?? "";
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     let categoryId: string | undefined;
     if (filters?.categorySlug) {
       const { data: cat } = await supabase
@@ -417,7 +417,7 @@ export async function getBlogPosts(filters?: {
 
 export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     const { data } = await supabase
       .from("blog_posts")
       .select("*")

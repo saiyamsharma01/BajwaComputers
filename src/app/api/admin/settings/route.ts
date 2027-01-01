@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logAdminAudit } from "@/lib/admin/audit";
+import { revalidateForResource } from "@/lib/cache/revalidate";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
 import { getSiteSettings } from "@/lib/db/queries";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
@@ -148,6 +149,7 @@ export async function PATCH(req: NextRequest) {
         metadata: { fields: Object.keys(update) },
       });
 
+      revalidateForResource("site_settings");
       return NextResponse.json({ settings: data });
     } catch (err) {
       return safeInternalError("settings-update", err);

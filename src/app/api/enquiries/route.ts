@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
 import { verifySameOrigin } from "@/lib/security/http";
 import {
-  checkRateLimit,
+  checkRateLimitDecision,
   getClientIp,
   isBotByTiming,
+  rateLimitResponse,
   turnstileErrorMessage,
   turnstileErrorStatus,
   verifyTurnstileWithReason,
@@ -23,12 +24,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const ip = getClientIp(req);
-    const allowed = await checkRateLimit(`enquiry:${ip}`, 6, 900);
-    if (!allowed) {
-      return NextResponse.json(
-        { error: "Too many submissions. Please wait a few minutes and try again." },
-        { status: 429 }
-      );
+    const decision = await checkRateLimitDecision(`enquiry:${ip}`, 6, 900);
+    if (!decision.allowed) {
+      return rateLimitResponse(decision);
     }
 
     const body = await req.json();

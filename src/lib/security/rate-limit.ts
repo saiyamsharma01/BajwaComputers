@@ -1,25 +1,80 @@
 import crypto from "crypto";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createServiceSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 // In-memory fallback strictly for local dev when Supabase isn't connected.
 const devBuckets = new Map<string, { windowStart: number; count: number }>();
 
+export type RateLimitDecision =
+  | { allowed: true }
+  | { allowed: false; reason: "limited"; retryAfterSeconds: number }
+  | { allowed: false; reason: "store-unavailable"; retryAfterSeconds: number };
+
+export function buildResultIpRollKey(ip: string, rollNumber: string): string {
+  return `result-ip-roll:${ip}:${rollNumber.trim().toLowerCase()}`;
+}
+
+export function rateLimitResponse(
+  decision: Extract<RateLimitDecision, { allowed: false }>
+): NextResponse {
+  const status = decision.reason === "limited" ? 429 : 503;
+  return NextResponse.json(
+    {
+      error:
+        status === 429
+          ? "Too many requests. Please try again later."
+          : "Service temporarily unavailable. Please try again shortly.",
+    },
+    {
+      status,
+      headers: { "Retry-After": String(decision.retryAfterSeconds) },
+    }
+  );
+}
+
+/**
+ * Resolves client IP using platform-trusted headers first.
+ * On Vercel, x-real-ip and the first entry of x-forwarded-for are set by the edge proxy.
+ */
 export function getClientIp(req: NextRequest): string {
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp) return realIp.trim().slice(0, 64);
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0].trim().slice(0, 64);
   }
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp.trim().slice(0, 64);
   return "unknown";
 }
 
-export async function checkRateLimit(
+function checkInMemory(
   bucketKey: string,
   limit: number,
   windowSeconds: number
-): Promise<boolean> {
+): RateLimitDecision {
+  const now = Date.now();
+  const windowMs = windowSeconds * 1000;
+  const entry = devBuckets.get(bucketKey);
+
+  if (!entry || now - entry.windowStart >= windowMs) {
+    devBuckets.set(bucketKey, { windowStart: now, count: 1 });
+    return { allowed: true };
+  }
+
+  if (entry.count >= limit) {
+    return { allowed: false, reason: "limited", retryAfterSeconds: windowSeconds };
+  }
+
+  entry.count += 1;
+  return { allowed: true };
+}
+
+export async function checkRateLimitDecision(
+  bucketKey: string,
+  limit: number,
+  windowSeconds: number
+): Promise<RateLimitDecision> {
+  const isProduction = process.env.NODE_ENV === "production";
+
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     try {
       const supabase = createServiceSupabaseClient();
@@ -31,28 +86,53 @@ export async function checkRateLimit(
           p_window_seconds: windowSeconds,
         });
       if (!error && typeof data === "boolean") {
-        return data;
+        return data
+          ? { allowed: true }
+          : {
+              allowed: false,
+              reason: "limited",
+              retryAfterSeconds: windowSeconds,
+            };
+      }
+      console.error("[rate-limit] RPC error", {
+        code: error?.code ?? "unknown",
+      });
+      if (isProduction) {
+        return {
+          allowed: false,
+          reason: "store-unavailable",
+          retryAfterSeconds: 30,
+        };
       }
     } catch {
-      // Fall through to safe failure check below.
+      console.error("[rate-limit] store exception");
+      if (isProduction) {
+        return {
+          allowed: false,
+          reason: "store-unavailable",
+          retryAfterSeconds: 30,
+        };
+      }
     }
+  } else if (isProduction) {
+    console.error("[rate-limit] store not configured in production");
+    return {
+      allowed: false,
+      reason: "store-unavailable",
+      retryAfterSeconds: 30,
+    };
   }
 
-  const now = Date.now();
-  const windowMs = windowSeconds * 1000;
-  const entry = devBuckets.get(bucketKey);
+  return checkInMemory(bucketKey, limit, windowSeconds);
+}
 
-  if (!entry || now - entry.windowStart >= windowMs) {
-    devBuckets.set(bucketKey, { windowStart: now, count: 1 });
-    return true;
-  }
-
-  if (entry.count >= limit) {
-    return false;
-  }
-
-  entry.count += 1;
-  return true;
+export async function checkRateLimit(
+  bucketKey: string,
+  limit: number,
+  windowSeconds: number
+): Promise<boolean> {
+  const decision = await checkRateLimitDecision(bucketKey, limit, windowSeconds);
+  return decision.allowed;
 }
 
 export function isBotByTiming(startedAt?: number, minElapsedMs = 1200): boolean {

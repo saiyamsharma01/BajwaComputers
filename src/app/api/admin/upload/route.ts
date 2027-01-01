@@ -105,6 +105,14 @@ export async function POST(req: NextRequest) {
         return safeInternalError("upload", error);
       }
 
+      await logAdminAudit({
+        admin,
+        action: "upload",
+        entityType: "storage_objects",
+        entityId: filename,
+        metadata: { bucket, mime: verifiedMime },
+      });
+
       if (bucket === "public-media") {
         const { data } = supabase.storage.from(bucket).getPublicUrl(filename);
         return NextResponse.json({ url: data.publicUrl, path: filename });

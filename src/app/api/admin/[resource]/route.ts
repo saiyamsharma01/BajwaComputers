@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { logAdminAudit } from "@/lib/admin/audit";
 import { can } from "@/lib/admin/permissions";
+import { revalidateForResource } from "@/lib/cache/revalidate";
 import { ADMIN_RESOURCES, type ResourceConfig } from "@/lib/admin/resources";
 import { buildResourceSchema, isUuid } from "@/lib/admin/schema";
 import {
@@ -238,7 +239,7 @@ export async function POST(
           : changedFields,
       },
     });
-    // TODO (Phase 2, BC-005): revalidate cached public catalog tags for this resource
+    revalidateForResource(resource);
     return NextResponse.json({ row: data }, { status: 201 });
   }
 
@@ -339,7 +340,7 @@ export async function PATCH(
       entityId: id,
       metadata: { resource, fields: changedFields },
     });
-    // TODO (Phase 2, BC-005): revalidate cached public catalog tags for this resource
+    revalidateForResource(resource);
     return NextResponse.json({ row: data });
   }
 
@@ -412,7 +413,7 @@ export async function DELETE(
       entityId: id,
       metadata: { resource },
     });
-    // TODO (Phase 2, BC-005): revalidate cached public catalog tags for this resource
+    revalidateForResource(resource);
     return NextResponse.json({ ok: true });
   }
 

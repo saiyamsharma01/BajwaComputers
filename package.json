@@ -2,6 +2,9 @@
   "name": "bajwa-computers",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/check-env.mjs",
@@ -31,13 +34,16 @@
     "zod": "3.24.4"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "3.3.7",
     "@tailwindcss/postcss": "4.1.8",
     "@types/node": "22.15.29",
     "@types/papaparse": "5.3.16",
     "@types/react": "19.1.6",
     "@types/react-dom": "19.1.5",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.31",
     "tailwindcss": "4.1.8",
     "typescript": "5.8.2",
-    "vitest": "3.2.4"
+    "vitest": "3.2.7"
   }
 }

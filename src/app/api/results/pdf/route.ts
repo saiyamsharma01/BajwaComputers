@@ -1,8 +1,14 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { readLocalDb } from "@/lib/db/local-store";
 import { getSiteSettings } from "@/lib/db/queries";
-import { verifyResultPdfToken } from "@/lib/security/rate-limit";
+import {
+  checkRateLimitDecision,
+  getClientIp,
+  rateLimitResponse,
+  verifyResultPdfToken,
+} from "@/lib/security/rate-limit";
 import {
   createServiceSupabaseClient,
   isLocalDevMode,
@@ -21,6 +27,10 @@ function hexToRgb(hex: string | undefined, fallback: [number, number, number]) {
 }
 
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const ipDecision = await checkRateLimitDecision(`pdf-res-ip:${ip}`, 20, 900);
+  if (!ipDecision.allowed) return rateLimitResponse(ipDecision);
+
   const token = req.nextUrl.searchParams.get("token") || "";
   const resultId = verifyResultPdfToken(token);
   if (!resultId) {
@@ -29,6 +39,10 @@ export async function GET(req: NextRequest) {
       { status: 403 }
     );
   }
+
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex").slice(0, 16);
+  const tokDecision = await checkRateLimitDecision(`pdf-res-tok:${tokenHash}`, 5, 900);
+  if (!tokDecision.allowed) return rateLimitResponse(tokDecision);
 
   let data: {
     roll_number: string;
@@ -303,7 +317,7 @@ export async function GET(req: NextRequest) {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="result-${safeRoll || "marksheet"}.pdf"`,
-      "Cache-Control": "no-store",
+      "Cache-Control": "private, no-store",
     },
   });
 }

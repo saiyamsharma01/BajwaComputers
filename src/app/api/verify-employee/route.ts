@@ -4,8 +4,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { readLocalDb } from "@/lib/db/local-store";
 import { verifySameOrigin } from "@/lib/security/http";
 import {
-  checkRateLimit,
+  checkRateLimitDecision,
   getClientIp,
+  rateLimitResponse,
   turnstileErrorMessage,
   turnstileErrorStatus,
   verifyTurnstileWithReason,
@@ -34,12 +35,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const ip = getClientIp(req);
-    const allowed = await checkRateLimit(`emp-verify:${ip}`, 15, 900);
-    if (!allowed) {
-      return NextResponse.json(
-        { error: "Too many verification requests. Please try again in 15 minutes." },
-        { status: 429 }
-      );
+    const decision = await checkRateLimitDecision(`emp-verify:${ip}`, 15, 900);
+    if (!decision.allowed) {
+      return rateLimitResponse(decision);
     }
 
     const parsed = employeeVerifySchema.safeParse(await req.json());

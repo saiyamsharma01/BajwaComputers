@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   extractMonthsLabel,
@@ -7,7 +8,12 @@ import {
 } from "@/lib/certificates/layout";
 import { renderCertificatePdf } from "@/lib/certificates/render-pdf";
 import { readLocalDb } from "@/lib/db/local-store";
-import { verifyCertificatePdfToken } from "@/lib/security/rate-limit";
+import {
+  checkRateLimitDecision,
+  getClientIp,
+  rateLimitResponse,
+  verifyCertificatePdfToken,
+} from "@/lib/security/rate-limit";
 import {
   createServiceSupabaseClient,
   isLocalDevMode,
@@ -15,6 +21,10 @@ import {
 } from "@/lib/supabase/server";
 
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const ipDecision = await checkRateLimitDecision(`pdf-cert-ip:${ip}`, 20, 900);
+  if (!ipDecision.allowed) return rateLimitResponse(ipDecision);
+
   const token = req.nextUrl.searchParams.get("token") || "";
   const resultId = verifyCertificatePdfToken(token);
   if (!resultId) {
@@ -26,6 +36,10 @@ export async function GET(req: NextRequest) {
       { status: 403 }
     );
   }
+
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex").slice(0, 16);
+  const tokDecision = await checkRateLimitDecision(`pdf-cert-tok:${tokenHash}`, 5, 900);
+  if (!tokDecision.allowed) return rateLimitResponse(tokDecision);
 
   let certData: CertificateData | null = null;
 
@@ -124,7 +138,7 @@ export async function GET(req: NextRequest) {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="certificate-${safeRoll}.pdf"`,
-      "Cache-Control": "no-store",
+      "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },
   });

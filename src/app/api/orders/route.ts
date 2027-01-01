@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { appendLocalAudit, readLocalDb, writeLocalDb } from "@/lib/db/local-store";
 import { safeInternalError, verifySameOrigin } from "@/lib/security/http";
 import {
-  checkRateLimit,
+  checkRateLimitDecision,
   getClientIp,
   isBotByTiming,
+  rateLimitResponse,
   turnstileErrorMessage,
   turnstileErrorStatus,
   verifyTurnstileWithReason,
@@ -63,12 +64,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const ip = getClientIp(req);
-    const allowed = await checkRateLimit(`order:${ip}`, 5, 900);
-    if (!allowed) {
-      return NextResponse.json(
-        { error: "Too many order requests. Please try again in 15 minutes." },
-        { status: 429 }
-      );
+    const decision = await checkRateLimitDecision(`order:${ip}`, 5, 900);
+    if (!decision.allowed) {
+      return rateLimitResponse(decision);
     }
 
     const parsed = orderRequestSchema.safeParse(await req.json());

@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const viewport: Viewport = {
   width: "device-width",

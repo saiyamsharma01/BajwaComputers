@@ -4,8 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { readLocalDb } from "@/lib/db/local-store";
 import { verifySameOrigin } from "@/lib/security/http";
 import {
-  checkRateLimit,
+  buildResultIpRollKey,
+  checkRateLimitDecision,
   getClientIp,
+  rateLimitResponse,
   signCertificatePdfToken,
   signResultPdfToken,
   turnstileErrorMessage,
@@ -36,12 +38,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const ip = getClientIp(req);
-    const ipAllowed = await checkRateLimit(`result-ip:${ip}`, 10, 900);
-    if (!ipAllowed) {
-      return NextResponse.json(
-        { error: "Too many result lookups. Please try again in 15 minutes." },
-        { status: 429 }
-      );
+    const ipDecision = await checkRateLimitDecision(`result-ip:${ip}`, 10, 900);
+    if (!ipDecision.allowed) {
+      return rateLimitResponse(ipDecision);
     }
 
     const parsed = resultLookupSchema.safeParse(await req.json());
@@ -67,16 +66,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const rollAllowed = await checkRateLimit(
-      `result-roll:${roll_number.toLowerCase()}`,
+    const rollDecision = await checkRateLimitDecision(
+      buildResultIpRollKey(ip, roll_number),
       8,
       900
     );
-    if (!rollAllowed) {
-      return NextResponse.json(
-        { error: "Lookup limit reached for this roll number. Try again shortly." },
-        { status: 429 }
-      );
+    if (!rollDecision.allowed) {
+      return rateLimitResponse(rollDecision);
     }
 
     if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {

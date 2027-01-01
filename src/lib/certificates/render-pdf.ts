@@ -28,8 +28,13 @@ function sanitizePdfText(raw: string): string {
     .trim();
 }
 
+let cachedTemplateBytes: Buffer | null = null;
+
 export function readCertificateTemplateBytes(): Buffer {
-  return fs.readFileSync(TEMPLATE_PATH);
+  if (!cachedTemplateBytes) {
+    cachedTemplateBytes = fs.readFileSync(TEMPLATE_PATH);
+  }
+  return cachedTemplateBytes;
 }
 
 export async function renderCertificatePdf(

@@ -53,6 +53,13 @@ export async function GET(req: NextRequest) {
     if (error || !data?.signedUrl) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });
     }
+    await logAdminAudit({
+      admin,
+      action: "view_private_media",
+      entityType: "storage_objects",
+      entityId: safeName,
+      metadata: { bucket },
+    });
     return NextResponse.redirect(data.signedUrl, {
       status: 302,
       headers: {

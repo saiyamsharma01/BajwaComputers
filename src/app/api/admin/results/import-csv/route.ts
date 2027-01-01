@@ -45,8 +45,11 @@ export async function POST(req: NextRequest) {
   if (!Array.isArray(body.rows) || body.rows.length === 0) {
     return NextResponse.json({ error: "No CSV rows supplied." }, { status: 400 });
   }
-  if (body.rows.length > 2000) {
-    return NextResponse.json({ error: "Maximum 2,000 rows per upload." }, { status: 400 });
+  if (body.rows.length > 5000) {
+    return NextResponse.json(
+      { error: "Maximum 5,000 rows per upload." },
+      { status: 413 }
+    );
   }
 
   const rowErrors: { row: number; message: string }[] = [];
@@ -106,14 +109,55 @@ export async function POST(req: NextRequest) {
 
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createServiceSupabaseClient();
-    const { data: students } = await supabase.from("students").select("id, roll_number, course_id");
-    const { data: courses } = await supabase.from("courses").select("id, slug");
-    const studentMap = new Map(
-      (students ?? []).map((s) => [s.roll_number.toLowerCase(), s])
-    );
-    const courseMap = new Map((courses ?? []).map((c) => [c.slug.toLowerCase(), c.id]));
 
-    for (const g of grouped.values()) {
+    // Helper to chunk large arrays for PostgREST .in() and batch .upsert()
+    const chunk = <T,>(items: readonly T[], size: number): T[][] => {
+      const out: T[][] = [];
+      for (let i = 0; i < items.length; i += size) {
+        out.push(items.slice(i, i + size));
+      }
+      return out;
+    };
+
+    const groupedList = [...grouped.values()];
+    const uniqueRolls = [...new Set(groupedList.map((g) => g.roll_number))];
+    const uniqueSlugs = [
+      ...new Set(groupedList.map((g) => g.course_slug).filter(Boolean)),
+    ];
+
+    const studentMap = new Map<
+      string,
+      { id: string; roll_number: string; course_id: string | null }
+    >();
+    for (const part of chunk(uniqueRolls, 200)) {
+      const { data: students, error: sErr } = await supabase
+        .from("students")
+        .select("id, roll_number, course_id")
+        .in("roll_number", part);
+      if (sErr) {
+        return NextResponse.json(
+          { error: "Unable to look up students for this import." },
+          { status: 500 }
+        );
+      }
+      for (const s of students ?? []) {
+        studentMap.set(s.roll_number.toLowerCase(), s);
+      }
+    }
+
+    const courseMap = new Map<string, string>();
+    for (const part of chunk(uniqueSlugs, 200)) {
+      const { data: courses } = await supabase
+        .from("courses")
+        .select("id, slug")
+        .in("slug", part);
+      for (const c of courses ?? []) {
+        courseMap.set(c.slug.toLowerCase(), c.id);
+      }
+    }
+
+    const importable: Record<string, unknown>[] = [];
+    for (const g of groupedList) {
       const student = studentMap.get(g.roll_number.toLowerCase());
       if (!student) {
         missingStudents.push(g.roll_number);
@@ -121,36 +165,58 @@ export async function POST(req: NextRequest) {
       }
       const total = g.marks.reduce((s, m) => s + m.max_marks, 0);
       const obtained = g.marks.reduce((s, m) => s + m.obtained_marks, 0);
-      const percentage = total > 0 ? Number(((obtained / total) * 100).toFixed(2)) : 0;
+      const percentage =
+        total > 0 ? Number(((obtained / total) * 100).toFixed(2)) : 0;
 
-      const { error } = await supabase.from("results").upsert(
-        {
-          student_id: student.id,
-          course_id: (g.course_slug && courseMap.get(g.course_slug.toLowerCase())) || student.course_id,
-          exam_name: g.exam_name,
-          exam_session: g.exam_session,
-          marks: g.marks,
-          total_marks: total,
-          obtained_marks: obtained,
-          percentage,
-          grade: g.grade,
-          result_status: g.result_status,
-          certificate_number: g.certificate_number || null,
-          issue_date: g.issue_date || null,
-          is_published: g.is_published,
-        },
-        { onConflict: "student_id,exam_name,exam_session" }
-      );
-      if (!error) imported += 1;
+      importable.push({
+        student_id: student.id,
+        course_id:
+          (g.course_slug && courseMap.get(g.course_slug.toLowerCase())) ||
+          student.course_id,
+        exam_name: g.exam_name,
+        exam_session: g.exam_session,
+        marks: g.marks,
+        total_marks: total,
+        obtained_marks: obtained,
+        percentage,
+        grade: g.grade,
+        result_status: g.result_status,
+        certificate_number: g.certificate_number || null,
+        issue_date: g.issue_date || null,
+        is_published: g.is_published,
+      });
     }
 
-    await supabase.from("audit_logs").insert({
-      admin_user_id: admin.userId,
+    const failedBatches: string[] = [];
+    for (const part of chunk(importable, 500)) {
+      const { error } = await supabase
+        .from("results")
+        .upsert(part, { onConflict: "student_id,exam_name,exam_session" });
+      if (error) {
+        failedBatches.push(error.code || "batch_error");
+      } else {
+        imported += part.length;
+      }
+    }
+
+    await logAdminAudit({
+      admin,
       action: "csv_import",
-      entity_type: "results",
-      metadata: { imported, missingStudents },
+      entityType: "results",
+      metadata: {
+        totalRows: body.rows.length,
+        imported,
+        missingCount: missingStudents.length,
+        failedBatches: failedBatches.length,
+      },
     });
-    return NextResponse.json({ ok: true, imported, missingStudents });
+    return NextResponse.json({
+      ok: failedBatches.length === 0,
+      imported,
+      skipped: missingStudents.length,
+      missingStudents: missingStudents.slice(0, 50),
+      failedBatches: failedBatches.length,
+    });
   }
 
   if (isLocalDevMode()) {
