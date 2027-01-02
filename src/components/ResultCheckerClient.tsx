@@ -233,25 +233,57 @@ export function ResultCheckerClient() {
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <thead className="bg-surface">
                   <tr>
+                    <th className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-600">Sr.</th>
                     <th className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-600">Subject</th>
                     <th className="px-4 py-3 text-right text-xs font-bold uppercase text-slate-600">Max Marks</th>
                     <th className="px-4 py-3 text-right text-xs font-bold uppercase text-slate-600">Obtained</th>
+                    <th className="px-4 py-3 text-right text-xs font-bold uppercase text-slate-600">%</th>
+                    <th className="px-4 py-3 text-right text-xs font-bold uppercase text-slate-600">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {result.marks.map((m, idx) => (
-                    <tr key={idx}>
-                      <td className="px-4 py-3 font-medium text-ink">{m.subject}</td>
-                      <td className="px-4 py-3 text-right text-slate-600">{m.max_marks}</td>
-                      <td className="px-4 py-3 text-right font-semibold text-primary">{m.obtained_marks}</td>
-                    </tr>
-                  ))}
+                  {result.marks.map((m, idx) => {
+                    const max = Number(m.max_marks) || 0;
+                    const obt = Number(m.obtained_marks) || 0;
+                    const rowPct = max > 0 ? Math.round((obt / max) * 100) : 0;
+                    const passed = max > 0 && rowPct >= 33;
+                    return (
+                      <tr key={idx}>
+                        <td className="mono-index px-4 py-3 text-xs text-slate-500">
+                          {String(idx + 1).padStart(2, "0")}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-ink">{m.subject}</td>
+                        <td className="px-4 py-3 text-right text-slate-600">{max}</td>
+                        <td className="px-4 py-3 text-right font-semibold text-primary">{obt}</td>
+                        <td className="mono-index px-4 py-3 text-right text-xs text-slate-600">
+                          {rowPct}%
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <span
+                            className={`mono-index text-[10px] font-semibold uppercase ${
+                              passed ? "text-emerald-700" : "text-red-700"
+                            }`}
+                          >
+                            {passed ? "Pass" : "Fail"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
                 <tfoot className="bg-surface font-bold text-primary">
                   <tr>
-                    <td className="px-4 py-3">Total ({result.percentage}%)</td>
+                    <td colSpan={2} className="px-4 py-3">
+                      Grand Total ({result.percentage}%)
+                    </td>
                     <td className="px-4 py-3 text-right">{result.total_marks}</td>
                     <td className="px-4 py-3 text-right">{result.obtained_marks}</td>
+                    <td className="mono-index px-4 py-3 text-right text-xs">
+                      {result.percentage}%
+                    </td>
+                    <td className="mono-index px-4 py-3 text-right text-[10px] uppercase">
+                      {result.result_status}
+                    </td>
                   </tr>
                 </tfoot>
               </table>

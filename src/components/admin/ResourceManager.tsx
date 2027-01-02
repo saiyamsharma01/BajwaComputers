@@ -40,7 +40,20 @@ import type {
 } from "@/lib/admin/resources";
 
 type RowRecord = Record<string, unknown> & { id: string };
-type LookupMap = Partial<Record<LookupKey, { value: string; label: string }[]>>;
+type LookupPayload = Partial<Record<LookupKey, { value: string; label: string }[]>> & {
+  course_subjects?: Record<string, string[]>;
+  student_courses?: Record<string, string | null>;
+};
+
+function isDefaultBlankMarks(marks: unknown): boolean {
+  if (!Array.isArray(marks) || marks.length === 0) return true;
+  if (marks.length === 1) {
+    const first = marks[0] as { subject?: string; obtained_marks?: number };
+    const subj = String(first?.subject || "").trim().toLowerCase();
+    return (!subj || subj === "theory") && (Number(first?.obtained_marks) || 0) === 0;
+  }
+  return false;
+}
 
 function slugify(input: string): string {
   return input
@@ -196,7 +209,7 @@ function AvatarThumb({
 
 export function ResourceManager({ config }: { config: ResourceConfig }) {
   const [rows, setRows] = useState<RowRecord[]>([]);
-  const [lookups, setLookups] = useState<LookupMap>({});
+  const [lookups, setLookups] = useState<LookupPayload>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -263,7 +276,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     if (!needsLookups) return;
     fetch("/api/admin/lookups")
       .then((r) => (r.ok ? r.json() : {}))
-      .then((data: LookupMap) => setLookups(data))
+      .then((data: LookupPayload) => setLookups(data))
       .catch(() => {});
   }, [needsLookups]);
 
@@ -1195,9 +1208,41 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                         id={`field-${field.name}`}
                         required={field.required}
                         value={String(value ?? "")}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, [field.name]: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          setFormState((p) => {
+                            const updated: Record<string, unknown> = {
+                              ...p,
+                              [field.name]: nextVal,
+                            };
+                            // Smart Results auto-link: Student -> Enrolled Course -> Course Subjects
+                            if (config.key === "results" && field.name === "student_id" && nextVal) {
+                              const enrolledCourseId = lookups.student_courses?.[nextVal] || "";
+                              if (enrolledCourseId && (!p.course_id || isCreating)) {
+                                updated.course_id = enrolledCourseId;
+                                const subjects = lookups.course_subjects?.[enrolledCourseId];
+                                if (subjects && subjects.length > 0 && isDefaultBlankMarks(p.marks)) {
+                                  updated.marks = subjects.map((subject) => ({
+                                    subject,
+                                    max_marks: 100,
+                                    obtained_marks: 0,
+                                  }));
+                                }
+                              }
+                            }
+                            if (config.key === "results" && field.name === "course_id" && nextVal) {
+                              const subjects = lookups.course_subjects?.[nextVal];
+                              if (subjects && subjects.length > 0 && isCreating && isDefaultBlankMarks(p.marks)) {
+                                updated.marks = subjects.map((subject) => ({
+                                  subject,
+                                  max_marks: 100,
+                                  obtained_marks: 0,
+                                }));
+                              }
+                            }
+                            return updated;
+                          });
+                        }}
                         className="min-h-[42px] border border-rule bg-paper-soft px-3 text-sm text-ink focus:border-cobalt focus:bg-white focus:outline-none"
                       >
                         <option value="">
@@ -1243,16 +1288,73 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                         }
                       />
                     ) : field.type === "marks" ? (
-                      <MarksEditor
-                        value={
-                          Array.isArray(value)
-                            ? (value as { subject: string; max_marks: number; obtained_marks: number }[])
-                            : []
-                        }
-                        onChange={(next) =>
-                          setFormState((p) => ({ ...p, [field.name]: next }))
-                        }
-                      />
+                      (() => {
+                        const activeCourseId = String(formState.course_id || "");
+                        const linkedSubjects =
+                          config.key === "results" && activeCourseId
+                            ? lookups.course_subjects?.[activeCourseId] ?? []
+                            : [];
+                        return (
+                          <MarksEditor
+                            value={
+                              Array.isArray(value)
+                                ? (value as {
+                                    subject: string;
+                                    max_marks: number;
+                                    obtained_marks: number;
+                                  }[])
+                                : []
+                            }
+                            onChange={(next) =>
+                              setFormState((p) => ({ ...p, [field.name]: next }))
+                            }
+                            courseSubjects={linkedSubjects}
+                            onLoadCourseSubjects={
+                              linkedSubjects.length > 0
+                                ? () => {
+                                    setFormState((p) => {
+                                      const existingMap = new Map<string, { max_marks: number; obtained_marks: number }>();
+                                      if (Array.isArray(p.marks)) {
+                                        for (const row of p.marks as {
+                                          subject: string;
+                                          max_marks: number;
+                                          obtained_marks: number;
+                                        }[]) {
+                                          if (row?.subject) {
+                                            existingMap.set(row.subject.trim().toLowerCase(), {
+                                              max_marks: Number(row.max_marks) || 100,
+                                              obtained_marks: Number(row.obtained_marks) || 0,
+                                            });
+                                          }
+                                        }
+                                      }
+                                      return {
+                                        ...p,
+                                        [field.name]: linkedSubjects.map((subject) => {
+                                          const prev = existingMap.get(subject.trim().toLowerCase());
+                                          return {
+                                            subject,
+                                            max_marks: prev?.max_marks ?? 100,
+                                            obtained_marks: prev?.obtained_marks ?? 0,
+                                          };
+                                        }),
+                                      };
+                                    });
+                                    notify("ok", `Loaded ${linkedSubjects.length} course subject(s).`);
+                                  }
+                                : undefined
+                            }
+                            onApplySummary={(nextGrade, nextStatus) => {
+                              setFormState((p) => ({
+                                ...p,
+                                grade: nextGrade,
+                                result_status: nextStatus,
+                              }));
+                              notify("ok", `Applied Grade ${nextGrade} (${nextStatus.toUpperCase()}).`);
+                            }}
+                          />
+                        );
+                      })()
                     ) : field.type === "image_list" ? (
                       <ImageListEditor
                         value={Array.isArray(value) ? (value as string[]) : []}

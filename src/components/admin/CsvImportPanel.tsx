@@ -5,9 +5,11 @@ import Papa from "papaparse";
 import { useState } from "react";
 
 const SAMPLE_CSV = `roll_number,exam_name,exam_session,course_slug,subject,max_marks,obtained_marks,grade,result_status,certificate_number,issue_date,is_published
-BC-2026-001,Final Assessment,2026-Q4,advance-basic,MS Word,100,88,A+,pass,CERT-2026-001,2026-12-20,true
-BC-2026-001,Final Assessment,2026-Q4,advance-basic,MS Excel,100,82,A+,pass,CERT-2026-001,2026-12-20,true
-BC-2026-001,Final Assessment,2026-Q4,advance-basic,PowerPoint,100,90,A+,pass,CERT-2026-001,2026-12-20,true`;
+BC-2026-001,Final Assessment,2026-Q4,diploma-in-computer-application,Basic HTML,100,88,A+,pass,CERT-2026-001,2026-12-20,true
+BC-2026-001,Final Assessment,2026-Q4,diploma-in-computer-application,Java,100,84,A+,pass,CERT-2026-001,2026-12-20,true
+BC-2026-001,Final Assessment,2026-Q4,diploma-in-computer-application,Microsoft Excel,100,90,A+,pass,CERT-2026-001,2026-12-20,true
+BC-2026-001,Final Assessment,2026-Q4,diploma-in-computer-application,MS Word,100,92,A+,pass,CERT-2026-001,2026-12-20,true
+BC-2026-001,Final Assessment,2026-Q4,diploma-in-computer-application,WordPad,100,89,A+,pass,CERT-2026-001,2026-12-20,true`;
 
 export function CsvImportPanel({ onImported }: { onImported: () => void }) {
   const [rows, setRows] = useState<Record<string, string>[]>([]);

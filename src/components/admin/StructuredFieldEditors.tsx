@@ -1,6 +1,8 @@
 "use client";
 
-import { Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { Loader2, Plus, Sparkles, Trash2, Upload } from "lucide-react";
+import { computeMarksSummary } from "@/lib/courses/subjects";
+import type { ResultStatus } from "@/types/db";
 
 interface SyllabusModule {
   module: string;
@@ -145,68 +147,127 @@ export function SyllabusEditor({
 export function MarksEditor({
   value,
   onChange,
+  courseSubjects,
+  onLoadCourseSubjects,
+  onApplySummary,
 }: {
   value: MarkRow[];
   onChange: (next: MarkRow[]) => void;
+  courseSubjects?: string[];
+  onLoadCourseSubjects?: () => void;
+  onApplySummary?: (grade: string, status: ResultStatus) => void;
 }) {
   const rows = Array.isArray(value) ? value : [];
-  const totalMax = rows.reduce((s, r) => s + (Number(r.max_marks) || 0), 0);
-  const totalObt = rows.reduce((s, r) => s + (Number(r.obtained_marks) || 0), 0);
-  const pct = totalMax > 0 ? ((totalObt / totalMax) * 100).toFixed(2) : "0.00";
+  const summary = computeMarksSummary(rows);
 
   return (
-    <div className="space-y-2 border border-rule bg-paper-soft p-3">
-      <div className="grid grid-cols-12 gap-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
-        <span className="col-span-6">Subject</span>
-        <span className="col-span-2">Max</span>
-        <span className="col-span-3">Obtained</span>
-        <span className="col-span-1" />
-      </div>
-      {rows.map((row, idx) => (
-        <div key={idx} className="grid grid-cols-12 items-center gap-2">
-          <input
-            type="text"
-            value={row.subject || ""}
-            onChange={(e) => {
-              const next = [...rows];
-              next[idx] = { ...row, subject: e.target.value };
-              onChange(next);
-            }}
-            placeholder="MS Word"
-            className="col-span-6 min-h-[36px] border border-rule bg-white px-2.5 text-sm text-ink focus:border-cobalt focus:outline-none"
-          />
-          <input
-            type="number"
-            min={0}
-            value={row.max_marks ?? 100}
-            onChange={(e) => {
-              const next = [...rows];
-              next[idx] = { ...row, max_marks: Number(e.target.value) || 0 };
-              onChange(next);
-            }}
-            className="col-span-2 min-h-[36px] border border-rule bg-white px-2 text-sm text-ink focus:border-cobalt focus:outline-none"
-          />
-          <input
-            type="number"
-            min={0}
-            value={row.obtained_marks ?? 0}
-            onChange={(e) => {
-              const next = [...rows];
-              next[idx] = { ...row, obtained_marks: Number(e.target.value) || 0 };
-              onChange(next);
-            }}
-            className="col-span-3 min-h-[36px] border border-rule bg-white px-2 text-sm text-ink focus:border-cobalt focus:outline-none"
-          />
+    <div className="space-y-2.5 border border-rule bg-paper-soft p-3">
+      {courseSubjects && courseSubjects.length > 0 && onLoadCourseSubjects && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5">
+          <span className="mono-index text-[10px] uppercase text-muted">
+            {courseSubjects.length} course subject
+            {courseSubjects.length === 1 ? "" : "s"} linked
+          </span>
           <button
             type="button"
-            onClick={() => onChange(rows.filter((_, i) => i !== idx))}
-            aria-label="Remove subject"
-            className="col-span-1 grid h-[36px] place-items-center text-muted hover:text-red-600"
+            onClick={onLoadCourseSubjects}
+            className="inline-flex min-h-[30px] items-center gap-1.5 bg-cobalt px-2.5 text-[10px] font-semibold uppercase tracking-wider text-white hover:bg-primary"
           >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            <span>Load Course Subjects</span>
           </button>
         </div>
-      ))}
+      )}
+
+      <div className="grid grid-cols-12 gap-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
+        <span className="col-span-5">Subject</span>
+        <span className="col-span-2">Max</span>
+        <span className="col-span-2">Obtained</span>
+        <span className="col-span-2 text-right">Status</span>
+        <span className="col-span-1" />
+      </div>
+
+      {rows.length === 0 && (
+        <p className="py-2 text-xs text-muted">
+          No subjects added yet. Pick a course or click Add Subject.
+        </p>
+      )}
+
+      {rows.map((row, idx) => {
+        const max = Number(row.max_marks) || 0;
+        const obt = Number(row.obtained_marks) || 0;
+        const invalid = max <= 0 || obt < 0 || obt > max;
+        const rowPct = max > 0 ? (obt / max) * 100 : 0;
+        const passed = !invalid && rowPct >= 33;
+
+        return (
+          <div key={idx} className="grid grid-cols-12 items-center gap-2">
+            <input
+              type="text"
+              value={row.subject || ""}
+              onChange={(e) => {
+                const next = [...rows];
+                next[idx] = { ...row, subject: e.target.value };
+                onChange(next);
+              }}
+              placeholder="e.g. Microsoft Excel"
+              className="col-span-5 min-h-[36px] border border-rule bg-white px-2.5 text-sm text-ink focus:border-cobalt focus:outline-none"
+            />
+            <input
+              type="number"
+              min={1}
+              value={row.max_marks ?? 100}
+              onChange={(e) => {
+                const next = [...rows];
+                next[idx] = { ...row, max_marks: Number(e.target.value) || 0 };
+                onChange(next);
+              }}
+              className={`col-span-2 min-h-[36px] border bg-white px-2 text-sm text-ink focus:border-cobalt focus:outline-none ${
+                max <= 0 ? "border-red-400" : "border-rule"
+              }`}
+            />
+            <input
+              type="number"
+              min={0}
+              value={row.obtained_marks ?? 0}
+              onChange={(e) => {
+                const next = [...rows];
+                next[idx] = { ...row, obtained_marks: Number(e.target.value) || 0 };
+                onChange(next);
+              }}
+              className={`col-span-2 min-h-[36px] border bg-white px-2 text-sm text-ink focus:border-cobalt focus:outline-none ${
+                invalid ? "border-red-400 bg-red-50 text-red-800" : "border-rule"
+              }`}
+            />
+            <span
+              className={`mono-index col-span-2 text-right text-[10px] font-semibold uppercase ${
+                invalid
+                  ? "text-red-600"
+                  : passed
+                  ? "text-emerald-700"
+                  : "text-amber-700"
+              }`}
+            >
+              {invalid ? "Invalid" : `${Math.round(rowPct)}% ${passed ? "Pass" : "Fail"}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => onChange(rows.filter((_, i) => i !== idx))}
+              aria-label="Remove subject"
+              className="col-span-1 grid h-[36px] place-items-center text-muted hover:text-red-600"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        );
+      })}
+
+      {summary.hasInvalidRow && (
+        <p className="border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-medium text-red-700">
+          Check marks: Obtained marks must be between 0 and Max marks, and Max marks must be greater than 0.
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 hairline-t">
         <button
           type="button"
@@ -218,9 +279,28 @@ export function MarksEditor({
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add Subject</span>
         </button>
-        <p className="mono-index text-[11px] text-primary">
-          Total: <strong>{totalObt}</strong> / {totalMax} ({pct}%)
-        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="mono-index text-[11px] text-primary">
+            Total: <strong>{summary.totalObtained}</strong> / {summary.totalMax} (
+            {summary.percentage.toFixed(2)}%)
+            {summary.suggestedGrade ? ` · Grade ${summary.suggestedGrade}` : ""}
+          </p>
+          {onApplySummary &&
+            summary.totalMax > 0 &&
+            (summary.suggestedStatus === "pass" ||
+              summary.suggestedStatus === "reappear") && (
+              <button
+                type="button"
+                onClick={() =>
+                  onApplySummary(summary.suggestedGrade, summary.suggestedStatus)
+                }
+                className="mono-index border border-emerald-600 bg-emerald-50 px-2 py-1 text-[10px] font-semibold uppercase text-emerald-800 hover:bg-emerald-600 hover:text-white"
+              >
+                Apply {summary.suggestedGrade} / {summary.suggestedStatus}
+              </button>
+            )}
+        </div>
       </div>
     </div>
   );

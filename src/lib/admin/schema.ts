@@ -113,6 +113,7 @@ function buildFieldSchema(field: FieldDef, resourceKey: string): z.ZodTypeAny {
         .array(
           z
             .object({
+              module: z.string().trim().max(80).optional(),
               title: z.string().trim().min(1).max(200),
               topics: z.array(z.string().trim().max(300)).max(50),
             })

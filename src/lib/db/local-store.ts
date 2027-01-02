@@ -526,61 +526,64 @@ function createInitialStore(): LocalDbShape {
     certificates: [],
     courses: [
       {
-        id: "10000000-0000-4000-8000-000000000001",
-        slug: "advance-basic",
-        title: "Advance Basic",
-        category: "Foundation",
-        short_description:
-          "Complete office-ready computer training moving from essentials to advanced Windows, Word, Excel, PowerPoint, and internet skills.",
-        full_description:
-          "Designed for students, beginners, and office job seekers who want strong command over everyday desktop work—covering system operations, document formatting, spreadsheets, presentations, email, and practical file workflows.",
-        duration: "3–6 Months",
+        id: "20000000-0000-4000-8000-000000000001",
+        slug: "diploma-in-computer-application",
+        title: "Diploma in Computer Application",
+        category: "Diploma",
+        short_description: "Practical diploma covering Basic HTML, Java, Microsoft Excel, MS Word, and WordPad with hands-on Smart Lab+ training.",
+        full_description: "Our Diploma in Computer Application (DCA) equips students and job seekers with essential office automation and introductory programming skills—spanning WordPad, MS Word, Microsoft Excel, Basic HTML, and Java.",
+        duration: "6–12 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "Windows & File Operations",
-            topics: [
-              "Desktop, folders, shortcuts & settings",
-              "USB, printing & scanning workflows",
-              "Basic troubleshooting & antivirus care",
-            ],
+            "module": "Subject 01",
+            "title": "Basic HTML",
+            "topics": [
+              "HTML structure, tags & attributes",
+              "Links, lists, images & tables",
+              "Forms & simple web pages"
+            ]
           },
           {
-            module: "Module 2",
-            title: "MS Word (Advanced)",
-            topics: [
-              "Styles, tables, mail merge & resumes",
-              "Headers, footers & print-ready layouts",
-              "PDF conversion & official letters",
-            ],
+            "module": "Subject 02",
+            "title": "Java",
+            "topics": [
+              "Variables, data types & operators",
+              "Conditionals, loops & methods",
+              "Introductory object-oriented concepts"
+            ]
           },
           {
-            module: "Module 3",
-            title: "MS Excel (Practical)",
-            topics: [
-              "Formulas, IF/VLOOKUP & charts",
-              "Sorting, filtering & billing sheets",
-              "Attendance & data reporting",
-            ],
+            "module": "Subject 03",
+            "title": "Microsoft Excel",
+            "topics": [
+              "Workbooks, formulas & functions",
+              "Sorting, filtering & charts",
+              "Billing sheets & practical reports"
+            ]
           },
           {
-            module: "Module 4",
-            title: "PowerPoint & Internet",
-            topics: [
-              "Professional slide decks",
-              "Email, cloud storage & online forms",
-              "Digital safety essentials",
-            ],
+            "module": "Subject 04",
+            "title": "MS Word",
+            "topics": [
+              "Formatting, tables & page setup",
+              "Official letters, resumes & mail merge",
+              "Print preview & PDF export"
+            ]
           },
+          {
+            "module": "Subject 05",
+            "title": "WordPad",
+            "topics": [
+              "Document creation & text styling",
+              "Inserting dates, lists & images",
+              "Saving & basic print workflows"
+            ]
+          }
         ],
-        highlights: [
-          "Hands-on Smart Lab+ sessions",
-          "Ideal for beginners & office roles",
-          "ISO-certified course completion",
-        ],
+        highlights: ["Includes 5 core exam subjects","Individual hands-on lab guidance","Online verifiable marksheet & certificate"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -591,61 +594,28 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000002",
-        slug: "dca-adca",
-        title: "DCA / ADCA",
-        category: "Diploma",
-        short_description:
-          "Comprehensive Diploma & Advanced Diploma in Computer Applications covering office automation, internet, accounting, design, and IT basics.",
-        full_description:
-          "Our flagship diploma track prepares learners for clerical, administrative, business, and computer-operator roles with broad practical coverage across fundamentals, MS Office, internet workflows, graphic design basics, and database/accounting concepts.",
-        duration: "6–12 Months",
+        id: "20000000-0000-4000-8000-000000000002",
+        slug: "basic-computer",
+        title: "Basic Computer",
+        category: "Foundation",
+        short_description: "Beginner-friendly computer training covering desktop essentials, files, typing basics, office tools, and daily digital tasks.",
+        full_description: "Designed for complete beginners, school students, and first-time computer users seeking practical confidence in operating a computer, managing documents, and working safely.",
+        duration: "1–3 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "Computer Fundamentals & OS",
-            topics: [
-              "Architecture, memory & peripherals",
-              "Windows management & utilities",
-              "Data backup & security hygiene",
-            ],
-          },
-          {
-            module: "Module 2",
-            title: "Office Automation Suite",
-            topics: [
-              "MS Word, Excel & PowerPoint mastery",
-              "Forms, reports & mail merge",
-              "Spreadsheet automation basics",
-            ],
-          },
-          {
-            module: "Module 3",
-            title: "Internet, Email & E-Governance",
-            topics: [
-              "Browsing, cloud docs & online portals",
-              "Email etiquette & attachments",
-              "Digital documentation basics",
-            ],
-          },
-          {
-            module: "Module 4",
-            title: "Design & Practical Project (ADCA)",
-            topics: [
-              "Intro to Photoshop & graphic tasks",
-              "Basic database / accounting concepts",
-              "Final lab project & exam",
-            ],
-          },
+            "module": "Subject 01",
+            "title": "Basic Computer",
+            "topics": [
+              "Computer fundamentals & hardware basics",
+              "Desktop, folders, files & shortcuts",
+              "Everyday typing & document practice"
+            ]
+          }
         ],
-        highlights: [
-          "Most-requested career diploma",
-          "Individual instructor attention",
-          "Verifiable certificate & result online",
-        ],
+        highlights: ["Ideal for first-time learners","Patient step-by-step teaching","Hands-on daily lab practice"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -656,52 +626,28 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000003",
-        slug: "ms-word",
-        title: "MS Word",
-        category: "Office",
-        short_description:
-          "Focused practical mastery of Microsoft Word for resumes, official letters, tables, mail merge, formatting, and print layouts.",
-        full_description:
-          "A concise, skill-focused course for students and staff who want fast, clean command over Microsoft Word documents—from school assignments and resumes to multi-page office reports.",
-        duration: "1 Month",
+        id: "20000000-0000-4000-8000-000000000003",
+        slug: "diploma-in-digital-marketing",
+        title: "Diploma in Digital Marketing",
+        category: "Diploma",
+        short_description: "Practical digital marketing training covering search visibility, social media strategy, online content, and campaign workflows.",
+        full_description: "Learn how modern businesses reach customers online using organic search fundamentals, social media platforms, content planning, and basic campaign tracking.",
+        duration: "3–6 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "Formatting & Page Setup",
-            topics: [
-              "Fonts, paragraphs, spacing & margins",
-              "Bullets, numbering & borders",
-              "Headers, footers & page numbers",
-            ],
-          },
-          {
-            module: "Module 2",
-            title: "Tables, Shapes & Media",
-            topics: [
-              "Designing structured tables",
-              "Inserting photos, charts & watermarks",
-              "Columns & brochure layouts",
-            ],
-          },
-          {
-            module: "Module 3",
-            title: "Mail Merge & Printing",
-            topics: [
-              "Bulk letters & envelopes",
-              "Table of contents & references",
-              "Print preview & PDF export",
-            ],
-          },
+            "module": "Subject 01",
+            "title": "Digital Marketing",
+            "topics": [
+              "Search engine optimization (SEO) fundamentals",
+              "Social media content & page management",
+              "Online campaigns & performance basics"
+            ]
+          }
         ],
-        highlights: [
-          "Fast practical syllabus",
-          "Real document exercises",
-          "Suitable for students & office staff",
-        ],
+        highlights: ["Practical business-focused curriculum","Social media & SEO fundamentals","ISO-certified diploma completion"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -712,52 +658,28 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000004",
-        slug: "internet",
-        title: "Internet",
-        category: "Foundation",
-        short_description:
-          "Essential internet training covering smart browsing, email, Google Workspace, online applications, downloads, and cyber safety.",
-        full_description:
-          "Build confidence handling daily online tasks—searching accurately, managing Gmail and Google Drive, filling government and exam forms safely, video calls, PDF handling, and avoiding online scams.",
-        duration: "1 Month",
+        id: "20000000-0000-4000-8000-000000000004",
+        slug: "java",
+        title: "Java",
+        category: "Programming",
+        short_description: "Focused Java programming course building strong foundations in syntax, logic, object-oriented programming, and practical coding.",
+        full_description: "Master core Java programming step by step—from setting up your workspace and mastering control flow to classes, inheritance, exception handling, and console projects.",
+        duration: "2–4 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "Browsing & Search Skills",
-            topics: [
-              "Web browsers, tabs & bookmarks",
-              "Smart search & verifying websites",
-              "Safe downloading & PDF tools",
-            ],
-          },
-          {
-            module: "Module 2",
-            title: "Email & Cloud Tools",
-            topics: [
-              "Gmail setup, drafts & attachments",
-              "Google Drive, Docs & sharing",
-              "Online meetings & calendar",
-            ],
-          },
-          {
-            module: "Module 3",
-            title: "Online Forms & Safety",
-            topics: [
-              "Filling portals & uploading documents",
-              "Strong passwords & OTP awareness",
-              "Recognizing phishing & fraud",
-            ],
-          },
+            "module": "Subject 01",
+            "title": "Java",
+            "topics": [
+              "Core syntax, variables & control flow",
+              "Classes, objects, inheritance & polymorphism",
+              "Arrays, exceptions & mini console programs"
+            ]
+          }
         ],
-        highlights: [
-          "Everyday real-world practice",
-          "Online safety focused",
-          "Beginner-friendly pace",
-        ],
+        highlights: ["Strong OOP programming foundation","Practical coding exercises","Individual debugging support"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -768,52 +690,28 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000005",
-        slug: "adobe-photoshop",
-        title: "Adobe Photoshop",
-        category: "Design",
-        short_description:
-          "Image editing, photo retouching, background removal, banners, posters, passport-photo layouts, and social media graphics.",
-        full_description:
-          "Learn professional photo editing and graphic design in Adobe Photoshop—covering layers, selections, masking, color correction, typography, social creatives, and print/web exports.",
-        duration: "2–3 Months",
+        id: "20000000-0000-4000-8000-000000000005",
+        slug: "punjabi-typing",
+        title: "Punjabi Typing",
+        category: "Typing",
+        short_description: "Punjabi touch-typing speed and accuracy coaching designed for Punjab government exams, clerical roles, and office work.",
+        full_description: "Build reliable finger placement, high typing speed, and low error rates in Punjabi with structured daily drills and exam-style timed practice tests.",
+        duration: "1–3 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "Workspace, Layers & Selections",
-            topics: [
-              "Canvas sizes, DPI & color modes",
-              "Layers, blend modes & smart objects",
-              "Selection tools & cutouts",
-            ],
-          },
-          {
-            module: "Module 2",
-            title: "Retouching & Masking",
-            topics: [
-              "Layer masks & non-destructive edits",
-              "Color grading & light fixes",
-              "Background & object cleanup",
-            ],
-          },
-          {
-            module: "Module 3",
-            title: "Print & Social Graphics",
-            topics: [
-              "Posters, flyers, thumbnails & banners",
-              "Passport photo sheet workflows",
-              "CMYK print & RGB web export",
-            ],
-          },
+            "module": "Subject 01",
+            "title": "Punjabi Typing",
+            "topics": [
+              "Punjabi keyboard layout & key placement",
+              "Word, sentence & paragraph drills",
+              "Timed speed & accuracy assessments"
+            ]
+          }
         ],
-        highlights: [
-          "Practical studio & print workflows",
-          "Non-destructive editing habits",
-          "Portfolio-ready creative exercises",
-        ],
+        highlights: ["Exam-oriented Punjabi typing practice","Timed accuracy & speed mock tests","Suitable for Punjab govt. & clerical exams"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -824,52 +722,28 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000006",
-        slug: "typing-courses",
-        title: "Typing Courses (Hindi, English, Punjabi)",
-        category: "Skill",
-        short_description:
-          "Touch-typing speed and accuracy training in Hindi, English, and Punjabi for clerical exams, government tests, and office jobs.",
-        full_description:
-          "Dedicated typing practice building proper finger placement, high words-per-minute speed, and minimal error rates across English, Hindi, and Punjabi (Raavi / standard exam layouts) with timed mock tests.",
+        id: "20000000-0000-4000-8000-000000000006",
+        slug: "hindi-typing",
+        title: "Hindi Typing",
+        category: "Typing",
+        short_description: "Hindi typing course focused on keyboard mastery, matra accuracy, speed building, and timed government exam preparation.",
+        full_description: "Gain fast, accurate Hindi typing skills through structured drills covering character keys, matras, conjuncts, and timed paragraph tests.",
         duration: "1–3 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "English Touch Typing",
-            topics: [
-              "Home row & correct finger placement",
-              "Speed drills & rhythm building",
-              "Timed accuracy assessments",
-            ],
-          },
-          {
-            module: "Module 2",
-            title: "Hindi Typing",
-            topics: [
-              "Hindi keyboard layout mastery",
-              "Matra & conjunct character drills",
-              "Exam-style paragraph tests",
-            ],
-          },
-          {
-            module: "Module 3",
-            title: "Punjabi Typing",
-            topics: [
-              "Punjabi keyboard layout practice",
-              "Official typing speed targets",
-              "Mock tests & error review",
-            ],
-          },
+            "module": "Subject 01",
+            "title": "Hindi Typing",
+            "topics": [
+              "Hindi keyboard layout & finger positions",
+              "Matra, conjunct & speed-building drills",
+              "Exam-pattern timed paragraph tests"
+            ]
+          }
         ],
-        highlights: [
-          "Covers Hindi, English & Punjabi",
-          "Exam-oriented speed drills",
-          "Regular timed mock tests",
-        ],
+        highlights: ["Matra & conjunct accuracy drills","Timed speed tests & error review","Prepared for clerical & govt. tests"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -880,52 +754,28 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000007",
-        slug: "computer-fundamentals",
-        title: "Computer Fundamentals",
-        category: "Foundation",
-        short_description:
-          "Strong core understanding of computer hardware, software, memory, operating systems, input/output devices, and digital basics.",
-        full_description:
-          "Ideal for school/college learners and first-time computer users seeking clear conceptual grounding in how computers work, software categories, storage, networking basics, and safe system usage.",
-        duration: "1–2 Months",
+        id: "20000000-0000-4000-8000-000000000007",
+        slug: "photoshop",
+        title: "Photoshop",
+        category: "Design",
+        short_description: "Hands-on Adobe Photoshop training for photo editing, retouching, background removal, banners, posters, and print layouts.",
+        full_description: "Learn practical image editing and graphic design workflows in Adobe Photoshop—covering layers, selections, masking, color correction, studio photo sheets, and social media graphics.",
+        duration: "2–3 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "Hardware & Architecture",
-            topics: [
-              "CPU, RAM, storage & motherboard",
-              "Input & output peripherals",
-              "Generations & types of computers",
-            ],
-          },
-          {
-            module: "Module 2",
-            title: "Software & Operating Systems",
-            topics: [
-              "System vs application software",
-              "File systems & task management",
-              "Installing & updating software safely",
-            ],
-          },
-          {
-            module: "Module 3",
-            title: "Networking & Security Basics",
-            topics: [
-              "LAN, Wi-Fi & internet essentials",
-              "Viruses, malware & backups",
-              "Basic digital troubleshooting",
-            ],
-          },
+            "module": "Subject 01",
+            "title": "Adobe Photoshop",
+            "topics": [
+              "Workspace, layers, selections & masking",
+              "Photo retouching & color correction",
+              "Posters, banners, passport photos & exports"
+            ]
+          }
         ],
-        highlights: [
-          "Clear conceptual foundation",
-          "Great for school & college exams",
-          "Simple step-by-step teaching",
-        ],
+        highlights: ["Dedicated Adobe Photoshop track","Studio, print & social media workflows","Non-destructive editing skills"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -936,61 +786,64 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000008",
-        slug: "computer-programming",
-        title: "Computer Programming (HTML, CSS, JavaScript, Python)",
-        category: "Development",
-        short_description:
-          "Hands-on coding track covering HTML, CSS, JavaScript for responsive websites and Python for logic, automation, and problem solving.",
-        full_description:
-          "Go from zero coding experience to building real web pages and Python scripts—learning semantic HTML5, modern CSS layout, JavaScript interactivity, and clean Python programming fundamentals.",
-        duration: "4–6 Months",
+        id: "20000000-0000-4000-8000-000000000008",
+        slug: "computer-programming-and-basic-web-designing",
+        title: "Computer Programming and Basic Web Designing",
+        category: "Programming",
+        short_description: "Multi-language programming and web design track covering ASP, Basic HTML, C++, Java, and Python.",
+        full_description: "Build versatile software and web development skills across five core subjects: ASP, Basic HTML, C++, Java, and Python—backed by guided coding sessions in our lab.",
+        duration: "6 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "HTML5 & Semantic Structure",
-            topics: [
-              "Elements, attributes & forms",
-              "Accessibility & page hierarchy",
-              "Multi-page site structure",
-            ],
+            "module": "Subject 01",
+            "title": "ASP",
+            "topics": [
+              "Active Server Pages basics",
+              "Server-side scripting & forms",
+              "Dynamic web page workflows"
+            ]
           },
           {
-            module: "Module 2",
-            title: "Modern CSS & Responsive Design",
-            topics: [
-              "Flexbox, Grid & spacing",
-              "Typography & color systems",
-              "Mobile-first layouts",
-            ],
+            "module": "Subject 02",
+            "title": "Basic HTML",
+            "topics": [
+              "Document structure, headings & links",
+              "Lists, images, tables & forms",
+              "Building clean static web pages"
+            ]
           },
           {
-            module: "Module 3",
-            title: "JavaScript Essentials",
-            topics: [
-              "Variables, functions & arrays",
-              "DOM manipulation & events",
-              "Interactive form validation",
-            ],
+            "module": "Subject 03",
+            "title": "C++",
+            "topics": [
+              "Data types, operators & control flow",
+              "Functions, arrays & pointers basics",
+              "Object-oriented programming fundamentals"
+            ]
           },
           {
-            module: "Module 4",
-            title: "Python Programming",
-            topics: [
-              "Syntax, loops & conditionals",
-              "Functions, lists & dictionaries",
-              "Mini automation & logic projects",
-            ],
+            "module": "Subject 04",
+            "title": "Java",
+            "topics": [
+              "Core syntax & control structures",
+              "Classes, objects & OOP principles",
+              "Practical coding exercises"
+            ]
           },
+          {
+            "module": "Subject 05",
+            "title": "Python",
+            "topics": [
+              "Variables, loops & functions",
+              "Lists, dictionaries & strings",
+              "Problem solving & mini scripts"
+            ]
+          }
         ],
-        highlights: [
-          "Covers Web + Python together",
-          "Build real mini-projects",
-          "Individual debugging guidance",
-        ],
+        highlights: ["5 subjects: ASP, Basic HTML, C++, Java, Python","Covers both web & programming logic","Subject-wise marksheet & certificate"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
@@ -1001,57 +854,291 @@ function createInitialStore(): LocalDbShape {
         updated_at: now,
       },
       {
-        id: "10000000-0000-4000-8000-000000000009",
-        slug: "ai-courses",
-        title: "AI Courses",
-        category: "Emerging Tech",
-        short_description:
-          "Practical Artificial Intelligence training: prompting, productivity workflows, AI tools for study & business, and responsible usage.",
-        full_description:
-          "Understand how modern AI tools work and use them practically for writing, research, spreadsheets, coding assistance, design ideation, presentations, and everyday business productivity—safely and critically.",
-        duration: "1–3 Months",
+        id: "20000000-0000-4000-8000-000000000009",
+        slug: "advanced-basic-and-internet",
+        title: "Advanced Basic and Internet",
+        category: "Foundation",
+        short_description: "Complete office and online productivity program covering Introduction to Internet, Microsoft Excel, Microsoft PowerPoint, MS Word, and WordPad.",
+        full_description: "Ideal for students and office job seekers wanting complete command over document creation, spreadsheets, presentations, and everyday internet workflows across all five core subjects.",
+        duration: "3–6 Months",
         fee_amount: null,
         fee_currency: "INR",
         fee_note: "Contact center for current batch fee",
         syllabus: [
           {
-            module: "Module 1",
-            title: "AI Foundations",
-            topics: [
-              "What modern AI & LLMs can and cannot do",
-              "Fact-checking, privacy & responsible use",
-              "Choosing the right AI tool for the task",
-            ],
+            "module": "Subject 01",
+            "title": "Introduction to Internet",
+            "topics": [
+              "Web browsing, search & downloads",
+              "Email, Google Drive & online forms",
+              "Digital safety & password hygiene"
+            ]
           },
           {
-            module: "Module 2",
-            title: "Effective Prompting",
-            topics: [
-              "Structured prompts & context framing",
-              "Iterating, summarizing & organizing notes",
-              "Research & study assistance workflows",
-            ],
+            "module": "Subject 02",
+            "title": "Microsoft Excel",
+            "topics": [
+              "Formulas, functions & data sheets",
+              "Charts, sorting & filtering",
+              "Practical billing & report sheets"
+            ]
           },
           {
-            module: "Module 3",
-            title: "AI for Office, Coding & Creative Work",
-            topics: [
-              "Drafting docs, emails & spreadsheets faster",
-              "Using AI alongside HTML/CSS/Python",
-              "Creative brainstorming & presentations",
-            ],
+            "module": "Subject 03",
+            "title": "Microsoft PowerPoint",
+            "topics": [
+              "Slide layouts, themes & design",
+              "Transitions, animations & charts",
+              "Presenting & exporting slide decks"
+            ]
           },
+          {
+            "module": "Subject 04",
+            "title": "MS Word",
+            "topics": [
+              "Formatting, tables, mail merge & resumes",
+              "Headers, footers & official letters",
+              "Print layout & PDF export"
+            ]
+          },
+          {
+            "module": "Subject 05",
+            "title": "WordPad",
+            "topics": [
+              "Quick document editing & styling",
+              "Lists, alignment & basic inserts",
+              "Saving & printing essentials"
+            ]
+          }
         ],
-        highlights: [
-          "Practical everyday AI workflows",
-          "Safe & responsible usage focus",
-          "Updated hands-on exercises",
-        ],
+        highlights: ["5 subjects including Excel, PowerPoint & Internet","Practical office document workflows","Subject-wise verifiable marksheet"],
         thumbnail_url: null,
         seo_title: null,
         seo_description: null,
         is_featured: true,
         sort_order: 9,
+        is_active: true,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: "20000000-0000-4000-8000-000000000010",
+        slug: "basic-computer-and-internet",
+        title: "Basic Computer and Internet",
+        category: "Foundation",
+        short_description: "Essential computer and internet course covering Introduction to Internet, Microsoft Excel, Microsoft PowerPoint, MS Word, and WordPad.",
+        full_description: "Build confident day-to-day computer and online skills across five foundational subjects: Introduction to Internet, Microsoft Excel, Microsoft PowerPoint, MS Word, and WordPad.",
+        duration: "2–3 Months",
+        fee_amount: null,
+        fee_currency: "INR",
+        fee_note: "Contact center for current batch fee",
+        syllabus: [
+          {
+            "module": "Subject 01",
+            "title": "Introduction to Internet",
+            "topics": [
+              "Browsers, search & email basics",
+              "Online forms, downloads & PDF tools",
+              "Safe browsing habits"
+            ]
+          },
+          {
+            "module": "Subject 02",
+            "title": "Microsoft Excel",
+            "topics": [
+              "Entering data, basic formulas & formatting",
+              "Simple tables, sums & charts",
+              "Printing spreadsheets cleanly"
+            ]
+          },
+          {
+            "module": "Subject 03",
+            "title": "Microsoft PowerPoint",
+            "topics": [
+              "Creating clean slides & themes",
+              "Adding text, images & bullet points",
+              "Basic slide transitions"
+            ]
+          },
+          {
+            "module": "Subject 04",
+            "title": "MS Word",
+            "topics": [
+              "Typing, formatting & page setup",
+              "Tables, resumes & applications",
+              "Saving & printing documents"
+            ]
+          },
+          {
+            "module": "Subject 05",
+            "title": "WordPad",
+            "topics": [
+              "Basic text editing & formatting",
+              "Saving, opening & organizing files",
+              "Introductory print workflow"
+            ]
+          }
+        ],
+        highlights: ["5 core subjects for daily & office work","Beginner-friendly lab pacing","Subject-wise marksheet included"],
+        thumbnail_url: null,
+        seo_title: null,
+        seo_description: null,
+        is_featured: true,
+        sort_order: 10,
+        is_active: true,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: "20000000-0000-4000-8000-000000000011",
+        slug: "adcap-1st-year",
+        title: "Advanced Diploma in Computer Applications and Programming (1st Year)",
+        category: "Advanced Diploma",
+        short_description: "First-year ADCAP curriculum covering Data Structure & Algorithms, Fundamental of Computer, Network Concept, Operating System, Soft Skills & Communication, and Software Engineering.",
+        full_description: "Year 1 of our comprehensive Advanced Diploma in Computer Applications and Programming lays strong computer science, systems, networking, engineering, and communication foundations across six core subjects.",
+        duration: "12 Months",
+        fee_amount: null,
+        fee_currency: "INR",
+        fee_note: "Contact center for current batch fee",
+        syllabus: [
+          {
+            "module": "Subject 01",
+            "title": "Data Structure & Algorithms",
+            "topics": [
+              "Arrays, stacks, queues & linked lists",
+              "Trees, graphs & complexity basics",
+              "Searching & sorting algorithms"
+            ]
+          },
+          {
+            "module": "Subject 02",
+            "title": "Fundamental of Computer",
+            "topics": [
+              "Computer architecture, CPU & memory",
+              "Number systems & input/output devices",
+              "Hardware, software & generations"
+            ]
+          },
+          {
+            "module": "Subject 03",
+            "title": "Network Concept",
+            "topics": [
+              "LAN, WAN, topologies & protocols",
+              "OSI/TCP-IP models & IP addressing",
+              "Routers, switches & basic network setup"
+            ]
+          },
+          {
+            "module": "Subject 04",
+            "title": "Operating System",
+            "topics": [
+              "Process, memory & file management",
+              "Scheduling, deadlocks & concurrency",
+              "Windows & Linux OS fundamentals"
+            ]
+          },
+          {
+            "module": "Subject 05",
+            "title": "Soft Skills & Communication",
+            "topics": [
+              "Professional communication & email writing",
+              "Presentation, teamwork & interview skills",
+              "Workplace etiquette & confidence"
+            ]
+          },
+          {
+            "module": "Subject 06",
+            "title": "Software Engineering",
+            "topics": [
+              "SDLC models & requirement analysis",
+              "System design, UML & documentation",
+              "Testing, maintenance & quality practices"
+            ]
+          }
+        ],
+        highlights: ["6 official Year-1 exam subjects","Strong CS & systems foundation","Subject-wise marksheet & diploma track"],
+        thumbnail_url: null,
+        seo_title: null,
+        seo_description: null,
+        is_featured: true,
+        sort_order: 11,
+        is_active: true,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: "20000000-0000-4000-8000-000000000012",
+        slug: "adcap-2nd-year",
+        title: "Advanced Diploma in Computer Applications and Programming (2nd Year)",
+        category: "Advanced Diploma",
+        short_description: "Second-year ADCAP curriculum covering Cyber Security, Database Management, Mobile App Development, Programming Languages, Project, and Web Technologies.",
+        full_description: "Year 2 of our Advanced Diploma in Computer Applications and Programming advances learners into security, databases, mobile apps, programming languages, modern web technologies, and a capstone project.",
+        duration: "12 Months",
+        fee_amount: null,
+        fee_currency: "INR",
+        fee_note: "Contact center for current batch fee",
+        syllabus: [
+          {
+            "module": "Subject 01",
+            "title": "Cyber Security",
+            "topics": [
+              "Threats, malware, phishing & prevention",
+              "Authentication, encryption & safe networks",
+              "Cyber hygiene & security best practices"
+            ]
+          },
+          {
+            "module": "Subject 02",
+            "title": "Database Management",
+            "topics": [
+              "Relational schema, keys & normalization",
+              "SQL queries, joins & transactions",
+              "Backup, indexing & data integrity"
+            ]
+          },
+          {
+            "module": "Subject 03",
+            "title": "Mobile App Development",
+            "topics": [
+              "Mobile UI layouts & navigation",
+              "App lifecycles, state & data storage",
+              "Testing & packaging fundamentals"
+            ]
+          },
+          {
+            "module": "Subject 04",
+            "title": "Programming Languages",
+            "topics": [
+              "Paradigms: procedural & object-oriented",
+              "Core concepts across modern languages",
+              "Debugging & clean coding practices"
+            ]
+          },
+          {
+            "module": "Subject 05",
+            "title": "Project",
+            "topics": [
+              "Problem definition & architecture plan",
+              "Implementation, testing & documentation",
+              "Final demonstration & viva review"
+            ]
+          },
+          {
+            "module": "Subject 06",
+            "title": "Web Technologies",
+            "topics": [
+              "HTML, CSS & JavaScript workflows",
+              "Client-server HTTP & REST concepts",
+              "Responsive & dynamic web deployment"
+            ]
+          }
+        ],
+        highlights: ["6 official Year-2 exam subjects","Includes capstone practical Project","Subject-wise marksheet & diploma track"],
+        thumbnail_url: null,
+        seo_title: null,
+        seo_description: null,
+        is_featured: true,
+        sort_order: 12,
         is_active: true,
         created_at: now,
         updated_at: now,

@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { sanitizePdfText } from "@/lib/courses/subjects";
 import { readLocalDb } from "@/lib/db/local-store";
 import { getSiteSettings } from "@/lib/db/queries";
 import {
@@ -158,7 +159,7 @@ export async function GET(req: NextRequest) {
     color: primary,
   });
 
-  page.drawText(settings.brand_name.toUpperCase(), {
+  page.drawText(sanitizePdfText(settings.brand_name).toUpperCase(), {
     x: 52,
     y: height - 70,
     size: 22,
@@ -173,7 +174,7 @@ export async function GET(req: NextRequest) {
     color: accent,
   });
   if (settings.address) {
-    page.drawText(settings.address.slice(0, 80), {
+    page.drawText(sanitizePdfText(settings.address).slice(0, 80), {
       x: 52,
       y: height - 114,
       size: 8.5,
@@ -213,17 +214,17 @@ export async function GET(req: NextRequest) {
       font: bold,
       color: slate,
     });
-    page.drawText(String(value).slice(0, 38), {
+    page.drawText(sanitizePdfText(value).slice(0, 42), {
       x: col,
       y: rowY - 12,
-      size: 10.5,
+      size: 9.5,
       font: bold,
       color: ink,
     });
   });
 
-  // Subject Marks Table
-  y -= 130;
+  // Subject Marks Table (dynamic sizing for 1..16+ subjects)
+  y -= 128;
   page.drawRectangle({
     x: 48,
     y: y - 24,
@@ -231,24 +232,68 @@ export async function GET(req: NextRequest) {
     height: 26,
     color: primary,
   });
-  page.drawText("SUBJECT", { x: 64, y: y - 15, size: 9, font: bold, color: rgb(1, 1, 1) });
-  page.drawText("MAX MARKS", { x: 350, y: y - 15, size: 9, font: bold, color: rgb(1, 1, 1) });
-  page.drawText("OBTAINED", { x: 455, y: y - 15, size: 9, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("SR.", { x: 58, y: y - 15, size: 8.5, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("SUBJECT", { x: 92, y: y - 15, size: 8.5, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("MAX", { x: 344, y: y - 15, size: 8.5, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("OBT.", { x: 400, y: y - 15, size: 8.5, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("%", { x: 454, y: y - 15, size: 8.5, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("STATUS", { x: 496, y: y - 15, size: 8.5, font: bold, color: rgb(1, 1, 1) });
+
+  const rowHeight = data.marks.length > 10 ? 21 : 26;
+  const rowFontSize = data.marks.length > 10 ? 8.5 : 9.5;
+  const passGreen = rgb(0.02, 0.47, 0.34);
+  const failRed = rgb(0.72, 0.11, 0.11);
 
   y -= 24;
-  for (const m of data.marks) {
-    y -= 26;
-    if (y < 180) break;
+  data.marks.forEach((m, idx) => {
+    y -= rowHeight;
+    if (y < 185) return;
+    if (idx % 2 === 1) {
+      page.drawRectangle({
+        x: 48,
+        y,
+        width: width - 96,
+        height: rowHeight,
+        color: rgb(0.98, 0.99, 1),
+      });
+    }
     page.drawLine({
       start: { x: 48, y },
       end: { x: width - 48, y },
       color: border,
-      thickness: 0.75,
+      thickness: 0.6,
     });
-    page.drawText(String(m.subject).slice(0, 42), { x: 64, y: y + 8, size: 10, font, color: ink });
-    page.drawText(String(m.max_marks), { x: 365, y: y + 8, size: 10, font, color: ink });
-    page.drawText(String(m.obtained_marks), { x: 470, y: y + 8, size: 10, font: bold, color: ink });
-  }
+    const maxVal = Number(m.max_marks) || 0;
+    const obtVal = Number(m.obtained_marks) || 0;
+    const rowPct = maxVal > 0 ? Math.round((obtVal / maxVal) * 100) : 0;
+    const rowPass = maxVal > 0 && rowPct >= 33;
+    const textY = y + Math.round((rowHeight - rowFontSize) / 2) + 1;
+
+    page.drawText(String(idx + 1).padStart(2, "0"), {
+      x: 58,
+      y: textY,
+      size: rowFontSize,
+      font,
+      color: slate,
+    });
+    page.drawText(sanitizePdfText(m.subject).slice(0, 42), {
+      x: 92,
+      y: textY,
+      size: rowFontSize,
+      font,
+      color: ink,
+    });
+    page.drawText(String(maxVal), { x: 344, y: textY, size: rowFontSize, font, color: ink });
+    page.drawText(String(obtVal), { x: 400, y: textY, size: rowFontSize, font: bold, color: ink });
+    page.drawText(`${rowPct}%`, { x: 454, y: textY, size: rowFontSize, font, color: slate });
+    page.drawText(rowPass ? "PASS" : "FAIL", {
+      x: 496,
+      y: textY,
+      size: rowFontSize - 1,
+      font: bold,
+      color: rowPass ? passGreen : failRed,
+    });
+  });
 
   // Summary strip
   y -= 54;
@@ -262,11 +307,13 @@ export async function GET(req: NextRequest) {
     borderWidth: 1,
   });
   page.drawText(
-    `Total: ${data.obtained_marks} / ${data.total_marks}    |    Percentage: ${data.percentage}%    |    Grade: ${data.grade || "—"}    |    Result: ${data.result_status.toUpperCase()}`,
+    sanitizePdfText(
+      `Total: ${data.obtained_marks} / ${data.total_marks}    |    Percentage: ${data.percentage}%    |    Grade: ${data.grade || "-"}    |    Result: ${data.result_status.toUpperCase()}`
+    ),
     {
-      x: 64,
+      x: 62,
       y: y + 18,
-      size: 10,
+      size: 9.5,
       font: bold,
       color: primary,
     }
@@ -279,7 +326,7 @@ export async function GET(req: NextRequest) {
     color: border,
     thickness: 0.75,
   });
-  page.drawText(`Issue Date: ${data.issue_date || "—"}`, {
+  page.drawText(`Issue Date: ${sanitizePdfText(data.issue_date)}`, {
     x: 48,
     y: 84,
     size: 9,
@@ -287,7 +334,9 @@ export async function GET(req: NextRequest) {
     color: slate,
   });
   page.drawText(
-    `Digitally generated marksheet • Verify online at ${settings.domain_url || "www.bajwacomputers.in"}/check-result`,
+    sanitizePdfText(
+      `Digitally generated marksheet * Verify online at ${settings.domain_url || "www.bajwacomputers.in"}/check-result`
+    ),
     {
       x: 48,
       y: 66,
@@ -298,7 +347,7 @@ export async function GET(req: NextRequest) {
   );
   if (settings.phone || settings.email) {
     page.drawText(
-      [settings.phone, settings.email].filter(Boolean).join(" • "),
+      sanitizePdfText([settings.phone, settings.email].filter(Boolean).join(" | ")),
       {
         x: 48,
         y: 50,

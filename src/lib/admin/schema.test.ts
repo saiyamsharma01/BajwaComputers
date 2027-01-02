@@ -87,4 +87,40 @@ describe("buildResourceSchema", () => {
       }).success
     ).toBe(true);
   });
+
+  it("allows syllabus modules with optional module label and rejects unknown keys", () => {
+    const schema = buildResourceSchema(ADMIN_RESOURCES.courses, "create");
+    expect(
+      schema.safeParse({
+        title: "Diploma in Computer Application",
+        slug: "diploma-in-computer-application",
+        category: "Diploma",
+        short_description: "Core DCA course",
+        syllabus: [
+          {
+            module: "Subject 01",
+            title: "Basic HTML",
+            topics: ["Tags", "Forms"],
+          },
+        ],
+      }).success
+    ).toBe(true);
+
+    expect(
+      schema.safeParse({
+        title: "Diploma in Computer Application",
+        slug: "diploma-in-computer-application",
+        category: "Diploma",
+        short_description: "Core DCA course",
+        syllabus: [
+          {
+            module: "Subject 01",
+            title: "Basic HTML",
+            topics: ["Tags"],
+            injected: true,
+          },
+        ],
+      }).success
+    ).toBe(false);
+  });
 });

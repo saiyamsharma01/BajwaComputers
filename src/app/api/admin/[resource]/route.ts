@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { logAdminAudit } from "@/lib/admin/audit";
 import { can } from "@/lib/admin/permissions";
 import { revalidateForResource } from "@/lib/cache/revalidate";
+import { suggestGrade } from "@/lib/courses/subjects";
 import { ADMIN_RESOURCES, type ResourceConfig } from "@/lib/admin/resources";
 import { buildResourceSchema, isUuid } from "@/lib/admin/schema";
 import {
@@ -65,8 +66,12 @@ function finalizePayload(
     clean.marks = marks;
     clean.total_marks = total;
     clean.obtained_marks = obtained;
-    clean.percentage =
+    const percentage =
       total > 0 ? Number(((obtained / total) * 100).toFixed(2)) : 0;
+    clean.percentage = percentage;
+    if (!String(clean.grade || "").trim() && total > 0) {
+      clean.grade = suggestGrade(percentage);
+    }
   }
 
   if (

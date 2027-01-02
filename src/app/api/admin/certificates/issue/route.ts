@@ -146,10 +146,11 @@ export async function POST(req: NextRequest) {
         return safeInternalError("cert-issue-student", stErr);
       }
 
-      // 2. Upsert published PASS result carrying certificate_number & issue_date
+      // 2. Upsert published PASS result carrying certificate_number & issue_date.
+      // Preserve any existing subject-wise marks instead of overwriting them with a summary row!
       const { data: existing } = await supabase
         .from("results")
-        .select("id")
+        .select("id, marks, total_marks, obtained_marks, percentage, grade")
         .eq("student_id", parsedData.student_id)
         .eq("exam_name", parsedData.exam_name)
         .eq("exam_session", sessionLabel)
@@ -157,15 +158,34 @@ export async function POST(req: NextRequest) {
 
       let resultId = "";
       if (existing?.id) {
+        const existingMarks = Array.isArray(existing.marks)
+          ? (existing.marks as { subject: string; max_marks: number; obtained_marks: number }[])
+          : [];
+        const keepSubjectMarks =
+          existingMarks.length > 1 ||
+          (existingMarks.length === 1 &&
+            existingMarks[0]?.subject &&
+            existingMarks[0].subject !== parsedData.exam_name);
+
+        const nextMarks = keepSubjectMarks ? existingMarks : marksArray;
+        const nextTotal = keepSubjectMarks
+          ? existingMarks.reduce((s, m) => s + (Number(m.max_marks) || 0), 0)
+          : parsedData.total_marks;
+        const nextObtained = keepSubjectMarks
+          ? existingMarks.reduce((s, m) => s + (Number(m.obtained_marks) || 0), 0)
+          : parsedData.obtained_marks;
+        const nextPct =
+          nextTotal > 0 ? Number(((nextObtained / nextTotal) * 100).toFixed(2)) : pct;
+
         const { data: upd, error: uErr } = await supabase
           .from("results")
           .update({
             course_id: parsedData.course_id || null,
-            marks: marksArray,
-            total_marks: parsedData.total_marks,
-            obtained_marks: parsedData.obtained_marks,
-            percentage: pct,
-            grade: parsedData.grade,
+            marks: nextMarks,
+            total_marks: nextTotal,
+            obtained_marks: nextObtained,
+            percentage: nextPct,
+            grade: parsedData.grade || existing.grade,
             result_status: "pass",
             certificate_number: parsedData.application_no,
             issue_date: parsedData.issue_date,
@@ -247,15 +267,31 @@ export async function POST(req: NextRequest) {
 
     let resultId = "";
     if (existingIdx !== -1) {
-      resultId = db.results[existingIdx].id;
+      const prev = db.results[existingIdx];
+      resultId = prev.id;
+      const keepSubjectMarks =
+        prev.marks.length > 1 ||
+        (prev.marks.length === 1 &&
+          prev.marks[0]?.subject &&
+          prev.marks[0].subject !== parsedData.exam_name);
+      const nextMarks = keepSubjectMarks ? prev.marks : marksArray;
+      const nextTotal = keepSubjectMarks
+        ? prev.marks.reduce((s, m) => s + (Number(m.max_marks) || 0), 0)
+        : parsedData.total_marks;
+      const nextObtained = keepSubjectMarks
+        ? prev.marks.reduce((s, m) => s + (Number(m.obtained_marks) || 0), 0)
+        : parsedData.obtained_marks;
+      const nextPct =
+        nextTotal > 0 ? Number(((nextObtained / nextTotal) * 100).toFixed(2)) : pct;
+
       db.results[existingIdx] = {
-        ...db.results[existingIdx],
+        ...prev,
         course_id: parsedData.course_id || db.students[sIdx].course_id,
-        marks: marksArray,
-        total_marks: parsedData.total_marks,
-        obtained_marks: parsedData.obtained_marks,
-        percentage: pct,
-        grade: parsedData.grade,
+        marks: nextMarks,
+        total_marks: nextTotal,
+        obtained_marks: nextObtained,
+        percentage: nextPct,
+        grade: parsedData.grade || prev.grade,
         result_status: "pass",
         certificate_number: parsedData.application_no,
         issue_date: parsedData.issue_date,

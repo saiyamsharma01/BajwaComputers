@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAdminAudit } from "@/lib/admin/audit";
+import { extractSubjectsFromCourse } from "@/lib/courses/subjects";
 import { readLocalDb } from "@/lib/db/local-store";
 import { getAuthenticatedAdmin } from "@/lib/security/admin-auth";
 import {
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
     const supabase = createServiceSupabaseClient();
     let studentQuery = supabase
       .from("students")
-      .select("id, roll_number, full_name")
+      .select("id, roll_number, full_name, course_id")
       .order("created_at", { ascending: false });
 
     if (rawQ.length >= 2) {
@@ -40,11 +41,33 @@ export async function GET(req: NextRequest) {
     }
 
     const [prodCats, blogCats, courses, students] = await Promise.all([
-      supabase.from("product_categories").select("id, name").order("sort_order", { ascending: true }),
-      supabase.from("blog_categories").select("id, name").order("sort_order", { ascending: true }),
-      supabase.from("courses").select("id, title").order("sort_order", { ascending: true }),
+      supabase
+        .from("product_categories")
+        .select("id, name")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("blog_categories")
+        .select("id, name")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("courses")
+        .select("id, title, syllabus, is_active, sort_order")
+        .order("is_active", { ascending: false })
+        .order("sort_order", { ascending: true }),
       studentQuery,
     ]);
+
+    const courseRows = courses.data ?? [];
+    const courseSubjects: Record<string, string[]> = {};
+    for (const c of courseRows) {
+      courseSubjects[c.id] = extractSubjectsFromCourse(c);
+    }
+
+    const studentRows = students.data ?? [];
+    const studentCourses: Record<string, string | null> = {};
+    for (const s of studentRows) {
+      studentCourses[s.id] = s.course_id ?? null;
+    }
 
     return NextResponse.json({
       product_categories: (prodCats.data ?? []).map((r) => ({
@@ -55,19 +78,33 @@ export async function GET(req: NextRequest) {
         value: r.id,
         label: r.name,
       })),
-      courses: (courses.data ?? []).map((r) => ({
+      courses: courseRows.map((r) => ({
         value: r.id,
-        label: r.title,
+        label: r.is_active ? r.title : `${r.title} (Archived)`,
       })),
-      students: (students.data ?? []).map((r) => ({
+      students: studentRows.map((r) => ({
         value: r.id,
         label: `${r.roll_number} — ${r.full_name}`,
       })),
+      course_subjects: courseSubjects,
+      student_courses: studentCourses,
     });
   }
 
   if (isLocalDevMode()) {
     const db = readLocalDb();
+    const sortedCourses = [...db.courses].sort(
+      (a, b) => Number(b.is_active) - Number(a.is_active) || a.sort_order - b.sort_order
+    );
+    const courseSubjects: Record<string, string[]> = {};
+    for (const c of sortedCourses) {
+      courseSubjects[c.id] = extractSubjectsFromCourse(c);
+    }
+    const studentCourses: Record<string, string | null> = {};
+    for (const s of db.students) {
+      studentCourses[s.id] = s.course_id ?? null;
+    }
+
     return NextResponse.json({
       product_categories: db.product_categories.map((r) => ({
         value: r.id,
@@ -77,14 +114,16 @@ export async function GET(req: NextRequest) {
         value: r.id,
         label: r.name,
       })),
-      courses: db.courses.map((r) => ({
+      courses: sortedCourses.map((r) => ({
         value: r.id,
-        label: r.title,
+        label: r.is_active ? r.title : `${r.title} (Archived)`,
       })),
       students: db.students.map((r) => ({
         value: r.id,
         label: `${r.roll_number} — ${r.full_name}`,
       })),
+      course_subjects: courseSubjects,
+      student_courses: studentCourses,
     });
   }
 
@@ -93,5 +132,7 @@ export async function GET(req: NextRequest) {
     blog_categories: [],
     courses: [],
     students: [],
+    course_subjects: {},
+    student_courses: {},
   });
 }
