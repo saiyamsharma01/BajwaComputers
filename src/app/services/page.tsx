@@ -9,7 +9,7 @@ import { getHighlights, getSiteSettings } from "@/lib/db/queries";
 import { SERVICE_FALLBACK_ITEMS } from "@/lib/db/service-fallback";
 import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();

@@ -2,7 +2,6 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import {
   AnimatePresence,
   motion,
@@ -14,7 +13,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, SplitText);
+  gsap.registerPlugin(ScrollTrigger);
 }
 
 const PRELOADER_WORDS = ["Learn", "Build", "Print", "Solve"];
@@ -276,7 +275,7 @@ export function AmbientCursorGlow() {
 }
 
 /**
- * GSAP SplitText line reveal (autoSplit: true, tween returned inside onSplit).
+ * Upward masked text/heading reveal (uses GSAP ScrollTrigger — Vercel/Next 15 safe).
  * Never use on forms, prices, or result tables.
  */
 export function SplitTextReveal({
@@ -291,40 +290,32 @@ export function SplitTextReveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let split: SplitText | null = null;
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        split = SplitText.create(el, {
-          type: "lines",
-          mask: "lines",
-          autoSplit: true,
-          onSplit(self) {
-            return gsap.from(self.lines, {
-              yPercent: 100,
-              opacity: 0,
-              duration: 0.85,
-              stagger: 0.09,
-              ease: "expo.out",
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 82%",
-                once: true,
-              },
-            });
-          },
-        });
+        gsap.fromTo(
+          el,
+          { yPercent: 28, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.75,
+            ease: "expo.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
       });
     }, ref);
-    return () => {
-      split?.revert();
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={`overflow-hidden ${className}`}>
       {children}
     </div>
   );

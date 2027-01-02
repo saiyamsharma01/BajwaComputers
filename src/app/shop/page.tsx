@@ -12,7 +12,7 @@ import {
 } from "@/lib/db/queries";
 import { formatCurrency } from "@/lib/utils";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
