@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Check, Clock, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, Clock, LayoutGrid, List, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { FramedImage } from "@/components/FramedImage";
@@ -30,6 +30,7 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
   );
 
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const filteredCourses = useMemo(
     () =>
       selectedCategory === "All"
@@ -62,63 +63,107 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
 
   return (
     <div className="space-y-7">
-      {/* Category Filter Pills with Sliding layoutId Active State */}
-      {categories.length > 2 && (
-        <div
-          role="tablist"
-          aria-label="Filter courses by category"
-          className="flex flex-wrap items-center gap-2.5"
-        >
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            const count =
-              cat === "All"
-                ? courses.length
-                : courses.filter((c) => c.category === cat).length;
+      {/* Toolbar: Category Filter Pills + List/Grid View Toggle (Default: List) */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {categories.length > 2 ? (
+          <div
+            role="tablist"
+            aria-label="Filter courses by category"
+            className="flex flex-wrap items-center gap-2.5"
+          >
+            {categories.map((cat) => {
+              const active = selectedCategory === cat;
+              const count =
+                cat === "All"
+                  ? courses.length
+                  : courses.filter((c) => c.category === cat).length;
 
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    sfx.tap();
+                    setSelectedCategory(cat);
+                    const first =
+                      cat === "All"
+                        ? courses[0]
+                        : courses.find((c) => c.category === cat);
+                    if (first) setSpotlightId(first.id);
+                  }}
+                  className={`relative min-h-[42px] rounded-full border-2 border-ink px-4 text-xs font-extrabold uppercase tracking-wider transition-colors sm:text-sm ${
+                    active ? "text-cream" : "bg-cream-soft text-ink hover:bg-mustard/60"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="course-ledger-filter"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 -z-0 rounded-full bg-teal"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span>{cat}</span>
+                    <span
+                      className={`mono-index rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
+                        active
+                          ? "bg-cream/20 text-cream"
+                          : "bg-ink/10 text-ink/75"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div />
+        )}
+
+        {/* List / Grid Toggle */}
+        <div
+          role="group"
+          aria-label="Course layout view"
+          className="inline-flex w-fit shrink-0 items-center rounded-full border-2 border-ink bg-cream-soft p-1 shadow-[3px_3px_0_#2B1B17]"
+        >
+          {(
+            [
+              { id: "list", label: "List", Icon: List },
+              { id: "grid", label: "Grid", Icon: LayoutGrid },
+            ] as const
+          ).map(({ id, label, Icon }) => {
+            const active = viewMode === id;
             return (
               <button
-                key={cat}
+                key={id}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => {
                   sfx.tap();
-                  setSelectedCategory(cat);
-                  const first =
-                    cat === "All"
-                      ? courses[0]
-                      : courses.find((c) => c.category === cat);
-                  if (first) setSpotlightId(first.id);
+                  setViewMode(id);
                 }}
-                className={`relative min-h-[42px] rounded-full border-2 border-ink px-4 text-xs font-extrabold uppercase tracking-wider transition-colors sm:text-sm ${
-                  active ? "text-cream" : "bg-cream-soft text-ink hover:bg-mustard/60"
+                className={`relative inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold uppercase tracking-wider transition-colors ${
+                  active ? "text-cream" : "text-ink hover:text-tomato"
                 }`}
               >
                 {active && (
                   <motion.span
-                    layoutId="course-ledger-filter"
+                    layoutId="course-view-toggle"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
                     className="absolute inset-0 -z-0 rounded-full bg-teal"
                   />
                 )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <span>{cat}</span>
-                  <span
-                    className={`mono-index rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
-                      active
-                        ? "bg-cream/20 text-cream"
-                        : "bg-ink/10 text-ink/75"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </span>
+                <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                <span className="relative z-10">{label}</span>
               </button>
             );
           })}
         </div>
-      )}
+      </div>
 
       {/* Full-Width Spotlight Preview Deck (Zero vertical gap!) */}
       {spotlightCourse && (
@@ -230,7 +275,121 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
         </AnimatePresence>
       )}
 
-      {/* Balanced 3-Column Bento Grid — ZERO Empty Gap on Any Screen Size */}
+      {/* List View (Default, Full-Width Zero Gap) OR 3-Column Bento Grid */}
+      {viewMode === "list" ? (
+        <div className="space-y-3">
+          {filteredCourses.map((course, idx) => {
+            const globalIdx = courses.findIndex((c) => c.id === course.id);
+            const displayIndex = String((globalIdx >= 0 ? globalIdx : idx) + 1).padStart(
+              2,
+              "0"
+            );
+            const isActive = course.id === spotlightCourse?.id;
+            const badgeTone =
+              BADGE_PALETTES[(globalIdx >= 0 ? globalIdx : idx) % BADGE_PALETTES.length];
+
+            return (
+              <motion.div
+                key={course.id}
+                layout
+                whileHover={{ x: 4 }}
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+              >
+                <Link
+                  href={`/courses/${course.slug}`}
+                  onMouseEnter={() => setSpotlightId(course.id)}
+                  onFocus={() => setSpotlightId(course.id)}
+                  onClick={() => sfx.tap()}
+                  className={`group flex flex-col gap-3 rounded-[16px] border-2 border-ink p-4 transition-shadow duration-200 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5 sm:py-4 ${
+                    isActive
+                      ? "bg-cream-soft shadow-[6px_6px_0_#2B1B17] ring-2 ring-tomato/30"
+                      : "bg-cream-soft shadow-[3px_3px_0_#2B1B17] hover:shadow-[5px_5px_0_#2B1B17]"
+                  }`}
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
+                    <span
+                      className={`mono-index grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink text-xs font-extrabold shadow-[2px_2px_0_#2B1B17] ${badgeTone}`}
+                    >
+                      {displayIndex}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-xl leading-tight text-ink sm:text-2xl">
+                        {course.title}
+                      </h3>
+                      <p className="mt-1 line-clamp-1 text-sm text-muted">
+                        {course.short_description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:justify-end">
+                    <span className="rounded-full border border-ink/40 bg-cream px-2.5 py-0.5 text-[11px] font-bold text-ink">
+                      {course.category}
+                    </span>
+                    {course.duration && (
+                      <span className="inline-flex min-w-[84px] items-center gap-1 text-xs font-bold text-muted">
+                        <Clock className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                        <span>{course.duration}</span>
+                      </span>
+                    )}
+                    <span className="hidden min-w-[110px] text-right text-xs font-extrabold text-ink/85 md:inline">
+                      {course.fee_amount !== null
+                        ? formatCurrency(course.fee_amount, course.fee_currency)
+                        : "Ask batch fee"}
+                    </span>
+                    <span
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-ink transition-colors duration-200 ${
+                        isActive
+                          ? "bg-tomato text-cream"
+                          : "bg-cream text-ink group-hover:bg-mustard"
+                      }`}
+                    >
+                      <ArrowUpRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
+            );
+          })}
+
+          {/* Full-Width Guidance Bar */}
+          <div className="flex flex-col justify-between gap-4 rounded-[18px] border-2 border-ink bg-mustard p-6 shadow-[5px_5px_0_#2B1B17] sm:flex-row sm:items-center lg:p-7">
+            <div className="min-w-0">
+              <span className="font-script inline-block rounded-full border-2 border-ink bg-pink px-3 py-0.5 text-base font-bold text-ink shadow-[2px_2px_0_#2B1B17]">
+                Free guidance
+              </span>
+              <h3 className="font-display mt-3 text-xl uppercase leading-tight text-ink sm:text-2xl">
+                Not sure which batch fits you?
+              </h3>
+              <p className="mt-1.5 text-sm font-medium text-ink/85">
+                Visit our Batala desk for a personalized course roadmap and batch timings.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Link
+                href="/contact"
+                onClick={() => sfx.tap()}
+                className="story-btn inline-flex min-h-[46px] shrink-0 items-center gap-2 whitespace-nowrap bg-tomato px-5 text-sm font-bold text-cream"
+              >
+                <span>Ask desk</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/courses"
+                onClick={() => sfx.tap()}
+                className="story-btn inline-flex min-h-[46px] shrink-0 items-center gap-2 whitespace-nowrap bg-cream-soft px-5 text-sm font-bold text-ink"
+              >
+                <span>All courses</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
+      /* Balanced 3-Column Bento Grid — ZERO Empty Gap on Any Screen Size */
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filteredCourses.map((course, idx) => {
           const globalIdx = courses.findIndex((c) => c.id === course.id);
@@ -357,6 +516,7 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }
