@@ -3,13 +3,11 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FramedImage } from "@/components/FramedImage";
-import { ApertureFrame } from "@/components/motion/MotionPrimitives";
+import { sfx } from "@/lib/sound";
 import type { GalleryItem } from "@/types/db";
 
-/**
- * Mobile: Horizontal scroll-snap gallery with visible Prev/Next controls & counter.
- * Desktop (md+): Asymmetric editorial 12-column photographic spread.
- */
+const TILTS = ["lg:-rotate-1", "lg:rotate-1", "lg:-rotate-[0.8deg]"];
+
 export function CenterGalleryStrip({ items }: { items: GalleryItem[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -61,7 +59,7 @@ export function CenterGalleryStrip({ items }: { items: GalleryItem[] }) {
           role="region"
           aria-roledescription="carousel"
           aria-label="Center photos"
-          className="carousel-track touch-pan-x"
+          className="carousel-track touch-pan-x pb-2"
         >
           {items.map((item, idx) => (
             <figure
@@ -69,48 +67,56 @@ export function CenterGalleryStrip({ items }: { items: GalleryItem[] }) {
               role="group"
               aria-roledescription="slide"
               aria-label={`${idx + 1} of ${items.length}`}
-              className="carousel-slide"
+              className="carousel-slide px-1"
             >
-              <FramedImage
-                src={item.image_url}
-                alt={item.title}
-                aspectClass="aspect-[4/3]"
-                targetRatio={4 / 3}
-                fit="auto"
-                sizes="100vw"
-              />
-              <figcaption className="mt-3 flex items-baseline justify-between gap-3 pb-3 hairline-b">
-                <span className="text-sm font-semibold text-ink">
-                  {item.title}
-                </span>
-                <span className="mono-index shrink-0 text-[10px] uppercase text-muted">
-                  {item.album}
-                </span>
-              </figcaption>
+              <div className="story-card overflow-hidden bg-cream-soft">
+                <FramedImage
+                  src={item.image_url}
+                  alt={item.title}
+                  aspectClass="aspect-[4/3]"
+                  targetRatio={4 / 3}
+                  fit="cover"
+                  sizes="100vw"
+                />
+                <figcaption className="flex items-center justify-between gap-3 border-t-2 border-ink bg-cream-soft px-4 py-3">
+                  <span className="font-display text-base text-ink">
+                    {item.title}
+                  </span>
+                  <span className="rounded-full border border-ink bg-mustard px-2.5 py-0.5 text-[11px] font-bold text-ink">
+                    {item.album}
+                  </span>
+                </figcaption>
+              </div>
             </figure>
           ))}
         </div>
 
         {items.length > 1 && (
           <div className="mt-4 flex items-center justify-between">
-            <span className="mono-index text-xs text-muted">
+            <span className="mono-index text-xs font-bold text-ink">
               {String(activeIdx + 1).padStart(2, "0")} /{" "}
               {String(items.length).padStart(2, "0")}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => goTo(activeIdx - 1)}
+                onClick={() => {
+                  sfx.tap();
+                  goTo(activeIdx - 1);
+                }}
                 aria-label="Previous photo"
-                className="tap-press grid h-11 w-11 place-items-center border border-rule text-primary active:bg-paper"
+                className="story-btn grid h-11 w-11 place-items-center bg-cream-soft text-ink"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
-                onClick={() => goTo(activeIdx + 1)}
+                onClick={() => {
+                  sfx.tap();
+                  goTo(activeIdx + 1);
+                }}
                 aria-label="Next photo"
-                className="tap-press grid h-11 w-11 place-items-center border border-rule text-primary active:bg-paper"
+                className="story-btn grid h-11 w-11 place-items-center bg-tomato text-cream"
               >
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -119,70 +125,37 @@ export function CenterGalleryStrip({ items }: { items: GalleryItem[] }) {
         )}
       </div>
 
-      {/* Desktop grid: asymmetric 2-up spread, or balanced equal-size 4:3 editorial grid */}
-      {items.length <= 2 ? (
-        <div className="hidden gap-6 md:grid md:grid-cols-12">
-          {items.map((item, idx) => {
-            const spanClass =
-              items.length === 1
-                ? "md:col-span-12"
-                : idx === 0
-                  ? "md:col-span-7"
-                  : "md:col-span-5";
-            return (
-              <figure key={item.id} className={`group ${spanClass}`}>
-                <ApertureFrame className="relative h-[320px] w-full overflow-hidden bg-paper lg:h-[400px]">
-                  <FramedImage
-                    src={item.image_url}
-                    alt={item.title}
-                    aspectClass="h-full"
-                    targetRatio={4 / 3}
-                    fit="cover"
-                    sizes="(max-width: 1024px) 55vw, 60vw"
-                    imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </ApertureFrame>
-                <figcaption className="mt-3 flex items-baseline justify-between gap-4 pb-3 hairline-b">
-                  <span className="text-sm font-semibold text-ink">
-                    {item.title}
-                  </span>
-                  <span className="mono-index shrink-0 text-[10px] uppercase text-muted">
-                    {item.album}
-                  </span>
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-          {items.map((item) => (
-            <figure key={item.id} className="group flex flex-col">
-              <ApertureFrame className="relative aspect-[4/3] w-full overflow-hidden bg-paper">
-                <FramedImage
-                  src={item.image_url}
-                  alt={item.title}
-                  aspectClass="h-full"
-                  targetRatio={4 / 3}
-                  fit="cover"
-                  sizes="(max-width: 1024px) 50vw, 33vw"
-                  imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-              </ApertureFrame>
-              <figcaption className="mt-3 flex flex-1 flex-col justify-between gap-2 pb-3 hairline-b">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm font-semibold text-ink">
-                    {item.title}
-                  </span>
-                  <span className="mono-index shrink-0 text-[10px] uppercase text-muted">
-                    {item.album}
-                  </span>
-                </div>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
+      {/* Desktop Tactile Photo Grid */}
+      <div className="hidden gap-7 md:grid md:grid-cols-2 lg:grid-cols-3">
+        {items.map((item, idx) => (
+          <figure
+            key={item.id}
+            className={`story-card group overflow-hidden bg-cream-soft ${
+              TILTS[idx % TILTS.length]
+            }`}
+          >
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream-deep">
+              <FramedImage
+                src={item.image_url}
+                alt={item.title}
+                aspectClass="h-full"
+                targetRatio={4 / 3}
+                fit="cover"
+                sizes="(max-width: 1024px) 50vw, 33vw"
+                imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+            </div>
+            <figcaption className="flex items-center justify-between gap-3 border-t-2 border-ink bg-cream-soft px-4 py-3.5">
+              <span className="font-display text-lg text-ink">
+                {item.title}
+              </span>
+              <span className="shrink-0 rounded-full border border-ink bg-pink px-2.5 py-0.5 text-[11px] font-bold text-ink">
+                {item.album}
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </>
   );
 }

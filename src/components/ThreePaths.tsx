@@ -52,12 +52,14 @@ const PATHS: PathItem[] = [
   },
 ];
 
+const TILTS = ["lg:-rotate-1", "lg:rotate-1", "lg:-rotate-1"];
+
 export function ThreePaths() {
   const [activeId, setActiveId] = useState<string>("learn");
 
   return (
-    <div className="grid gap-4 lg:flex lg:min-h-[460px] lg:gap-4">
-      {PATHS.map((item) => {
+    <div className="grid gap-6 lg:flex lg:min-h-[460px] lg:gap-5">
+      {PATHS.map((item, idx) => {
         const active = item.id === activeId;
         return (
           <Link
@@ -65,9 +67,9 @@ export function ThreePaths() {
             href={item.href}
             onMouseEnter={() => setActiveId(item.id)}
             onFocus={() => setActiveId(item.id)}
-            className={`group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-lg border border-latte bg-milk transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:min-h-[460px] ${
-              active ? "lg:flex-[2.2]" : "lg:flex-1"
-            }`}
+            className={`story-card group relative flex min-h-[260px] flex-col justify-between overflow-hidden bg-cream-soft transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:min-h-[460px] ${
+              TILTS[idx % TILTS.length]
+            } ${active ? "lg:flex-[2.2]" : "lg:flex-1"}`}
           >
             <Image
               src={item.image}

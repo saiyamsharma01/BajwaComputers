@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { DynamicIcon } from "@/components/DynamicIcon";
 import { FramedImage } from "@/components/FramedImage";
+import { sfx } from "@/lib/sound";
 import { formatWhatsAppUrl } from "@/lib/utils";
 import type { Highlight } from "@/types/db";
 
@@ -54,58 +55,53 @@ export function ServiceCatalogClient({
   const printCount = services.filter((s) => s.meta?.group === "print_office").length;
   const cyberCount = services.filter((s) => s.meta?.group === "govt_cyber").length;
 
-  // Balance desktop 4-col grid cleanly with zero orphan cells:
-  // - remainder 2 (e.g. 14 on All, 10 on Cyber Cafe) -> 2-col wide matching-height banner on xl
-  // - remainder 3 (e.g. 11, 7) -> 1-col matching-height tile
   const rem4 = visualServices.length % 4;
-  const showBannerTile = !query.trim() && visualServices.length > 4 && (rem4 === 2 || rem4 === 3);
+  const showBannerTile =
+    !query.trim() && visualServices.length > 4 && (rem4 === 2 || rem4 === 3);
   const isWideOnXl = rem4 === 2;
   const moreWaHref = formatWhatsAppUrl(
     whatsapp,
     `Hello ${brandName}, I want to ask about document or online government form services.`
   );
 
-  // When browsing unfiltered and the closing banner summarizes the lone general service,
-  // avoid rendering a lonely 1-card row underneath.
   const showListStrip =
-    listServices.length > 0 && !(showBannerTile && !query.trim() && listServices.length === 1);
+    listServices.length > 0 &&
+    !(showBannerTile && !query.trim() && listServices.length === 1);
 
   const bannerHref = compact ? "/services" : moreWaHref || "/contact";
   const bannerIsExternal = !compact && Boolean(moreWaHref);
 
   const bannerContent = (
-    <div className="flex h-full flex-col overflow-hidden border border-primary bg-primary text-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:bg-cobalt group-hover:shadow-lg">
+    <div className="story-card flex h-full flex-col overflow-hidden bg-teal text-cream">
       <div className="flex min-h-[210px] flex-1 flex-col items-start justify-between p-6">
-        <span className="mono-index text-[10px] uppercase text-amber-300">
-          One Stop Desk
+        <span className="story-sticker font-script rounded-full bg-mustard px-3.5 py-0.5 text-base font-bold text-ink">
+          One-stop desk
         </span>
         <div className="my-4 max-w-md">
-          <h3 className="font-display text-3xl leading-[1.08] text-white sm:text-4xl">
-            &amp; Many More Online &amp; Citizen Services
+          <h3 className="font-display text-3xl uppercase leading-[1.04] text-cream sm:text-4xl">
+            &amp; many more online services
           </h3>
-          <p className="mt-3 text-sm leading-relaxed text-slate-200">
-            Income, caste &amp; residence certificates, ticket booking, bill payments, scanning, PDF conversion &amp; general digital support.
+          <p className="mt-3 text-sm leading-relaxed text-cream/90">
+            Income, caste &amp; residence certificates, ticket booking, bill
+            payments, scanning, PDF conversion &amp; general digital support.
           </p>
         </div>
-        <span className="mono-index text-[10px] uppercase text-amber-300">
-          {compact ? "Open Full Catalog" : "Fast & Reliable Support"}
+        <span className="text-xs font-extrabold uppercase tracking-wider text-mustard">
+          {compact ? "Open full catalog" : "Fast & reliable support"}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-white/15 px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3 border-t-2 border-ink bg-cream-soft px-4 py-3.5 text-ink">
         <div className="min-w-0">
-          <span className="mono-index block text-[10px] uppercase text-slate-300">
-            {compact ? "Full List" : "WhatsApp Desk"}
-          </span>
-          <p className="font-display mt-0.5 truncate text-lg leading-tight text-white">
+          <p className="font-display truncate text-lg leading-tight text-ink">
             {compact ? "All Services Hub" : "Message Our Counter"}
           </p>
-          <p className="mt-0.5 line-clamp-1 text-xs text-slate-300">
+          <p className="mt-0.5 line-clamp-1 text-xs font-medium text-muted">
             {compact
               ? "View complete desk services"
               : "Get document checklist instantly"}
           </p>
         </div>
-        <span className="grid h-9 w-9 shrink-0 place-items-center bg-accent text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-ink bg-tomato text-cream transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
@@ -115,11 +111,11 @@ export function ServiceCatalogClient({
   return (
     <div>
       {/* Interactive Tab & Search Bar */}
-      <div className="mb-8 flex flex-col gap-4 pb-5 hairline-b md:flex-row md:items-center md:justify-between">
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div
           role="tablist"
           aria-label="Filter services by category"
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2.5"
         >
           {(
             [
@@ -135,18 +131,19 @@ export function ServiceCatalogClient({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTab(key)}
-                className={`tap-press mono-index relative min-h-[44px] px-4 text-[11px] uppercase transition-colors ${
-                  active
-                    ? "text-white"
-                    : "border border-rule bg-paper-soft text-ink hover:border-cobalt hover:text-cobalt"
+                onClick={() => {
+                  sfx.tap();
+                  setTab(key);
+                }}
+                className={`relative min-h-[44px] rounded-full border-2 border-ink px-4 text-xs font-extrabold uppercase tracking-wider transition-colors sm:text-sm ${
+                  active ? "text-cream" : "bg-cream-soft text-ink hover:bg-mustard/60"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId={compact ? "svc-tab-home" : "svc-tab-page"}
-                    transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 bg-primary"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-teal"
                     aria-hidden="true"
                   />
                 )}
@@ -156,9 +153,9 @@ export function ServiceCatalogClient({
           })}
         </div>
 
-        <search className="relative w-full md:w-72">
+        <search className="relative w-full md:w-80">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink"
             aria-hidden="true"
           />
           <input
@@ -167,14 +164,14 @@ export function ServiceCatalogClient({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Find Passport, Ayushman, Results..."
             aria-label="Search services"
-            className="min-h-[44px] w-full border border-rule bg-white pl-10 pr-9 text-sm text-ink transition-colors focus:border-cobalt focus:outline-none"
+            className="min-h-[46px] w-full rounded-full border-2 border-ink bg-cream-soft pl-11 pr-10 text-sm font-medium text-ink shadow-[3px_3px_0_#2B1B17] transition-shadow focus:shadow-[4px_4px_0_#C23824] focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-muted hover:text-ink"
+              className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-ink hover:text-tomato"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -184,37 +181,41 @@ export function ServiceCatalogClient({
 
       {/* Empty State */}
       {filtered.length === 0 ? (
-        <div className="py-12 text-center hairline-b">
-          <p className="font-display text-2xl text-primary">
+        <div className="story-card bg-cream-soft py-12 text-center">
+          <p className="font-display text-2xl uppercase text-ink">
             No matching service found
           </p>
           <p className="mt-1 text-sm text-muted">
-            Try searching &ldquo;Passport&rdquo;, &ldquo;Ayushman&rdquo;, &ldquo;Result&rdquo;, or &ldquo;Photostat&rdquo;.
+            Try searching &ldquo;Passport&rdquo;, &ldquo;Ayushman&rdquo;,
+            &ldquo;Result&rdquo;, or &ldquo;Photostat&rdquo;.
           </p>
         </div>
       ) : (
-        <div key={`${tab}-${query}`} className="panel-enter space-y-8">
-          {/* Uniform Equal-Size Visual Service Grid */}
+        <div key={`${tab}-${query}`} className="space-y-8">
           {visualServices.length > 0 && (
             <div>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="mono-index text-[10px] uppercase text-accent">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full border-2 border-ink bg-pink px-3.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-ink">
                   Printing, Binding &amp; Govt. Desk
                 </span>
-                <span className="mono-index text-[10px] uppercase text-muted">
+                <span className="text-xs font-bold text-muted">
                   Tap any card to ask / apply on WhatsApp
                 </span>
               </div>
 
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {visualServices.map((svc) => {
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {visualServices.map((svc, idx) => {
                   const contain = isContainFrame(svc);
                   const waHref = formatWhatsAppUrl(
                     whatsapp,
                     `Hello ${brandName}, I want help with ${svc.title}. Please share required documents and timing.`
                   );
                   const cardInner = (
-                    <div className="flex h-full flex-col overflow-hidden border border-rule bg-white transition-all duration-300 group-hover:-translate-y-1 group-hover:border-cobalt group-hover:shadow-lg">
+                    <div
+                      className={`story-card flex h-full flex-col overflow-hidden bg-cream-soft ${
+                        idx % 3 === 0 ? "lg:-rotate-[0.6deg]" : idx % 3 === 2 ? "lg:rotate-[0.6deg]" : ""
+                      }`}
+                    >
                       <FramedImage
                         src={svc.image_url!}
                         alt={svc.title}
@@ -227,25 +228,25 @@ export function ServiceCatalogClient({
                             ? "contain"
                             : "auto"
                         }
-                        bgClass={contain ? "bg-white" : "bg-paper-soft"}
-                        paddingClass="p-2.5"
+                        bgClass={contain ? "bg-white" : "bg-cream-deep"}
+                        paddingClass="p-3"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                        imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
+                        imgClassName="transition-transform duration-500 group-hover:scale-105"
                       />
 
-                      <div className="flex flex-1 items-center justify-between gap-3 border-t border-rule bg-white px-4 py-3.5">
+                      <div className="flex flex-1 items-center justify-between gap-3 border-t-2 border-ink bg-cream-soft px-4 py-3.5">
                         <div className="min-w-0">
-                          <span className="mono-index block text-[10px] uppercase text-muted">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-teal">
                             {svc.subtitle || "Service"}
                           </span>
-                          <h3 className="font-display mt-0.5 truncate text-lg leading-tight text-primary">
+                          <h3 className="font-display mt-0.5 truncate text-lg leading-tight text-ink">
                             {svc.title}
                           </h3>
                           <p className="mt-0.5 line-clamp-1 text-xs text-muted">
                             {svc.description}
                           </p>
                         </div>
-                        <span className="grid h-9 w-9 shrink-0 place-items-center bg-primary text-white transition-colors group-hover:bg-accent">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-ink bg-mustard text-ink transition-colors group-hover:bg-tomato group-hover:text-cream">
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </span>
                       </div>
@@ -259,13 +260,18 @@ export function ServiceCatalogClient({
                           href={waHref}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => sfx.tap()}
                           aria-label={`Ask or apply for ${svc.title} on WhatsApp`}
                           className="block h-full"
                         >
                           {cardInner}
                         </a>
                       ) : (
-                        <Link href="/contact" className="block h-full">
+                        <Link
+                          href="/contact"
+                          onClick={() => sfx.tap()}
+                          className="block h-full"
+                        >
                           {cardInner}
                         </Link>
                       )}
@@ -284,12 +290,17 @@ export function ServiceCatalogClient({
                         href={bannerHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => sfx.tap()}
                         className="block h-full"
                       >
                         {bannerContent}
                       </a>
                     ) : (
-                      <Link href={bannerHref} className="block h-full">
+                      <Link
+                        href={bannerHref}
+                        onClick={() => sfx.tap()}
+                        className="block h-full"
+                      >
                         {bannerContent}
                       </Link>
                     )}
@@ -299,69 +310,61 @@ export function ServiceCatalogClient({
             </div>
           )}
 
-          {/* Extra text-only matches (shown on search or if multiple exist) */}
           {showListStrip && (
-            <div>
-              {visualServices.length > 0 && (
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="mono-index text-[10px] uppercase text-muted">
-                    More Online &amp; Government Services
-                  </span>
-                </div>
-              )}
-              <div className="grid gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-3">
-                {listServices.map((svc, idx) => {
-                  const waHref = formatWhatsAppUrl(
-                    whatsapp,
-                    `Hello ${brandName}, I need help with ${svc.title}. Please share required documents and timing.`
-                  );
-                  return (
-                    <article
-                      key={svc.id}
-                      className="group flex flex-col justify-between bg-white p-6 transition-colors hover:bg-paper-soft"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="grid h-9 w-9 place-items-center bg-paper text-cobalt transition-colors group-hover:bg-primary group-hover:text-amber-300">
-                            <DynamicIcon name={svc.icon_name} className="h-4 w-4" />
-                          </span>
-                          <span className="mono-index text-[10px] uppercase text-muted">
-                            {String(idx + 1).padStart(2, "0")} · {svc.subtitle || "Service"}
-                          </span>
-                        </div>
-                        <h3 className="font-display mt-5 text-2xl text-primary">
-                          {svc.title}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-muted">
-                          {svc.description}
-                        </p>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {listServices.map((svc, idx) => {
+                const waHref = formatWhatsAppUrl(
+                  whatsapp,
+                  `Hello ${brandName}, I need help with ${svc.title}. Please share required documents and timing.`
+                );
+                return (
+                  <article
+                    key={svc.id}
+                    className="story-card group flex flex-col justify-between bg-cream-soft p-6"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-ink bg-mustard text-ink">
+                          <DynamicIcon name={svc.icon_name} className="h-4 w-4" />
+                        </span>
+                        <span className="mono-index text-xs font-bold text-muted">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
                       </div>
+                      <h3 className="font-display mt-5 text-2xl uppercase text-ink">
+                        {svc.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {svc.description}
+                      </p>
+                    </div>
 
-                      <div className="mt-6 flex items-center justify-between pt-4 hairline-t">
-                        {waHref ? (
-                          <a
-                            href={waHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="editorial-link mono-index text-[11px] font-medium uppercase text-cobalt hover:text-accent"
-                          >
-                            <span>Ask / Apply</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        ) : (
-                          <Link
-                            href="/contact"
-                            className="editorial-link mono-index text-[11px] font-medium uppercase text-cobalt hover:text-accent"
-                          >
-                            <span>Contact Desk</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </Link>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                    <div className="mt-6 flex items-center justify-between border-t-2 border-ink/15 pt-4">
+                      {waHref ? (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => sfx.tap()}
+                          className="editorial-link text-sm font-bold text-tomato"
+                        >
+                          <span>Ask / Apply</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <Link
+                          href="/contact"
+                          onClick={() => sfx.tap()}
+                          className="editorial-link text-sm font-bold text-teal"
+                        >
+                          <span>Contact desk</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>

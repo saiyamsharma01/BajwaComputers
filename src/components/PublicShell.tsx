@@ -5,6 +5,7 @@ import {
   AmbientCursorGlow,
   CircuitProgressLine,
   EditorialPreloader,
+  ScreenMicroMotion,
 } from "@/components/motion/CinemaMotion";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -27,6 +28,7 @@ export async function PublicShell({
         <EditorialPreloader brandName={settings.brand_name} />
         <CircuitProgressLine />
         <AmbientCursorGlow />
+        <ScreenMicroMotion />
         <OfflineBanner />
         <SiteHeader settings={settings} />
         <CartDrawer />

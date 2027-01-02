@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sfx } from "@/lib/sound";
 
 export interface AestheticSlide {
   id: string;
@@ -140,14 +141,16 @@ export function AestheticCarousel({
       {/* Track */}
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-4 pt-2 sm:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((slide, idx) => (
           <motion.article
             key={slide.id}
             whileHover={{ y: -6 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="group relative w-[86%] shrink-0 snap-start overflow-hidden rounded-xl border border-latte bg-milk sm:w-[62%] lg:w-[42%]"
+            className={`story-card group relative w-[88%] shrink-0 snap-start overflow-hidden bg-cream-soft sm:w-[62%] lg:w-[42%] ${
+              idx % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"
+            }`}
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-espresso">
               <Image
@@ -193,13 +196,16 @@ export function AestheticCarousel({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
-            onClick={() => setPaused((p) => !p)}
+            onClick={() => {
+              sfx.tap();
+              setPaused((p) => !p);
+            }}
             aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-            className="grid h-11 w-11 place-items-center rounded-sm border border-latte bg-milk text-espresso transition-colors hover:border-brandy hover:text-brandy"
+            className="story-btn grid h-11 w-11 place-items-center bg-cream-soft text-ink hover:bg-mustard"
           >
             {paused ? (
               <Play className="h-4 w-4" aria-hidden="true" />
@@ -210,18 +216,24 @@ export function AestheticCarousel({
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
-            onClick={() => scrollToSlide(activeIndex - 1)}
+            onClick={() => {
+              sfx.tap();
+              scrollToSlide(activeIndex - 1);
+            }}
             aria-label="Previous image"
-            className="grid h-11 w-11 place-items-center rounded-sm border border-latte bg-milk text-espresso transition-colors hover:border-brandy hover:text-brandy"
+            className="story-btn grid h-11 w-11 place-items-center bg-cream-soft text-ink hover:bg-pink"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </motion.button>
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
-            onClick={() => scrollToSlide(activeIndex + 1)}
+            onClick={() => {
+              sfx.tap();
+              scrollToSlide(activeIndex + 1);
+            }}
             aria-label="Next image"
-            className="grid h-11 w-11 place-items-center rounded-sm bg-brandy text-milk transition-colors hover:bg-brandy-deep"
+            className="story-btn grid h-11 w-11 place-items-center bg-tomato text-cream"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </motion.button>
