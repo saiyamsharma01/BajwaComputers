@@ -172,6 +172,15 @@ function buildFieldSchema(field: FieldDef, resourceKey: string): z.ZodTypeAny {
           .union([z.literal(""), z.string().trim().email().max(254)])
           .optional();
       }
+      if (field.name === "aadhaar_last4") {
+        return z
+          .string()
+          .trim()
+          .regex(
+            /^$|^\d{4}$/,
+            "Adhar Card Last 4 Digits must be exactly 4 numbers (e.g. 4829)."
+          );
+      }
       return z
         .string()
         .trim()

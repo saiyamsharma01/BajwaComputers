@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
         .order("sort_order", { ascending: true }),
       supabase
         .from("courses")
-        .select("id, title, syllabus, is_active, sort_order")
+        .select("id, title, duration, syllabus, is_active, sort_order")
         .order("is_active", { ascending: false })
         .order("sort_order", { ascending: true }),
       studentQuery,
@@ -59,8 +59,10 @@ export async function GET(req: NextRequest) {
 
     const courseRows = courses.data ?? [];
     const courseSubjects: Record<string, string[]> = {};
+    const courseDurations: Record<string, string> = {};
     for (const c of courseRows) {
       courseSubjects[c.id] = extractSubjectsFromCourse(c);
+      if (c.duration) courseDurations[c.id] = c.duration;
     }
 
     const studentRows = students.data ?? [];
@@ -87,6 +89,7 @@ export async function GET(req: NextRequest) {
         label: `${r.roll_number} — ${r.full_name}`,
       })),
       course_subjects: courseSubjects,
+      course_durations: courseDurations,
       student_courses: studentCourses,
     });
   }
@@ -97,8 +100,10 @@ export async function GET(req: NextRequest) {
       (a, b) => Number(b.is_active) - Number(a.is_active) || a.sort_order - b.sort_order
     );
     const courseSubjects: Record<string, string[]> = {};
+    const courseDurations: Record<string, string> = {};
     for (const c of sortedCourses) {
       courseSubjects[c.id] = extractSubjectsFromCourse(c);
+      if (c.duration) courseDurations[c.id] = c.duration;
     }
     const studentCourses: Record<string, string | null> = {};
     for (const s of db.students) {
@@ -123,6 +128,7 @@ export async function GET(req: NextRequest) {
         label: `${r.roll_number} — ${r.full_name}`,
       })),
       course_subjects: courseSubjects,
+      course_durations: courseDurations,
       student_courses: studentCourses,
     });
   }
@@ -133,6 +139,7 @@ export async function GET(req: NextRequest) {
     courses: [],
     students: [],
     course_subjects: {},
+    course_durations: {},
     student_courses: {},
   });
 }

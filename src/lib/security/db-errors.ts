@@ -20,6 +20,12 @@ export function mapDbError(
     case "22001":
     case "22003":
       return { status: 422, message: "Some values are invalid." };
+    case "PGRST204":
+      return {
+        status: 503,
+        message:
+          "Database schema update pending. Please run migration 0007_student_extended_fields.sql in Supabase SQL Editor and retry.",
+      };
     default:
       return null;
   }

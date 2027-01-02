@@ -42,6 +42,7 @@ import type {
 type RowRecord = Record<string, unknown> & { id: string };
 type LookupPayload = Partial<Record<LookupKey, { value: string; label: string }[]>> & {
   course_subjects?: Record<string, string[]>;
+  course_durations?: Record<string, string>;
   student_courses?: Record<string, string | null>;
 };
 
@@ -1230,6 +1231,12 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                                 }
                               }
                             }
+                            if (config.key === "students" && field.name === "course_id" && nextVal) {
+                              const duration = lookups.course_durations?.[nextVal];
+                              if (duration && (!String(p.course_duration || "").trim() || isCreating)) {
+                                updated.course_duration = duration;
+                              }
+                            }
                             if (config.key === "results" && field.name === "course_id" && nextVal) {
                               const subjects = lookups.course_subjects?.[nextVal];
                               if (subjects && subjects.length > 0 && isCreating && isDefaultBlankMarks(p.marks)) {
@@ -1482,15 +1489,25 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                             ? "number"
                             : field.type === "date"
                             ? "date"
+                            : field.name === "email"
+                            ? "email"
                             : "text"
                         }
+                        inputMode={field.name === "aadhaar_last4" ? "numeric" : undefined}
+                        maxLength={field.name === "aadhaar_last4" ? 4 : undefined}
+                        pattern={field.name === "aadhaar_last4" ? "\\d{4}" : undefined}
                         step={field.type === "number" ? "any" : undefined}
                         required={field.required}
                         placeholder={field.placeholder}
                         value={String(value ?? "")}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, [field.name]: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          const nextVal =
+                            field.name === "aadhaar_last4"
+                              ? raw.replace(/\D/g, "").slice(0, 4)
+                              : raw;
+                          setFormState((p) => ({ ...p, [field.name]: nextVal }));
+                        }}
                         className="min-h-[42px] border border-rule bg-paper-soft px-3 text-sm text-ink focus:border-cobalt focus:bg-white focus:outline-none"
                       />
                     )}

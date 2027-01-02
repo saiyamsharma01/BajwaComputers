@@ -111,7 +111,7 @@ export function CertificateStudioClient({
     setSelectedCourseId(course?.id || "");
     const obt = latestRes ? Number(latestRes.obtained_marks) : 85;
     const tot = latestRes ? Math.max(1, Number(latestRes.total_marks)) : 100;
-    const grd = latestRes?.grade || "A+";
+    const grd = latestRes?.grade || st.grade || "A+";
     const fromVal = st.enrollment_date || todayIso;
     const issueVal = latestRes?.issue_date || todayIso;
 
@@ -123,13 +123,18 @@ export function CertificateStudioClient({
     setIssueIso(issueVal);
 
     setForm({
-      application_no: latestRes?.certificate_number || st.roll_number || "",
+      application_no:
+        st.certification_no ||
+        latestRes?.certificate_number ||
+        st.registration_no ||
+        st.roll_number ||
+        "",
       roll_no: st.roll_number || "",
       diploma_title: course?.title || "COMPUTER APPLICATION",
       student_name: st.full_name || "",
       guardian_name: st.father_name || "",
       resident_of: st.address || "",
-      duration_months: extractMonthsLabel(course?.duration),
+      duration_months: extractMonthsLabel(st.course_duration || course?.duration),
       course_name: course?.title || "",
       from_date: formatCertDate(fromVal),
       to_date: formatCertDate(issueVal),

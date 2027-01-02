@@ -272,6 +272,7 @@ export interface Order {
 
 export interface Student {
   id: string;
+  sr_no?: string;
   roll_number: string;
   full_name: string;
   father_name: string;
@@ -279,6 +280,12 @@ export interface Student {
   email: string;
   phone: string;
   address: string;
+  gender?: string;
+  aadhaar_last4?: string;
+  registration_no?: string;
+  certification_no?: string;
+  course_duration?: string;
+  grade?: string;
   photo_path: string | null;
   course_id: string | null;
   batch_name: string;
