@@ -18,7 +18,7 @@ export interface AestheticSlide {
 const DEFAULT_SLIDES: AestheticSlide[] = [
   {
     id: "coding-craft",
-    src: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85",
+    src: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=960&q=78",
     alt: "Minimalist laptop displaying clean code on a warm desk",
     eyebrow: "Programming & AI",
     title: "Code built step by step",
@@ -26,7 +26,7 @@ const DEFAULT_SLIDES: AestheticSlide[] = [
   },
   {
     id: "office-workspace",
-    src: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=1200&q=85",
+    src: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=960&q=78",
     alt: "Person working smoothly on a laptop at a clean table",
     eyebrow: "Practical training",
     title: "Everyday computer confidence",
@@ -34,7 +34,7 @@ const DEFAULT_SLIDES: AestheticSlide[] = [
   },
   {
     id: "studio-desk",
-    src: "https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&w=1200&q=85",
+    src: "https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&w=960&q=78",
     alt: "Warm editorial desk with laptop, notebook, and coffee cup",
     eyebrow: "Calm workspace",
     title: "Focused, clutter-free learning",
@@ -42,7 +42,7 @@ const DEFAULT_SLIDES: AestheticSlide[] = [
   },
   {
     id: "team-learning",
-    src: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=85",
+    src: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=960&q=78",
     alt: "Students collaborating around laptops at a wooden table",
     eyebrow: "Guided batches",
     title: "Learn together with mentors",
@@ -50,7 +50,7 @@ const DEFAULT_SLIDES: AestheticSlide[] = [
   },
   {
     id: "developer-station",
-    src: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=85",
+    src: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=960&q=78",
     alt: "Close-up of a developer laptop screen in soft studio lighting",
     eyebrow: "Web & design",
     title: "From basics to creative work",
@@ -58,7 +58,7 @@ const DEFAULT_SLIDES: AestheticSlide[] = [
   },
   {
     id: "modern-study",
-    src: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1200&q=85",
+    src: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=960&q=78",
     alt: "Clean bright laptop desk ideal for online services and study",
     eyebrow: "Cyber cafe & docs",
     title: "Online services made simple",

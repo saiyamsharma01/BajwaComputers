@@ -17,10 +17,12 @@ if (typeof window !== "undefined") {
 }
 
 const PRELOADER_WORDS = ["Learn", "Build", "Print", "Solve"];
+const PRELOADER_KEY = "bc_preloader_seen";
 
 /**
- * Full-screen Retro Storybook text-animated preloader (1.6s–1.9s).
- * Opens directly on the home page with zero flash, then parts cleanly via dual shutters.
+ * Full-screen Retro Storybook text-animated preloader (~1.05s, once per session).
+ * Uses zero per-frame React state updates (GPU scaleX bar + direct DOM counter ref)
+ * so the main thread stays completely free and LCP paints immediately beneath.
  * Never runs on /check-result, /verify-employee, /shop, or /admin.
  * Honors prefers-reduced-motion and supports tap-to-skip.
  */
@@ -31,9 +33,9 @@ export function EditorialPreloader({
 }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const [visible, setVisible] = useState(isHome);
-  const [progress, setProgress] = useState(0);
+  const [visible, setVisible] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
+  const counterRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!isHome) {
@@ -44,6 +46,15 @@ export function EditorialPreloader({
       setVisible(false);
       return;
     }
+    try {
+      if (sessionStorage.getItem(PRELOADER_KEY) === "1") {
+        setVisible(false);
+        return;
+      }
+      sessionStorage.setItem(PRELOADER_KEY, "1");
+    } catch {
+      // sessionStorage unavailable (private browsing) — still play once cleanly
+    }
 
     setVisible(true);
     const prevOverflow = document.body.style.overflow;
@@ -51,20 +62,25 @@ export function EditorialPreloader({
 
     const wordTimer = window.setInterval(() => {
       setWordIdx((i) => (i + 1) % PRELOADER_WORDS.length);
-    }, 360);
+    }, 260);
 
     const start = performance.now();
-    const duration = 1550;
+    const duration = 950;
     let raf = 0;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(Math.round(eased * 100));
+      if (counterRef.current) {
+        counterRef.current.textContent = String(Math.round(eased * 100)).padStart(
+          2,
+          "0"
+        );
+      }
       if (t < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        window.setTimeout(() => setVisible(false), 180);
+        window.setTimeout(() => setVisible(false), 120);
       }
     };
     raf = requestAnimationFrame(tick);
@@ -93,21 +109,21 @@ export function EditorialPreloader({
           <motion.div
             initial={{ y: "0%" }}
             exit={{ y: "-100%" }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-            className="grain-surface absolute inset-x-0 top-0 h-1/2 border-b-2 border-ink bg-teal"
+            transition={{ duration: 0.52, ease: [0.76, 0, 0.24, 1] }}
+            className="grain-surface absolute inset-x-0 top-0 h-1/2 border-b-2 border-ink bg-teal will-change-transform"
           />
           {/* Bottom Teal Shutter Curtain */}
           <motion.div
             initial={{ y: "0%" }}
             exit={{ y: "100%" }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-            className="grain-surface absolute inset-x-0 bottom-0 h-1/2 border-t-2 border-ink bg-teal"
+            transition={{ duration: 0.52, ease: [0.76, 0, 0.24, 1] }}
+            className="grain-surface absolute inset-x-0 bottom-0 h-1/2 border-t-2 border-ink bg-teal will-change-transform"
           />
 
           {/* Center Animated Typography Sequence */}
           <motion.div
-            exit={{ opacity: 0, scale: 0.94, y: -10 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex h-full w-full flex-col items-center justify-between px-6 py-10 sm:px-10"
           >
             {/* Top Meta */}
@@ -118,14 +134,11 @@ export function EditorialPreloader({
 
             {/* Center Bold Bricolage Letter-by-Letter Kinetic Title */}
             <div className="flex flex-col items-center text-center">
-              <span className="story-sticker font-script mb-5 inline-block rounded-full bg-pink px-5 py-1 text-xl font-bold text-ink">
+              <span className="font-script mb-5 inline-block rounded-full border-2 border-ink bg-pink px-5 py-1 text-xl font-bold text-ink shadow-[3px_3px_0_#2B1B17]">
                 Welcome to
               </span>
 
-              <div
-                className="flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1"
-                style={{ perspective: "900px" }}
-              >
+              <div className="flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1">
                 {words.map((word, wIdx) => (
                   <span
                     key={`${word}-${wIdx}`}
@@ -136,17 +149,11 @@ export function EditorialPreloader({
                       return (
                         <motion.span
                           key={`${wIdx}-${cIdx}`}
-                          initial={{
-                            y: "28%",
-                            scale: 0.92,
-                          }}
-                          animate={{
-                            y: "0%",
-                            scale: 1,
-                          }}
+                          initial={{ y: "24%" }}
+                          animate={{ y: "0%" }}
                           transition={{
-                            delay: order * 0.025,
-                            duration: 0.42,
+                            delay: order * 0.018,
+                            duration: 0.34,
                             ease: [0.22, 1, 0.36, 1],
                           }}
                           className={`font-display inline-block text-4xl font-extrabold uppercase leading-none tracking-tight sm:text-7xl md:text-8xl ${
@@ -171,7 +178,7 @@ export function EditorialPreloader({
                       initial={{ y: "100%", opacity: 0 }}
                       animate={{ y: "0%", opacity: 1 }}
                       exit={{ y: "-100%", opacity: 0 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                       className="font-display text-sm font-extrabold uppercase"
                     >
                       {PRELOADER_WORDS[wordIdx]}
@@ -180,11 +187,13 @@ export function EditorialPreloader({
                 </span>
               </div>
 
-              {/* Outlined Mustard Progress Bar */}
+              {/* GPU-composited Mustard Progress Bar (scaleX, zero layout thrash) */}
               <div className="mt-8 h-4 w-full max-w-[16rem] overflow-hidden rounded-full border-2 border-ink bg-cream p-0.5 shadow-[3px_3px_0_#2B1B17] sm:max-w-xs">
-                <div
-                  className="h-full rounded-full bg-mustard transition-all duration-75 ease-out"
-                  style={{ width: `${progress}%` }}
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full w-full origin-left rounded-full bg-mustard will-change-transform"
                 />
               </div>
             </div>
@@ -195,7 +204,7 @@ export function EditorialPreloader({
                 Tap anywhere to skip
               </span>
               <span className="font-display text-4xl font-extrabold leading-none text-mustard sm:text-5xl">
-                {String(progress).padStart(2, "0")}
+                <span ref={counterRef}>00</span>
                 <span className="ml-0.5 text-xl text-pink">%</span>
               </span>
             </div>
@@ -268,8 +277,13 @@ export function AmbientCursorGlow() {
   return (
     <motion.div
       aria-hidden="true"
-      style={{ x: sx, y: sy }}
-      className="pointer-events-none fixed left-0 top-0 z-30 h-[360px] w-[360px] rounded-full bg-flamingo/[0.06] blur-3xl"
+      style={{
+        x: sx,
+        y: sy,
+        background:
+          "radial-gradient(circle, rgba(244, 166, 184, 0.14) 0%, rgba(244, 166, 184, 0) 70%)",
+      }}
+      className="pointer-events-none fixed left-0 top-0 z-30 h-[360px] w-[360px] rounded-full will-change-transform"
     />
   );
 }
@@ -343,22 +357,17 @@ export function ClipWipeReveal({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           el,
+          { y: 22, opacity: 0.01 },
           {
-            clipPath: "inset(14% 0% 0% 0%)",
-            y: 28,
-            opacity: 0,
-          },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
             y: 0,
             opacity: 1,
-            duration: 0.9,
+            duration: 0.65,
             delay,
             ease: "expo.out",
-            clearProps: "clipPath,transform,opacity",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
-              start: "top 85%",
+              start: "top 88%",
               once: true,
             },
           }
@@ -514,60 +523,18 @@ export function ScreenMicroMotion() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Subtle floating margin decorations linked to scroll
+        // Subtle floating margin decorations linked to scroll (compositor-only y transform)
         gsap.utils.toArray<HTMLElement>("[data-screen-float]").forEach((el, i) => {
           gsap.to(el, {
-            y: i % 2 === 0 ? -110 : 110,
-            rotation: i % 2 === 0 ? 150 : -150,
+            y: i % 2 === 0 ? -90 : 90,
             ease: "none",
             scrollTrigger: {
               trigger: document.body,
               start: "top top",
               end: "bottom bottom",
-              scrub: 1.0,
+              scrub: 0.8,
             },
           });
-        });
-
-        // Elastic micro pop-in for every sticker badge entering view
-        ScrollTrigger.batch(".story-sticker", {
-          start: "top 92%",
-          once: true,
-          onEnter: (batch) => {
-            gsap.fromTo(
-              batch,
-              { scale: 0.82, opacity: 0.35 },
-              {
-                scale: 1,
-                opacity: 1,
-                duration: 0.55,
-                stagger: 0.06,
-                ease: "back.out(1.8)",
-                clearProps: "transform,opacity",
-              }
-            );
-          },
-        });
-
-        // Famous staggered ScrollTrigger.batch wave across every .story-card
-        ScrollTrigger.batch(".story-card", {
-          start: "top 92%",
-          once: true,
-          onEnter: (batch) => {
-            gsap.fromTo(
-              batch,
-              { y: 26, opacity: 0.25, scale: 0.97 },
-              {
-                y: 0,
-                opacity: 1,
-                scale: 1,
-                duration: 0.68,
-                stagger: 0.06,
-                ease: "expo.out",
-                clearProps: "transform,opacity",
-              }
-            );
-          },
         });
       });
     }, rootRef);

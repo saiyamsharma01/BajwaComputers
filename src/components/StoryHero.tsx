@@ -59,11 +59,10 @@ export function StoryHero({
             </motion.span>
 
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 12 }}
+              animate={{ y: 0 }}
               transition={{
-                delay: 0.08,
-                duration: 0.65,
+                duration: 0.5,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="display-hero mt-6 uppercase text-ink"
@@ -72,11 +71,11 @@ export function StoryHero({
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 10 }}
+              animate={{ y: 0 }}
               transition={{
-                delay: 0.18,
-                duration: 0.6,
+                delay: 0.06,
+                duration: 0.45,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
@@ -153,11 +152,10 @@ export function StoryHero({
 
           {/* Right Framed Real Photo Collage */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ scale: 0.97, y: 12 }}
+            animate={{ scale: 1, y: 0 }}
             transition={{
-              delay: 0.14,
-              duration: 0.75,
+              duration: 0.55,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="relative mx-auto w-full max-w-lg lg:col-span-5 lg:max-w-none"
@@ -188,7 +186,6 @@ export function StoryHero({
                 fill
                 sizes="180px"
                 className="object-cover"
-                loading="eager"
               />
             </motion.div>
 

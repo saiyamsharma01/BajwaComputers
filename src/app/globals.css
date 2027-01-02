@@ -173,7 +173,13 @@ body {
 .story-sticker {
   border: 2px solid var(--ink);
   box-shadow: 3px 3px 0 var(--ink);
-  animation: bc-wobble 4s ease-in-out infinite;
+  transform: rotate(-2deg);
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .story-sticker {
+    animation: bc-wobble 4s ease-in-out infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
