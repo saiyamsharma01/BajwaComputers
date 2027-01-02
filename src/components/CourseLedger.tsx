@@ -90,7 +90,7 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left: Tactile Numbered Course Cards */}
-        <div className="space-y-3.5 lg:col-span-7">
+        <div className="space-y-3 lg:col-span-7">
           {filteredCourses.map((course, idx) => {
             const globalIdx = courses.findIndex((c) => c.id === course.id);
             const displayIndex = String((globalIdx >= 0 ? globalIdx : idx) + 1).padStart(
@@ -118,7 +118,7 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
                   onMouseEnter={() => setActiveId(course.id)}
                   onFocus={() => setActiveId(course.id)}
                   onClick={() => sfx.tap()}
-                  className={`group flex min-h-[86px] items-center justify-between gap-4 rounded-2xl border-2 border-ink p-4 transition-all duration-200 sm:p-5 ${
+                  className={`group flex min-h-[74px] items-center justify-between gap-4 rounded-2xl border-2 border-ink p-3.5 transition-all duration-200 sm:px-5 sm:py-4 ${
                     isSelected
                       ? "-translate-x-0.5 -translate-y-0.5 bg-cream-soft shadow-[6px_6px_0_#2B1B17]"
                       : "bg-cream-deep/65 hover:-translate-y-0.5 hover:bg-cream-soft hover:shadow-[4px_4px_0_#2B1B17]"
@@ -172,100 +172,122 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
 
         {/* Right: Sticky Storybook Live Preview Card (Desktop) */}
         {activeCourse && (
-          <aside className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:block">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeCourse.id}
-                initial={{ opacity: 0, y: 14, rotate: -0.6 }}
-                animate={{ opacity: 1, y: 0, rotate: 0.6 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="story-card overflow-hidden bg-cream-soft"
-              >
-                {activeCourse.thumbnail_url ? (
-                  <div className="border-b-2 border-ink">
-                    <FramedImage
-                      src={activeCourse.thumbnail_url}
-                      alt={activeCourse.title}
-                      aspectClass="aspect-[16/9]"
-                      targetRatio={16 / 9}
-                      fit="cover"
-                      sizes="(max-width: 1280px) 40vw, 480px"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between border-b-2 border-ink bg-teal px-6 py-5 text-cream">
-                    <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-mustard">
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      <span>{activeCourse.category}</span>
-                    </span>
-                    <span className="mono-index text-xs font-bold text-cream/90">
-                      {activeCourse.duration || "Flexible"}
-                    </span>
-                  </div>
-                )}
-
-                <div className="p-6 sm:p-7">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full border-2 border-ink bg-pink px-3 py-0.5 text-xs font-extrabold text-ink">
-                      {activeCourse.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted">
-                      <Clock className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                      <span>{activeCourse.duration || "Flexible batch"}</span>
-                    </span>
-                  </div>
-
-                  <h3 className="font-display mt-4 text-3xl uppercase leading-[1.02] text-ink">
-                    {activeCourse.title}
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    {activeCourse.full_description || activeCourse.short_description}
-                  </p>
-
-                  {activeCourse.highlights.length > 0 && (
-                    <ul className="mt-5 space-y-2 border-t-2 border-ink/15 pt-4">
-                      {activeCourse.highlights.slice(0, 4).map((item, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 text-sm font-medium text-ink"
-                        >
-                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-ink bg-mustard text-ink">
-                            <Check className="h-3 w-3" aria-hidden="true" />
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+          <aside className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block lg:self-start">
+            <div className="space-y-4">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeCourse.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="story-card overflow-hidden bg-cream-soft"
+                >
+                  {activeCourse.thumbnail_url ? (
+                    <div className="border-b-2 border-ink">
+                      <FramedImage
+                        src={activeCourse.thumbnail_url}
+                        alt={activeCourse.title}
+                        aspectClass="aspect-[16/9]"
+                        targetRatio={16 / 9}
+                        fit="cover"
+                        sizes="(max-width: 1280px) 40vw, 480px"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between border-b-2 border-ink bg-teal px-6 py-4 text-cream">
+                      <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-mustard">
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        <span>{activeCourse.category}</span>
+                      </span>
+                      <span className="mono-index text-xs font-bold text-cream/90">
+                        {activeCourse.duration || "Flexible"}
+                      </span>
+                    </div>
                   )}
 
-                  <div className="mt-6 flex items-center justify-between gap-4 border-t-2 border-ink pt-5">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                        Tuition
-                      </p>
-                      <p className="font-display text-xl text-ink">
-                        {activeCourse.fee_amount !== null
-                          ? formatCurrency(
-                              activeCourse.fee_amount,
-                              activeCourse.fee_currency
-                            )
-                          : activeCourse.fee_note || "Contact desk"}
-                      </p>
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full border-2 border-ink bg-pink px-3 py-0.5 text-xs font-extrabold text-ink">
+                        {activeCourse.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted">
+                        <Clock className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                        <span>{activeCourse.duration || "Flexible batch"}</span>
+                      </span>
                     </div>
-                    <Link
-                      href={`/courses/${activeCourse.slug}`}
-                      onClick={() => sfx.tap()}
-                      className="story-btn inline-flex min-h-[48px] items-center gap-2 bg-tomato px-5 text-sm font-bold text-cream"
-                    >
-                      <span>View syllabus</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+
+                    <h3 className="font-display mt-3 text-2xl uppercase leading-[1.04] text-ink sm:text-[28px]">
+                      {activeCourse.title}
+                    </h3>
+
+                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted">
+                      {activeCourse.full_description || activeCourse.short_description}
+                    </p>
+
+                    {activeCourse.highlights.length > 0 && (
+                      <ul className="mt-4 space-y-2 border-t-2 border-ink/15 pt-4">
+                        {activeCourse.highlights.slice(0, 4).map((item, i) => (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2.5 text-sm font-medium text-ink"
+                          >
+                            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-ink bg-mustard text-ink">
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                            </span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <div className="mt-5 flex items-center justify-between gap-4 border-t-2 border-ink pt-4">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                          Tuition
+                        </p>
+                        <p className="font-display text-lg leading-snug text-ink sm:text-xl">
+                          {activeCourse.fee_amount !== null
+                            ? formatCurrency(
+                                activeCourse.fee_amount,
+                                activeCourse.fee_currency
+                              )
+                            : activeCourse.fee_note || "Contact desk"}
+                        </p>
+                      </div>
+                      <Link
+                        href={`/courses/${activeCourse.slug}`}
+                        onClick={() => sfx.tap()}
+                        className="story-btn inline-flex min-h-[46px] shrink-0 items-center gap-2 whitespace-nowrap bg-tomato px-5 text-sm font-bold text-cream"
+                      >
+                        <span>View syllabus</span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Compact Guidance Card to keep right column balanced while scrolling */}
+              <div className="story-card flex items-center justify-between gap-4 bg-mustard/80 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="font-display text-base uppercase leading-tight text-ink">
+                    Not sure which batch?
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-ink/80">
+                    Visit our Batala desk for a free course roadmap.
+                  </p>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+                <Link
+                  href="/contact"
+                  onClick={() => sfx.tap()}
+                  className="story-btn inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-cream-soft px-4 text-xs font-extrabold uppercase tracking-wide text-ink"
+                >
+                  <span>Ask desk</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
           </aside>
         )}
       </div>

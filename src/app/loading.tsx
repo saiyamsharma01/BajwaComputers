@@ -14,7 +14,7 @@ export default function Loading() {
         <div className="mt-6 flex items-center gap-2" aria-hidden="true">
           {["B", "A", "J", "W", "A"].map((letter, i) => (
             <span
-              key={letter}
+              key={`${letter}-${i}`}
               style={{ animationDelay: `${i * 0.09}s` }}
               className={`font-display grid h-12 w-12 animate-bounce place-items-center rounded-xl border-2 border-ink text-xl font-extrabold shadow-[3px_3px_0_#2B1B17] ${
                 i % 3 === 0
