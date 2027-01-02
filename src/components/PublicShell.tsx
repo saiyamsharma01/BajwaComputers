@@ -1,4 +1,3 @@
-import { MotionConfig } from "motion/react";
 import { CartDrawer } from "@/components/CartDrawer";
 import { MobileActionBar } from "@/components/MobileActionBar";
 import {
@@ -7,6 +6,7 @@ import {
   EditorialPreloader,
   ScreenMicroMotion,
 } from "@/components/motion/CinemaMotion";
+import { MotionRoot } from "@/components/motion/MotionRoot";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -23,7 +23,7 @@ export async function PublicShell({
   ]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionRoot>
       <div className="flex min-h-screen flex-col pb-[56px] lg:pb-0">
         <EditorialPreloader brandName={settings.brand_name} />
         <CircuitProgressLine />
@@ -38,6 +38,6 @@ export async function PublicShell({
         <SiteFooter settings={settings} courses={courses} />
         <MobileActionBar settings={settings} />
       </div>
-    </MotionConfig>
+    </MotionRoot>
   );
 }
