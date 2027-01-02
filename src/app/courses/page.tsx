@@ -7,7 +7,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { getCourses, getSiteSettings } from "@/lib/db/queries";
 import { formatCurrency } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -124,8 +124,8 @@ export default async function CoursesPage({
         </div>
       </EditorialPageHeader>
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+      <section className="bg-milk">
+        <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 md:py-20 lg:px-10">
           {filtered.length === 0 ? (
             <div className="py-14 text-center hairline-t hairline-b">
               <p className="font-display text-2xl text-primary">
@@ -152,10 +152,10 @@ export default async function CoursesPage({
                       filtered.length
                     )} ${
                       isFlagship
-                        ? "border-primary bg-primary text-white hover:border-cobalt"
+                        ? "border-brandy bg-brandy text-milk hover:border-brandy-deep"
                         : isSecondaryLead
-                        ? "border-cobalt/40 bg-paper text-ink hover:border-cobalt"
-                        : "border-rule bg-white text-ink hover:border-cobalt hover:bg-paper-soft"
+                        ? "border-latte bg-custard text-espresso hover:border-brandy"
+                        : "border-latte bg-milk text-espresso hover:border-brandy hover:bg-custard/40"
                     }`}
                   >
                     <Link

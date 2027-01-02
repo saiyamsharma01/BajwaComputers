@@ -5,6 +5,11 @@ import { DynamicIcon } from "@/components/DynamicIcon";
 import { EditorialPageHeader } from "@/components/EditorialPageHeader";
 import { FramedImage } from "@/components/FramedImage";
 import {
+  ClipWipeReveal,
+  MagneticWrap,
+  ParallaxStage,
+} from "@/components/motion/CinemaMotion";
+import {
   ApertureFrame,
   EditorialReveal,
   StaggerGroup,
@@ -18,7 +23,7 @@ import {
 } from "@/lib/db/queries";
 import { formatDateDisplay } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -53,8 +58,8 @@ export default async function AboutPage() {
       />
 
       {/* Story & Smart Lab+ Methodology */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+      <section className="bg-milk">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-12">
             <EditorialReveal className="lg:col-span-6">
               <span className="mono-index text-[11px] uppercase text-accent">
@@ -88,31 +93,31 @@ export default async function AboutPage() {
 
       {/* Four Pillars (Mission, Philosophy, Vision, Strategy) */}
       {pillars.length > 0 && (
-        <section className="bg-primary text-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+        <section className="grain-surface bg-brandy text-milk">
+          <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-20 lg:px-10">
             <div className="mb-10 flex items-center gap-3">
-              <span className="mono-index text-xs text-amber-300">02</span>
-              <span className="mono-index text-[11px] uppercase text-slate-300">
+              <span className="mono-index text-xs text-flamingo">02</span>
+              <span className="text-sm font-medium text-custard">
                 Foundations
               </span>
             </div>
-            <StaggerGroup className="grid divide-y divide-white/12 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
+            <StaggerGroup className="grid divide-y divide-milk/15 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
               {pillars.map((pillar, idx) => (
                 <article
                   key={pillar.id}
                   data-stagger-item
-                  className="py-8 sm:pr-8 lg:border-r lg:border-white/12 lg:px-7 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
+                  className="py-8 sm:pr-8 lg:border-r lg:border-milk/15 lg:px-7 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
                 >
-                  <div className="flex items-center justify-between text-amber-300">
+                  <div className="flex items-center justify-between text-flamingo">
                     <DynamicIcon name={pillar.icon_name} className="h-5 w-5" />
-                    <span className="mono-index text-[11px] text-slate-400">
+                    <span className="mono-index text-xs text-custard/80">
                       0{idx + 1}
                     </span>
                   </div>
-                  <h3 className="font-display mt-6 text-2xl text-white">
+                  <h3 className="font-display mt-6 text-2xl text-milk">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-3 text-sm leading-relaxed text-milk/85">
                     {pillar.description}
                   </p>
                 </article>
@@ -123,8 +128,8 @@ export default async function AboutPage() {
       )}
 
       {/* Real Center Visual Spread */}
-      <section className="bg-paper hairline-b">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-16 sm:px-6 md:grid-cols-12 md:py-20 lg:px-8">
+      <section className="grain-surface bg-custard hairline-b">
+        <ParallaxStage amount={14} className="relative mx-auto grid max-w-[1440px] gap-6 px-4 py-16 sm:px-6 md:grid-cols-12 md:py-20 lg:px-10">
           <figure className="md:col-span-7">
             <ApertureFrame className="relative aspect-[4/3] overflow-hidden bg-white">
               <FramedImage
@@ -174,13 +179,13 @@ export default async function AboutPage() {
               during {settings.working_hours}.
             </p>
           </div>
-        </div>
+        </ParallaxStage>
       </section>
 
       {/* Faculty & Certifications */}
       {(faculty.length > 0 || certificates.length > 0) && (
-        <section className="bg-white">
-          <div className="mx-auto max-w-7xl space-y-20 px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <section className="bg-milk">
+          <div className="mx-auto max-w-[1440px] space-y-20 px-4 py-16 sm:px-6 md:py-24 lg:px-10">
             {faculty.length > 0 && (
               <div>
                 <div className="mb-10 flex items-center gap-3">
@@ -287,24 +292,26 @@ export default async function AboutPage() {
       )}
 
       {/* Closing CTA */}
-      <section className="bg-paper-deep hairline-t">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6 lg:px-8">
+      <section className="grain-surface bg-custard hairline-t">
+        <ClipWipeReveal className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6 lg:px-10">
           <div>
-            <h2 className="display-section text-primary">
+            <h2 className="display-section text-espresso">
               Explore our training programs
             </h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-base text-muted">
               Review durations, module syllabi, and batch enquiry options.
             </p>
           </div>
-          <Link
-            href="/courses"
-            className="inline-flex min-h-[50px] items-center gap-2 bg-primary px-7 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent"
-          >
-            <span>Browse Courses</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
+          <MagneticWrap>
+            <Link
+              href="/courses"
+              className="inline-flex min-h-[50px] items-center gap-2 rounded-sm bg-brandy px-7 text-sm font-semibold text-milk transition-colors hover:bg-brandy-deep"
+            >
+              <span>Browse courses</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </MagneticWrap>
+        </ClipWipeReveal>
       </section>
     </PublicShell>
   );

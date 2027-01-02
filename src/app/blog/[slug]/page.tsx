@@ -11,7 +11,7 @@ import { getBlogPostBySlug, getSiteSettings } from "@/lib/db/queries";
 import { safeJsonLd } from "@/lib/security/http";
 import { estimateReadingTime, formatDateDisplay } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -63,8 +63,8 @@ export default async function BlogPostPage({
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
-      <article className="bg-white">
-        <div className="bg-paper hairline-b">
+      <article className="bg-milk">
+        <div className="grain-surface bg-custard hairline-b">
           <div className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 lg:px-8">
             <Link
               href="/blog"

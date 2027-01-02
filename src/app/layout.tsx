@@ -7,7 +7,6 @@ import {
 import { CartProvider } from "@/components/CartContext";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { getSiteSettings } from "@/lib/db/queries";
-import { sanitizeHexColor } from "@/lib/utils";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -37,7 +36,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#06182a",
+  themeColor: "#733F32",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -82,21 +81,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const settings = await getSiteSettings();
-  const c = settings.theme_colors;
-  const cssVars = {
-    "--brand-primary": sanitizeHexColor(c?.primary, "#06182a"),
-    "--brand-primary-hover": sanitizeHexColor(c?.primary_hover, "#0f355c"),
-    "--brand-accent": sanitizeHexColor(c?.accent, "#d97706"),
-    "--brand-accent-hover": sanitizeHexColor(c?.accent_hover, "#b45309"),
-    "--brand-surface": sanitizeHexColor(c?.surface, "#f4f6f9"),
-    "--brand-ink": sanitizeHexColor(c?.ink, "#0b1623"),
-  } as React.CSSProperties;
+  void settings;
 
   return (
     <html
       lang="en"
       className={`${jakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
-      style={cssVars}
     >
       <body className="min-h-screen antialiased">
         <a

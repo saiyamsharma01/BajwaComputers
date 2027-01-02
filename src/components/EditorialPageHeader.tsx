@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EditorialReveal } from "@/components/motion/MotionPrimitives";
+import { ClipWipeReveal } from "@/components/motion/CinemaMotion";
 
 export function EditorialPageHeader({
   index,
@@ -26,23 +26,27 @@ export function EditorialPageHeader({
     <section
       className={
         isInk
-          ? "bg-primary text-white hairline-b-dark"
-          : "bg-paper text-ink hairline-b"
+          ? "grain-surface bg-brandy text-milk hairline-b-dark"
+          : "grain-surface bg-custard text-espresso hairline-b"
       }
     >
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8">
+      <div className="relative mx-auto max-w-[1440px] px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:px-10">
         <div
           className={`flex flex-wrap items-center justify-between gap-4 pb-6 ${
             isInk ? "hairline-b-dark" : "hairline-b"
           }`}
         >
           <div className="flex items-center gap-3">
-            <span className="mono-index text-xs font-medium text-accent">
+            <span
+              className={`mono-index text-xs font-medium ${
+                isInk ? "text-flamingo" : "text-brandy"
+              }`}
+            >
               {index}
             </span>
             <span
-              className={`mono-index text-[11px] uppercase ${
-                isInk ? "text-slate-300" : "text-muted"
+              className={`text-sm font-medium ${
+                isInk ? "text-custard/90" : "text-muted"
               }`}
             >
               {kicker}
@@ -52,8 +56,8 @@ export function EditorialPageHeader({
           {breadcrumbs && breadcrumbs.length > 0 && (
             <nav
               aria-label="Breadcrumb"
-              className={`mono-index flex items-center gap-2 text-[11px] uppercase ${
-                isInk ? "text-slate-300" : "text-muted"
+              className={`flex items-center gap-2 text-sm ${
+                isInk ? "text-milk/75" : "text-muted"
               }`}
             >
               {breadcrumbs.map((b, idx) => (
@@ -63,13 +67,21 @@ export function EditorialPageHeader({
                     <Link
                       href={b.href}
                       className={
-                        isInk ? "hover:text-white" : "hover:text-primary"
+                        isInk
+                          ? "transition-colors hover:text-milk"
+                          : "transition-colors hover:text-brandy"
                       }
                     >
                       {b.label}
                     </Link>
                   ) : (
-                    <span className={isInk ? "text-white" : "text-primary"}>
+                    <span
+                      className={
+                        isInk
+                          ? "font-medium text-milk"
+                          : "font-medium text-brandy"
+                      }
+                    >
                       {b.label}
                     </span>
                   )}
@@ -79,27 +91,37 @@ export function EditorialPageHeader({
           )}
         </div>
 
-        <EditorialReveal className="pt-8 sm:pt-10" y={18}>
+        <ClipWipeReveal className="pt-8 sm:pt-12">
           <h1 className="display-hero max-w-4xl">
             {title}
             {italicWord && (
               <>
                 {" "}
-                <em className="italic text-accent">{italicWord}</em>
+                <em
+                  className={`italic ${
+                    isInk ? "text-custard" : "text-brandy"
+                  }`}
+                >
+                  {italicWord}
+                </em>
               </>
             )}
           </h1>
+          <div
+            aria-hidden="true"
+            className="mt-6 h-[2px] w-16 bg-flamingo"
+          />
           {subtitle && (
             <p
               className={`mt-5 max-w-2xl text-base leading-relaxed sm:text-lg ${
-                isInk ? "text-slate-200" : "text-muted"
+                isInk ? "text-milk/90" : "text-muted"
               }`}
             >
               {subtitle}
             </p>
           )}
           {children && <div className="mt-8">{children}</div>}
-        </EditorialReveal>
+        </ClipWipeReveal>
       </div>
     </section>
   );

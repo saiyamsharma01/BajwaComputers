@@ -1,5 +1,11 @@
+import { MotionConfig } from "motion/react";
 import { CartDrawer } from "@/components/CartDrawer";
 import { MobileActionBar } from "@/components/MobileActionBar";
+import {
+  AmbientCursorGlow,
+  CircuitProgressLine,
+  EditorialPreloader,
+} from "@/components/motion/CinemaMotion";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -16,15 +22,20 @@ export async function PublicShell({
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col pb-[56px] lg:pb-0">
-      <OfflineBanner />
-      <SiteHeader settings={settings} />
-      <CartDrawer />
-      <main id="main-content" className="flex-1">
-        {children}
-      </main>
-      <SiteFooter settings={settings} courses={courses} />
-      <MobileActionBar settings={settings} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col pb-[56px] lg:pb-0">
+        <EditorialPreloader brandName={settings.brand_name} />
+        <CircuitProgressLine />
+        <AmbientCursorGlow />
+        <OfflineBanner />
+        <SiteHeader settings={settings} />
+        <CartDrawer />
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
+        <SiteFooter settings={settings} courses={courses} />
+        <MobileActionBar settings={settings} />
+      </div>
+    </MotionConfig>
   );
 }

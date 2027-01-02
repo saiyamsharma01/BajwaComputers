@@ -9,7 +9,7 @@ import { getProductBySlug } from "@/lib/db/queries";
 import { safeJsonLd } from "@/lib/security/http";
 import { formatCurrency } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -60,8 +60,8 @@ export default async function ProductDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="bg-milk">
+        <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
           <Link
             href="/shop"
             className="editorial-link mono-index text-[11px] uppercase text-muted hover:text-primary"
