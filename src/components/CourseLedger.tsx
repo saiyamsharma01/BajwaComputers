@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Check, Clock, LayoutGrid, List, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Clock,
+  LayoutGrid,
+  List,
+  Rows3,
+  Sparkles,
+  Table2,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { FramedImage } from "@/components/FramedImage";
@@ -30,7 +39,7 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
   );
 
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  const [viewMode, setViewMode] = useState<"grid" | "list" | "compact" | "table">("grid");
   const filteredCourses = useMemo(
     () =>
       selectedCategory === "All"
@@ -124,16 +133,18 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
           <div />
         )}
 
-        {/* List / Grid Toggle */}
+        {/* Grid / List / Compact / Table Toggle (Default: Grid) */}
         <div
           role="group"
           aria-label="Course layout view"
-          className="inline-flex w-fit shrink-0 items-center rounded-full border-2 border-ink bg-cream-soft p-1 shadow-[3px_3px_0_#2B1B17]"
+          className="inline-flex w-fit max-w-full shrink-0 flex-wrap items-center gap-0.5 rounded-full border-2 border-ink bg-cream-soft p-1 shadow-[3px_3px_0_#2B1B17]"
         >
           {(
             [
-              { id: "list", label: "List", Icon: List },
               { id: "grid", label: "Grid", Icon: LayoutGrid },
+              { id: "list", label: "List", Icon: List },
+              { id: "compact", label: "Compact", Icon: Rows3 },
+              { id: "table", label: "Table", Icon: Table2 },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = viewMode === id;
@@ -146,7 +157,7 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
                   sfx.tap();
                   setViewMode(id);
                 }}
-                className={`relative inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold uppercase tracking-wider transition-colors ${
+                className={`relative inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-extrabold uppercase tracking-wider transition-colors sm:px-3.5 ${
                   active ? "text-cream" : "text-ink hover:text-tomato"
                 }`}
               >
@@ -157,7 +168,7 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
                     className="absolute inset-0 -z-0 rounded-full bg-teal"
                   />
                 )}
-                <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="relative z-10">{label}</span>
               </button>
             );
@@ -275,8 +286,191 @@ export function CourseLedger({ courses }: { courses: Course[] }) {
         </AnimatePresence>
       )}
 
-      {/* List View (Default, Full-Width Zero Gap) OR 3-Column Bento Grid */}
-      {viewMode === "list" ? (
+      {/* Course View Modes: Grid (default), List, Compact, Table */}
+      {viewMode === "compact" ? (
+        <div className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            {filteredCourses.map((course, idx) => {
+              const globalIdx = courses.findIndex((c) => c.id === course.id);
+              const displayIndex = String((globalIdx >= 0 ? globalIdx : idx) + 1).padStart(
+                2,
+                "0"
+              );
+              const isActive = course.id === spotlightCourse?.id;
+              const badgeTone =
+                BADGE_PALETTES[(globalIdx >= 0 ? globalIdx : idx) % BADGE_PALETTES.length];
+
+              return (
+                <motion.div
+                  key={course.id}
+                  layout
+                  whileHover={{ y: -2 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                >
+                  <Link
+                    href={`/courses/${course.slug}`}
+                    onMouseEnter={() => setSpotlightId(course.id)}
+                    onFocus={() => setSpotlightId(course.id)}
+                    onClick={() => sfx.tap()}
+                    className={`group flex items-center justify-between gap-3 rounded-xl border-2 border-ink px-4 py-3 transition-shadow duration-200 ${
+                      isActive
+                        ? "bg-cream-soft shadow-[4px_4px_0_#2B1B17] ring-2 ring-tomato/30"
+                        : "bg-cream-soft shadow-[2px_2px_0_#2B1B17] hover:shadow-[4px_4px_0_#2B1B17]"
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`mono-index grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 border-ink text-[11px] font-extrabold ${badgeTone}`}
+                      >
+                        {displayIndex}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="truncate font-display text-base leading-tight text-ink sm:text-lg">
+                          {course.title}
+                        </h3>
+                        <p className="mt-0.5 truncate text-[11px] font-semibold text-muted">
+                          {course.category}
+                          {course.duration ? ` · ${course.duration}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink transition-colors duration-200 ${
+                        isActive
+                          ? "bg-tomato text-cream"
+                          : "bg-cream text-ink group-hover:bg-mustard"
+                      }`}
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col justify-between gap-4 rounded-[18px] border-2 border-ink bg-mustard p-5 shadow-[5px_5px_0_#2B1B17] sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <p className="font-display text-lg uppercase leading-tight text-ink sm:text-xl">
+                Not sure which batch fits you?
+              </p>
+              <p className="mt-1 text-xs font-medium text-ink/85 sm:text-sm">
+                Visit our Batala desk for a personalized course roadmap and batch timings.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Link
+                href="/contact"
+                onClick={() => sfx.tap()}
+                className="story-btn inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap bg-tomato px-5 text-sm font-bold text-cream"
+              >
+                <span>Ask desk</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/courses"
+                onClick={() => sfx.tap()}
+                className="story-btn inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap bg-cream-soft px-5 text-sm font-bold text-ink"
+              >
+                <span>All courses</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : viewMode === "table" ? (
+        <div className="story-card overflow-hidden bg-cream-soft">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left">
+              <thead>
+                <tr className="border-b-2 border-ink bg-teal text-xs font-extrabold uppercase tracking-wider text-cream">
+                  <th className="w-16 px-4 py-3.5">#</th>
+                  <th className="px-4 py-3.5">Course</th>
+                  <th className="px-4 py-3.5">Category</th>
+                  <th className="px-4 py-3.5">Duration</th>
+                  <th className="px-4 py-3.5">Tuition</th>
+                  <th className="px-4 py-3.5 text-right">Syllabus</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink/15">
+                {filteredCourses.map((course, idx) => {
+                  const globalIdx = courses.findIndex((c) => c.id === course.id);
+                  const displayIndex = String((globalIdx >= 0 ? globalIdx : idx) + 1).padStart(
+                    2,
+                    "0"
+                  );
+                  const isActive = course.id === spotlightCourse?.id;
+                  const badgeTone =
+                    BADGE_PALETTES[(globalIdx >= 0 ? globalIdx : idx) % BADGE_PALETTES.length];
+
+                  return (
+                    <tr
+                      key={course.id}
+                      onMouseEnter={() => setSpotlightId(course.id)}
+                      className={`transition-colors ${
+                        isActive ? "bg-mustard/25" : "hover:bg-cream-deep/50"
+                      }`}
+                    >
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`mono-index inline-grid h-8 w-8 place-items-center rounded-lg border-2 border-ink text-[11px] font-extrabold ${badgeTone}`}
+                        >
+                          {displayIndex}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          onFocus={() => setSpotlightId(course.id)}
+                          onClick={() => sfx.tap()}
+                          className="font-display text-lg text-ink hover:text-tomato"
+                        >
+                          {course.title}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="rounded-full border border-ink/40 bg-cream px-2.5 py-0.5 text-[11px] font-bold text-ink">
+                          {course.category}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs font-bold text-muted">
+                        {course.duration || "Flexible"}
+                      </td>
+                      <td className="px-4 py-3.5 text-xs font-extrabold text-ink">
+                        {course.fee_amount !== null
+                          ? formatCurrency(course.fee_amount, course.fee_currency)
+                          : "Ask batch fee"}
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          onClick={() => sfx.tap()}
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-ink bg-cream px-3 py-1.5 text-xs font-extrabold text-ink transition-colors hover:bg-tomato hover:text-cream"
+                        >
+                          <span>View</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink bg-mustard/80 px-5 py-4">
+            <p className="text-xs font-bold text-ink sm:text-sm">
+              Need help picking a course? Visit our Batala desk for a free roadmap.
+            </p>
+            <Link
+              href="/contact"
+              onClick={() => sfx.tap()}
+              className="story-btn inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-tomato px-4 text-xs font-extrabold uppercase tracking-wide text-cream"
+            >
+              <span>Ask desk</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      ) : viewMode === "list" ? (
         <div className="space-y-3">
           {filteredCourses.map((course, idx) => {
             const globalIdx = courses.findIndex((c) => c.id === course.id);
