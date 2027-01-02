@@ -4,12 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { ClipWipeReveal, MagneticWrap } from "@/components/motion/CinemaMotion";
 import { PublicShell } from "@/components/PublicShell";
 import { getCourseBySlug, getSiteSettings } from "@/lib/db/queries";
 import { safeJsonLd } from "@/lib/security/http";
 import { formatCurrency, formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -62,55 +63,51 @@ export default async function CourseDetailPage({
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
-      <section className="bg-primary text-white">
-        <div className="mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 lg:px-8">
+      <section className="grain-surface bg-brandy text-milk">
+        <div className="relative mx-auto max-w-[1440px] px-4 pb-14 pt-10 sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 hairline-b-dark">
             <Link
               href="/courses"
-              className="editorial-link mono-index text-[11px] uppercase text-slate-300 hover:text-white"
+              className="editorial-link text-sm font-medium text-custard/90 hover:text-milk"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>All Courses</span>
+              <span>All courses</span>
             </Link>
-            <span className="mono-index text-[11px] uppercase text-amber-300">
+            <span className="mono-index text-xs text-flamingo">
               {course.category}
             </span>
           </div>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
+          <ClipWipeReveal className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <h1 className="display-hero text-white">{course.title}</h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              <h1 className="display-hero text-milk">{course.title}</h1>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-milk/90 sm:text-lg">
                 {course.short_description}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-6 pt-6 hairline-t-dark lg:col-span-4 lg:border-l lg:border-t-0 lg:border-white/15 lg:pl-8 lg:pt-0">
+            <div className="grid grid-cols-2 gap-6 pt-6 hairline-t-dark lg:col-span-4 lg:border-l lg:border-t-0 lg:border-milk/20 lg:pl-8 lg:pt-0">
               <div>
-                <p className="mono-index text-[10px] uppercase text-slate-400">
-                  Duration
-                </p>
-                <p className="mt-1 font-display text-2xl text-white">
+                <p className="text-xs font-medium text-custard/80">Duration</p>
+                <p className="mt-1 font-display text-2xl text-milk">
                   {course.duration || "Flexible"}
                 </p>
               </div>
               <div>
-                <p className="mono-index text-[10px] uppercase text-slate-400">
-                  Fee
-                </p>
-                <p className="mt-1 text-sm font-semibold text-amber-300">
+                <p className="text-xs font-medium text-custard/80">Fee</p>
+                <p className="mt-1 text-sm font-semibold text-custard">
                   {course.fee_amount !== null
                     ? formatCurrency(course.fee_amount, course.fee_currency)
-                    : course.fee_note || "Contact Desk"}
+                    : course.fee_note || "Contact desk"}
                 </p>
               </div>
             </div>
-          </div>
+          </ClipWipeReveal>
         </div>
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="bg-milk">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="space-y-14 lg:col-span-7">
               {course.thumbnail_url && (
@@ -218,24 +215,28 @@ export default async function CourseDetailPage({
                 {(waHref || telHref) && (
                   <div className="mt-6 flex flex-wrap gap-3 pt-5 hairline-t">
                     {waHref && (
-                      <a
-                        href={waHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 bg-accent px-4 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent-hover"
-                      >
-                        <span>WhatsApp</span>
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      </a>
+                      <MagneticWrap className="flex-1">
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-sm bg-brandy px-4 text-sm font-semibold text-milk hover:bg-brandy-deep"
+                        >
+                          <span>WhatsApp</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      </MagneticWrap>
                     )}
                     {telHref && (
-                      <a
-                        href={telHref}
-                        className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 border border-primary px-4 text-xs font-semibold uppercase tracking-widest text-primary hover:bg-primary hover:text-white"
-                      >
-                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Call</span>
-                      </a>
+                      <MagneticWrap className="flex-1">
+                        <a
+                          href={telHref}
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-sm border border-brandy px-4 text-sm font-semibold text-brandy hover:bg-brandy hover:text-milk"
+                        >
+                          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Call</span>
+                        </a>
+                      </MagneticWrap>
                     )}
                   </div>
                 )}

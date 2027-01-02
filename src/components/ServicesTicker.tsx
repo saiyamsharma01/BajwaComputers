@@ -2,53 +2,63 @@
 
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
+import { sfx } from "@/lib/sound";
 
 export function ServicesTicker({ items }: { items: string[] }) {
   const [paused, setPaused] = useState(false);
-  if (items.length === 0) return null;
-  const doubled = [...items, ...items];
+  const safeItems =
+    items.length > 0
+      ? items
+      : [
+          "ISO 9001-2015 Certified",
+          "Practical Lab Training",
+          "Printing & Lamination",
+          "Govt. Online Forms",
+          "Computer Accessories",
+          "Trusted in Batala",
+        ];
+
+  const loop = [...safeItems, ...safeItems];
 
   return (
-    <div
-      className="marquee-wrap relative flex items-center overflow-hidden bg-cobalt text-white hairline-b-dark"
-      aria-label="Courses and services summary"
+    <section
+      aria-label="Highlights ticker"
+      className="marquee-wrap relative flex items-center border-y-2 border-ink bg-mustard text-ink"
     >
-      <div className="min-w-0 flex-1 overflow-hidden">
+      <div className="min-w-0 flex-1 overflow-hidden py-3">
         <div
-          className="marquee-track flex items-center py-3"
+          className="marquee-track items-center gap-6"
           style={paused ? { animationPlayState: "paused" } : undefined}
         >
-          {doubled.map((item, idx) => (
+          {loop.map((item, idx) => (
             <span
               key={`${item}-${idx}`}
-              aria-hidden={idx >= items.length}
-              className="flex shrink-0 items-center gap-5 px-5"
+              className="inline-flex shrink-0 items-center gap-6 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-ink sm:text-sm"
             >
-              <span className="mono-index text-[11px] uppercase text-slate-100">
-                {item}
+              <span>{item}</span>
+              <span aria-hidden="true" className="text-base text-tomato">
+                ✦
               </span>
-              <span
-                className="h-1 w-1 shrink-0 rounded-full bg-accent"
-                aria-hidden="true"
-              />
             </span>
           ))}
         </div>
       </div>
-
       <button
         type="button"
-        onClick={() => setPaused((p) => !p)}
+        onClick={() => {
+          sfx.tap();
+          setPaused((p) => !p);
+        }}
+        aria-label={paused ? "Resume ticker" : "Pause ticker"}
         aria-pressed={paused}
-        aria-label={paused ? "Resume ticker animation" : "Pause ticker animation"}
-        className="tap-press relative z-10 grid h-11 w-11 shrink-0 place-items-center border-l border-white/15 bg-cobalt text-white transition-colors hover:bg-primary hover:text-amber-300"
+        className="grid h-12 w-12 shrink-0 place-items-center border-l-2 border-ink bg-cream text-ink transition-colors hover:bg-pink"
       >
         {paused ? (
-          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          <Play className="h-4 w-4" aria-hidden="true" />
         ) : (
-          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+          <Pause className="h-4 w-4" aria-hidden="true" />
         )}
       </button>
-    </div>
+    </section>
   );
 }

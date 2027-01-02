@@ -45,8 +45,8 @@ export default async function ShopPage({
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Shop" }]}
       />
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="bg-milk">
+        <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
           <OrderRequestPanel autoOpen={checkout === "1"} />
 
           <div className="mb-10 flex flex-col gap-4 pb-6 hairline-b md:flex-row md:items-center md:justify-between">

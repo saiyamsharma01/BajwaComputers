@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, MessageCircle, Phone } from "lucide-react";
+import { sfx } from "@/lib/sound";
 import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 import type { SiteSettings } from "@/types/db";
 
@@ -36,16 +37,17 @@ export function MobileActionBar({ settings }: { settings: SiteSettings }) {
     <div
       role="region"
       aria-label="Quick contact actions"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper-soft/95 backdrop-blur-md pb-safe-bar lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-cream pb-safe-bar lg:hidden"
     >
-      <div className="grid grid-cols-3 divide-x divide-rule">
+      <div className="grid grid-cols-3 divide-x-2 divide-ink">
         {telHref ? (
           <a
             href={telHref}
-            className="tap-press flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-primary"
+            onClick={() => sfx.tap()}
+            className="tap-press flex min-h-[56px] flex-col items-center justify-center gap-0.5 bg-mustard text-ink"
           >
             <Phone className="h-4 w-4" aria-hidden="true" />
-            <span className="mono-index text-[10px] font-medium uppercase">
+            <span className="text-[11px] font-extrabold uppercase tracking-wide">
               Call
             </span>
           </a>
@@ -58,10 +60,11 @@ export function MobileActionBar({ settings }: { settings: SiteSettings }) {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="tap-press flex min-h-[54px] flex-col items-center justify-center gap-0.5 bg-accent text-white"
+            onClick={() => sfx.tap()}
+            className="tap-press flex min-h-[56px] flex-col items-center justify-center gap-0.5 bg-tomato text-cream"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span className="mono-index text-[10px] font-medium uppercase">
+            <span className="text-[11px] font-extrabold uppercase tracking-wide">
               WhatsApp
             </span>
           </a>
@@ -71,10 +74,11 @@ export function MobileActionBar({ settings }: { settings: SiteSettings }) {
 
         <Link
           href="/courses"
-          className="tap-press flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-primary"
+          onClick={() => sfx.tap()}
+          className="tap-press flex min-h-[56px] flex-col items-center justify-center gap-0.5 bg-cream-soft text-ink"
         >
           <BookOpen className="h-4 w-4" aria-hidden="true" />
-          <span className="mono-index text-[10px] font-medium uppercase">
+          <span className="text-[11px] font-extrabold uppercase tracking-wide">
             Courses
           </span>
         </Link>

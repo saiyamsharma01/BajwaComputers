@@ -1,26 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Instrument_Serif,
+  Bricolage_Grotesque,
+  Caveat,
+  DM_Sans,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
 } from "next/font/google";
 import { CartProvider } from "@/components/CartContext";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { getSiteSettings } from "@/lib/db/queries";
-import { sanitizeHexColor } from "@/lib/utils";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  weight: ["600", "700", "800"],
+  variable: "--font-display-retro",
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-serif-display",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body-retro",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-script-retro",
   display: "swap",
 });
 
@@ -37,7 +44,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#06182a",
+  themeColor: "#14706B",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -82,26 +89,17 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const settings = await getSiteSettings();
-  const c = settings.theme_colors;
-  const cssVars = {
-    "--brand-primary": sanitizeHexColor(c?.primary, "#06182a"),
-    "--brand-primary-hover": sanitizeHexColor(c?.primary_hover, "#0f355c"),
-    "--brand-accent": sanitizeHexColor(c?.accent, "#d97706"),
-    "--brand-accent-hover": sanitizeHexColor(c?.accent_hover, "#b45309"),
-    "--brand-surface": sanitizeHexColor(c?.surface, "#f4f6f9"),
-    "--brand-ink": sanitizeHexColor(c?.ink, "#0b1623"),
-  } as React.CSSProperties;
+  void settings;
 
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
-      style={cssVars}
+      className={`${bricolage.variable} ${dmSans.variable} ${caveat.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <a
           href="#main-content"
-          className="visually-hidden focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          className="visually-hidden focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:border-2 focus:border-ink focus:bg-mustard focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-ink"
         >
           Skip to main content
         </a>

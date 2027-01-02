@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Phone } from "lucide-react";
 import { EditorialPageHeader } from "@/components/EditorialPageHeader";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { ClipWipeReveal } from "@/components/motion/CinemaMotion";
 import { PublicShell } from "@/components/PublicShell";
 import { getSiteSettings } from "@/lib/db/queries";
 import { formatTelUrl, formatWhatsAppUrl, safeHref } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -47,8 +48,8 @@ export default async function ContactPage() {
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="bg-milk">
+        <ClipWipeReveal className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-5">
               <dl className="divide-y divide-rule hairline-t hairline-b">
@@ -178,7 +179,7 @@ export default async function ContactPage() {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="bg-paper p-6 sm:p-10">
+              <div className="rounded-lg border border-latte bg-custard p-6 sm:p-10">
                 <EnquiryForm
                   sourceType="contact"
                   heading="Send us a message"
@@ -187,7 +188,7 @@ export default async function ContactPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ClipWipeReveal>
       </section>
     </PublicShell>
   );

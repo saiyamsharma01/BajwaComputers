@@ -30,8 +30,8 @@ export default function VerifyEmployeePage() {
         ]}
       />
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+      <section className="bg-milk">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
           <EmployeeVerifierClient />
         </div>
       </section>

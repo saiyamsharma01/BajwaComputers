@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Phone } from "lucide-react";
 import { EditorialPageHeader } from "@/components/EditorialPageHeader";
+import { ClipWipeReveal, MagneticWrap } from "@/components/motion/CinemaMotion";
 import { PublicShell } from "@/components/PublicShell";
 import { ServiceCatalogClient } from "@/components/ServiceCatalogClient";
 import { getHighlights, getSiteSettings } from "@/lib/db/queries";
@@ -49,52 +50,56 @@ export default async function ServicesPage({
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
       />
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+      <section className="bg-milk">
+        <ClipWipeReveal className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 md:py-20 lg:px-10">
           <ServiceCatalogClient
             services={displayServices}
             brandName={settings.brand_name}
             whatsapp={settings.whatsapp}
             initialQuery={q || ""}
           />
-        </div>
+        </ClipWipeReveal>
       </section>
 
-      <section className="bg-primary text-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+      <section className="grain-surface bg-brandy text-milk">
+        <div className="relative mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-10">
           <div>
-            <span className="mono-index text-[11px] uppercase text-amber-300">
+            <span className="text-xs font-semibold text-flamingo">
               Umarpura Desk · {settings.working_hours}
             </span>
-            <h2 className="display-section mt-2 text-white">
+            <h2 className="display-section mt-2 text-milk">
               Not sure which documents to bring?
             </h2>
-            <p className="mt-2 text-sm text-slate-300">{settings.address}</p>
+            <p className="mt-2 text-sm text-milk/85">{settings.address}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             {waHref && (
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tap-press inline-flex min-h-[48px] items-center gap-2 bg-accent px-6 text-xs font-semibold uppercase tracking-widest text-white hover:bg-accent-hover"
-              >
-                <span>WhatsApp Desk</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              <MagneticWrap>
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tap-press inline-flex min-h-[48px] items-center gap-2 rounded-sm bg-flamingo px-6 text-sm font-semibold text-espresso hover:bg-custard"
+                >
+                  <span>WhatsApp desk</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </MagneticWrap>
             )}
             {telHref && (
-              <a
-                href={telHref}
-                className="tap-press inline-flex min-h-[48px] items-center gap-2 bg-white px-6 text-xs font-semibold uppercase tracking-widest text-primary hover:bg-paper"
-              >
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                <span>Call {settings.phone}</span>
-              </a>
+              <MagneticWrap>
+                <a
+                  href={telHref}
+                  className="tap-press inline-flex min-h-[48px] items-center gap-2 rounded-sm bg-milk px-6 text-sm font-semibold text-brandy hover:bg-custard"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  <span>Call {settings.phone}</span>
+                </a>
+              </MagneticWrap>
             )}
             <Link
               href="/contact"
-              className="tap-press inline-flex min-h-[48px] items-center border border-white/25 px-6 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10"
+              className="tap-press inline-flex min-h-[48px] items-center rounded-sm border border-milk/45 px-6 text-sm font-semibold text-milk hover:bg-milk/10"
             >
               Directions
             </Link>

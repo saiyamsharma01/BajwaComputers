@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Phone } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone } from "lucide-react";
+import { AestheticCarousel } from "@/components/AestheticCarousel";
 import { CenterGalleryStrip } from "@/components/CenterGalleryStrip";
 import { CourseLedger } from "@/components/CourseLedger";
 import { DynamicIcon } from "@/components/DynamicIcon";
-import { HeroCarousel } from "@/components/HeroCarousel";
+import {
+  ClipWipeReveal,
+  KineticScrollBand,
+  MagneticWrap,
+  ParallaxStage,
+} from "@/components/motion/CinemaMotion";
 import {
   EditorialReveal,
   StaggerGroup,
@@ -17,6 +23,8 @@ import { PublicShell } from "@/components/PublicShell";
 import { ReviewShowcase } from "@/components/ReviewShowcase";
 import { ServiceCatalogClient } from "@/components/ServiceCatalogClient";
 import { ServicesTicker } from "@/components/ServicesTicker";
+import { StoryHero } from "@/components/StoryHero";
+import { ThreePaths } from "@/components/ThreePaths";
 import {
   getCourses,
   getGalleryItems,
@@ -27,9 +35,9 @@ import {
 } from "@/lib/db/queries";
 import { SERVICE_FALLBACK_ITEMS } from "@/lib/db/service-fallback";
 import { safeJsonLd } from "@/lib/security/http";
-import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
+import { formatTelUrl, formatWhatsAppUrl, safeHref } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -62,10 +70,11 @@ export default async function HomePage() {
     settings.whatsapp,
     `Hello ${settings.brand_name}, I would like to know about upcoming batches.`
   );
+  const mapHref = safeHref(settings.map_link_url);
 
   const tickerItems = [
     ...courses.map((c) => c.title.split(" (")[0]),
-    ...projects.slice(0, 10).map((p) => p.title),
+    ...projects.slice(0, 8).map((p) => p.title),
   ];
 
   const sameAs = Object.values(settings.socials ?? {}).filter(
@@ -93,6 +102,9 @@ export default async function HomePage() {
       : undefined,
   };
 
+  const displayServices =
+    projects.length > 0 ? projects : SERVICE_FALLBACK_ITEMS;
+
   return (
     <PublicShell>
       <script
@@ -100,22 +112,27 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
-      {/* 00 — Flagship Full-Bleed Editorial Hero */}
-      <HeroCarousel sliders={sliders} homeContent={home} settings={settings} />
+      {/* 00 — Retro Storybook Hero (Framed real storefront photo + bold display type) */}
+      <StoryHero sliders={sliders} homeContent={home} settings={settings} />
 
-      {/* Smooth Continuous Capabilities Ticker (pauses on hover & reduced motion) */}
+      {/* Mustard Star-Separated Ticker with Pause Button */}
       <ServicesTicker items={tickerItems} />
 
-      {/* Optional DB-driven Stats strip */}
+      {/* Stats Strip (Outlined Storybook Cards) */}
       {stats.length > 0 && (
-        <section className="bg-paper-soft hairline-b">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-rule px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
-            {stats.map((stat) => (
-              <div key={stat.id} className="px-4 py-8 text-center">
-                <p className="font-display text-4xl text-primary sm:text-5xl">
+        <section className="bg-cream-deep hairline-b">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-4 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-10">
+            {stats.map((stat, idx) => (
+              <div
+                key={stat.id}
+                className={`story-card px-5 py-6 text-center ${
+                  idx % 2 === 0 ? "bg-cream-soft" : "bg-mustard/65"
+                }`}
+              >
+                <p className="font-display text-4xl text-ink sm:text-5xl">
                   <CountUpStat raw={stat.title} />
                 </p>
-                <p className="mono-index mt-1 text-[10px] uppercase text-muted">
+                <p className="mt-1.5 text-sm font-semibold text-ink/80">
                   {stat.subtitle || stat.description}
                 </p>
               </div>
@@ -124,114 +141,80 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 01 — Editorial Manifesto / About Band (Warm Paper) */}
-      <section className="bg-paper">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <div className="flex items-center gap-3">
-                <span className="mono-index text-xs font-medium text-accent">
-                  01
-                </span>
-                <span className="mono-index text-[11px] uppercase text-muted">
-                  About the Institute
-                </span>
-              </div>
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-                {settings.address}
+      {/* 01 — Three Interactive Paths: Learn, Buy, Get help */}
+      <section className="grain-surface bg-cream">
+        <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="story-sticker font-script inline-block rounded-full bg-pink px-4 py-1 text-lg font-bold text-ink">
+                Your neighbourhood tech spot
+              </span>
+              <h2 className="display-section mt-4 uppercase text-ink">
+                One place to learn, buy &amp; get help.
+              </h2>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+                Pick where you want to start today at {settings.brand_name}.
               </p>
             </div>
-
-            <EditorialReveal className="lg:col-span-8">
-              <h2 className="display-section text-primary">
-                {home.about_heading || settings.brand_name}
-              </h2>
-              <WordScrollHighlight
-                text={home.about_body || settings.about_content?.story_body || ""}
-                className="mt-6 max-w-2xl text-base leading-relaxed text-ink/90 sm:text-lg"
-              />
-
-              <div className="mt-10 grid gap-6 pt-7 hairline-t sm:grid-cols-3">
-                <div>
-                  <p className="mono-index text-[10px] uppercase text-muted">
-                    Hours
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-ink">
-                    {settings.working_hours || "Mon – Sat"}
-                  </p>
-                </div>
-                <div>
-                  <p className="mono-index text-[10px] uppercase text-muted">
-                    Direct Line
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-primary">
-                    {telHref ? (
-                      <a href={telHref} className="editorial-link">
-                        {settings.phone}
-                      </a>
-                    ) : (
-                      settings.phone
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <p className="mono-index text-[10px] uppercase text-muted">
-                    Email
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-primary">
-                    <a
-                      href={`mailto:${settings.email}`}
-                      className="editorial-link"
-                    >
-                      {settings.email}
-                    </a>
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <Link
-                  href="/about"
-                  className="editorial-link text-sm font-semibold text-primary hover:text-accent"
-                >
-                  <span>Read Our Philosophy &amp; Smart Lab+ Method</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="editorial-link text-sm font-semibold text-muted hover:text-primary"
-                >
-                  <span>Visit the Center</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </EditorialReveal>
+            <Link
+              href="/check-result"
+              className="story-btn inline-flex min-h-[46px] shrink-0 items-center gap-2 bg-mustard px-5 text-sm font-bold text-ink"
+            >
+              <span>Check exam result</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
+          <ClipWipeReveal>
+            <ThreePaths />
+          </ClipWipeReveal>
         </div>
       </section>
 
-      {/* 02 — Interactive Numbered Course Ledger (Crisp White) */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+      {/* 02 — Aesthetic Workspace Carousel (Unsplash + Tactile Storybook Frames) */}
+      <section className="bg-cream-soft hairline-t hairline-b">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+          <ClipWipeReveal className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="font-script text-2xl font-bold text-tomato">
+                Visual highlights
+              </span>
+              <h2 className="display-section mt-1 uppercase text-ink">
+                Designed for focus &amp; craft.
+              </h2>
+              <p className="mt-2 max-w-xl text-base leading-relaxed text-muted">
+                Swipe or hover through curated learning, coding, and workspace moments.
+              </p>
+            </div>
+          </ClipWipeReveal>
+          <ParallaxStage amount={12}>
+            <AestheticCarousel />
+          </ParallaxStage>
+        </div>
+      </section>
+
+      {/* Famous Awwwards Scroll-Scrubbed Kinetic Text Band */}
+      <KineticScrollBand />
+
+      {/* 03 — Courses Ledger (Cream Background) */}
+      <section className="bg-cream hairline-b">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
           <div className="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>
-              <div className="flex items-center gap-3">
-                <span className="mono-index text-xs font-medium text-accent">
-                  02
-                </span>
-                <span className="mono-index text-[11px] uppercase text-muted">
-                  Curriculum Index
-                </span>
-              </div>
-              <h2 className="display-section mt-3 text-primary">
-                {home.courses_heading || "Training Programs"}
+              <span className="story-sticker font-script inline-block rounded-full bg-mustard px-4 py-0.5 text-lg font-bold text-ink">
+                Hands-on batches
+              </span>
+              <h2 className="display-section mt-3 uppercase text-ink">
+                {home.courses_heading || "Training programs"}
               </h2>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+                Step-by-step computer training taught personally inside our Batala center.
+              </p>
             </div>
             <Link
               href="/courses"
-              className="editorial-link mono-index shrink-0 text-[11px] uppercase text-primary hover:text-accent"
+              className="story-btn inline-flex min-h-[46px] shrink-0 items-center gap-2 bg-cream-soft px-5 text-sm font-bold text-ink"
             >
-              <span>Full Catalog</span>
+              <span>Full catalog</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -240,163 +223,143 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 03 — Asymmetric Smart Lab+ Bento with Sticky Storytelling Column */}
-      {whyItems.length > 0 && (
-        <section className="bg-primary text-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-              <div className="lg:sticky lg:top-28 lg:col-span-4">
-                <div className="flex items-center gap-3">
-                  <span className="mono-index text-xs font-medium text-amber-300">
-                    03
-                  </span>
-                  <span className="mono-index text-[11px] uppercase text-slate-300">
-                    Approach &amp; Trust
-                  </span>
-                </div>
-                <h2 className="display-section mt-3 text-white">
-                  {home.why_heading || "Why Choose Us"}
-                </h2>
-                {home.why_subtitle && (
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                    {home.why_subtitle}
-                  </p>
-                )}
-                <div className="mt-7 flex flex-wrap gap-2.5 pt-6 hairline-t-dark">
-                  <Link
-                    href="/check-result"
-                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-amber-300 hover:text-amber-300"
-                  >
-                    <span>Check Result</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/verify-employee"
-                    className="tap-press mono-index inline-flex min-h-[42px] items-center gap-1.5 border border-white/25 px-4 text-[10px] uppercase text-white transition-colors hover:border-amber-300 hover:text-amber-300"
-                  >
-                    <span>Verify Staff</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
+      {/* 04 — Teal Brand Story & Why Choose Us Band */}
+      <section className="grain-surface border-y-2 border-ink bg-teal text-cream">
+        <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+            <div className="lg:sticky lg:top-28 lg:col-span-5">
+              <span className="story-sticker font-script inline-block rounded-full bg-pink px-4 py-0.5 text-lg font-bold text-ink">
+                Our story
+              </span>
+              <h2 className="display-section mt-4 uppercase text-cream">
+                {home.about_heading || settings.brand_name}
+              </h2>
+              <WordScrollHighlight
+                text={home.about_body || settings.about_content?.story_body || ""}
+                className="mt-5 max-w-xl text-base leading-relaxed text-cream/95 sm:text-lg"
+              />
 
-              <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+              <div className="mt-8 flex flex-wrap gap-3 pt-4">
+                <Link
+                  href="/about"
+                  className="story-btn inline-flex min-h-[48px] items-center gap-2 bg-mustard px-6 text-sm font-bold text-ink"
+                >
+                  <span>Read our story</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/verify-employee"
+                  className="story-btn inline-flex min-h-[48px] items-center gap-2 bg-cream-soft px-6 text-sm font-bold text-ink"
+                >
+                  <span>Verify staff</span>
+                </Link>
+              </div>
+            </div>
+
+            {whyItems.length > 0 && (
+              <StaggerGroup className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
                 {whyItems.map((item, idx) => (
                   <article
                     key={item.id}
                     data-stagger-item
-                    className={`border border-white/12 p-7 transition-colors hover:border-amber-400/50 ${
+                    className={`story-card p-6 text-ink ${
                       idx === 0
-                        ? "bg-cobalt/45 sm:col-span-2"
-                        : "bg-white/[0.03]"
+                        ? "bg-mustard sm:col-span-2"
+                        : idx % 2 === 1
+                        ? "bg-cream-soft -rotate-1"
+                        : "bg-pink/90 rotate-1"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-amber-300">
-                      <DynamicIcon name={item.icon_name} className="h-5 w-5" />
-                      <span className="mono-index text-[11px] text-slate-300">
-                        0{idx + 1} · {item.subtitle || "Pillar"}
+                    <div className="flex items-center justify-between text-ink">
+                      <DynamicIcon name={item.icon_name} className="h-6 w-6" />
+                      <span className="mono-index text-xs font-bold">
+                        0{idx + 1}
                       </span>
                     </div>
                     <h3
-                      className={`font-display mt-6 text-white ${
+                      className={`font-display mt-4 uppercase text-ink ${
                         idx === 0 ? "text-3xl sm:text-4xl" : "text-2xl"
                       }`}
                     >
                       {item.title}
                     </h3>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-200">
+                    <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink/85 sm:text-base">
                       {item.description}
                     </p>
                   </article>
                 ))}
               </StaggerGroup>
-            </div>
+            )}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* 04 — Cyber Cafe, Printing & Online Govt. Services */}
-      {(() => {
-        const displayServices =
-          projects.length > 0 ? projects : SERVICE_FALLBACK_ITEMS;
-        return (
-          <section className="bg-white">
-            <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-              <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-                <div className="max-w-2xl">
-                  <div className="flex items-center gap-3">
-                    <span className="mono-index text-xs font-medium text-accent">
-                      04
-                    </span>
-                    <span className="mono-index text-[11px] uppercase text-muted">
-                      Cyber Cafe &amp; Printing Desk
-                    </span>
-                  </div>
-                  <h2 className="display-section mt-3 text-primary">
-                    {home.projects_heading || "Cyber Cafe, Printing & Online Services"}
-                  </h2>
-                  {home.projects_subtitle && (
-                    <p className="mt-3 text-sm leading-relaxed text-muted">
-                      {home.projects_subtitle}
-                    </p>
-                  )}
-                </div>
-                <Link
-                  href="/services"
-                  className="editorial-link mono-index shrink-0 text-[11px] uppercase text-primary hover:text-accent"
-                >
-                  <span>All Services</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <ServiceCatalogClient
-                services={displayServices}
-                brandName={settings.brand_name}
-                whatsapp={settings.whatsapp}
-                compact
-              />
+      {/* 05 — Cyber Cafe, Printing & Online Services */}
+      <section className="grain-surface bg-cream">
+        <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+          <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <span className="font-script text-2xl font-bold text-teal">
+                Counter &amp; document desk
+              </span>
+              <h2 className="display-section mt-1 uppercase text-ink">
+                {home.projects_heading || "Cyber cafe, printing & online services"}
+              </h2>
+              {home.projects_subtitle && (
+                <p className="mt-3 text-base leading-relaxed text-muted">
+                  {home.projects_subtitle}
+                </p>
+              )}
             </div>
-          </section>
-        );
-      })()}
+            <Link
+              href="/services"
+              className="story-btn inline-flex min-h-[46px] shrink-0 items-center gap-2 bg-tomato px-5 text-sm font-bold text-cream"
+            >
+              <span>All services</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
 
-      {/* 05 — Verified Student Voices (Editorial Pull-Quote Showcase) */}
-      <section className="bg-paper hairline-t hairline-b">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-          <div className="mb-10 flex items-center gap-3">
-            <span className="mono-index text-xs font-medium text-accent">
-              05
+          <ServiceCatalogClient
+            services={displayServices}
+            brandName={settings.brand_name}
+            whatsapp={settings.whatsapp}
+            compact
+          />
+        </div>
+      </section>
+
+      {/* 06 — Verified Student Voices */}
+      <section className="bg-cream-soft hairline-t hairline-b">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
+          <div className="mb-10">
+            <span className="story-sticker font-script inline-block rounded-full bg-mustard px-4 py-0.5 text-lg font-bold text-ink">
+              Real student voices
             </span>
-            <span className="mono-index text-[11px] uppercase text-muted">
-              {home.reviews_heading || "Student Voices"}
-            </span>
+            <h2 className="display-section mt-3 uppercase text-ink">
+              {home.reviews_heading || "What our students say"}
+            </h2>
           </div>
 
           <ReviewShowcase reviews={reviews} />
         </div>
       </section>
 
-      {/* 06 — Asymmetric Center Photography Spread */}
+      {/* 07 — Real Inside Photos Gallery */}
       {gallery.length > 0 && (
-        <section className="bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <section className="grain-surface bg-cream">
+          <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-6 md:py-24 lg:px-10">
             <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <div className="flex items-center gap-3">
-                  <span className="mono-index text-xs font-medium text-accent">
-                    06
-                  </span>
-                  <span className="mono-index text-[11px] uppercase text-muted">
-                    Gallery
-                  </span>
-                </div>
-                <h2 className="display-section mt-3 text-primary">
+                <span className="font-script text-2xl font-bold text-tomato">
+                  Inside our center
+                </span>
+                <h2 className="display-section mt-1 uppercase text-ink">
                   {home.gallery_heading || "Inside Bajwa Computers"}
                 </h2>
               </div>
               {home.gallery_subtitle && (
-                <p className="max-w-sm text-sm text-muted">
+                <p className="max-w-sm text-base text-muted">
                   {home.gallery_subtitle}
                 </p>
               )}
@@ -407,49 +370,66 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 07 — Action Strip (Warm Paper-Deep Contrast Before Navy Footer) */}
-      <section className="bg-paper-deep hairline-t">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8">
-          <div className="max-w-xl">
-            <span className="mono-index text-[11px] uppercase text-accent">
-              Admissions &amp; Enquiries
+      {/* 08 — Closing Contact Invitation */}
+      <section className="bg-mustard hairline-t">
+        <EditorialReveal className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 px-4 py-20 sm:px-6 lg:flex-row lg:items-end lg:px-10 lg:py-24">
+          <div className="max-w-2xl">
+            <span className="font-script text-2xl font-bold text-ink">
+              We always reply!
             </span>
-            <h2 className="display-section mt-2 text-primary">
-              {home.contact_strip_heading || "Ready to get started?"}
+            <h2 className="display-hero mt-2 uppercase text-ink">
+              {home.contact_strip_heading || "Visit us or say hello."}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              {home.contact_strip_body}
-            </p>
+            {home.contact_strip_body && (
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-ink/85">
+                {home.contact_strip_body}
+              </p>
+            )}
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
             {telHref && (
-              <a
-                href={telHref}
-                className="inline-flex min-h-[50px] items-center justify-center gap-2 bg-primary px-6 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-primary-hover"
-              >
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                <span>Call Desk</span>
-              </a>
+              <MagneticWrap>
+                <a
+                  href={telHref}
+                  className="story-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 bg-tomato px-6 text-sm font-bold text-cream"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  <span>Call desk</span>
+                </a>
+              </MagneticWrap>
             )}
             {waHref && (
+              <MagneticWrap>
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="story-btn inline-flex min-h-[50px] w-full items-center justify-center bg-teal px-6 text-sm font-bold text-cream"
+                >
+                  WhatsApp
+                </a>
+              </MagneticWrap>
+            )}
+            {mapHref && (
               <a
-                href={waHref}
+                href={mapHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[50px] items-center justify-center bg-accent px-6 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-accent-hover"
+                className="story-btn inline-flex min-h-[50px] items-center justify-center gap-2 bg-cream-soft px-6 text-sm font-bold text-ink"
               >
-                WhatsApp
+                <MapPin className="h-4 w-4 text-tomato" aria-hidden="true" />
+                <span>Directions</span>
               </a>
             )}
             <Link
               href="/contact"
-              className="inline-flex min-h-[50px] items-center justify-center gap-2 border border-primary px-6 text-xs font-semibold uppercase tracking-widest text-primary transition-colors hover:bg-primary hover:text-white"
+              className="story-btn inline-flex min-h-[50px] items-center justify-center gap-2 bg-pink px-6 text-sm font-bold text-ink"
             >
-              <span>Enquiry Form</span>
+              <span>Enquire now</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-        </div>
+        </EditorialReveal>
       </section>
     </PublicShell>
   );

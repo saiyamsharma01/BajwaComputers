@@ -1,25 +1,33 @@
 "use client";
 
+import gsap from "gsap";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, Phone, ShoppingBag, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Menu,
+  Phone,
+  ShoppingBag,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartContext";
 import { ScrollProgressRule } from "@/components/motion/MotionPrimitives";
+import { isSoundOn, setSoundEnabled, sfx } from "@/lib/sound";
 import { formatTelUrl, formatWhatsAppUrl } from "@/lib/utils";
 import type { SiteSettings } from "@/types/db";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/courses", label: "Courses" },
   { href: "/services", label: "Services" },
   { href: "/shop", label: "Shop" },
   { href: "/check-result", label: "Results" },
-  { href: "/verify-employee", label: "Verify" },
-  { href: "/blog", label: "Journal" },
+  { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -40,63 +48,47 @@ export function BrandMark({
     .slice(0, 2)
     .toUpperCase();
 
-  if (logoSrc) {
-    return (
-      <span className="flex items-center gap-3">
+  return (
+    <span className="group flex items-center gap-3">
+      {logoSrc ? (
         <Image
           src={logoSrc}
           alt={`${settings.brand_name} emblem`}
-          width={42}
-          height={42}
-          className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 ring-1 ring-rule"
+          width={44}
+          height={44}
+          className={`h-11 w-11 shrink-0 rounded-full object-contain p-0.5 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 ${
+            light
+              ? "border-2 border-cream bg-cream-soft"
+              : "border-2 border-ink bg-cream-soft shadow-[2px_2px_0_#2B1B17]"
+          }`}
           priority={!light}
         />
-        <span className="flex flex-col leading-none">
-          <span
-            className={`font-display text-xl tracking-tight ${
-              light ? "text-white" : "text-primary"
-            }`}
-          >
-            {settings.brand_name}
-          </span>
-          <span
-            className={`mono-index mt-0.5 text-[10px] uppercase ${
-              light ? "text-slate-300" : "text-muted"
-            }`}
-          >
-            Batala · Punjab
-          </span>
+      ) : (
+        <span
+          className={`font-display grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 text-sm font-extrabold transition-transform duration-300 group-hover:-rotate-6 ${
+            light
+              ? "border-cream bg-mustard text-ink"
+              : "border-ink bg-teal text-cream shadow-[2px_2px_0_#2B1B17]"
+          }`}
+          aria-hidden="true"
+        >
+          {initials || "BC"}
         </span>
-      </span>
-    );
-  }
-
-  return (
-    <span className="flex items-center gap-3">
-      <span
-        className={`mono-index grid h-9 w-9 shrink-0 place-items-center text-xs font-medium ${
-          light
-            ? "border border-white/25 text-white"
-            : "bg-primary text-white"
-        }`}
-        aria-hidden="true"
-      >
-        {initials || "BC"}
-      </span>
+      )}
       <span className="flex flex-col leading-none">
         <span
-          className={`font-display text-xl tracking-tight ${
-            light ? "text-white" : "text-primary"
+          className={`font-display text-lg uppercase tracking-tight sm:text-xl ${
+            light ? "text-cream" : "text-ink"
           }`}
         >
           {settings.brand_name}
         </span>
         <span
-          className={`mono-index mt-0.5 text-[10px] uppercase ${
-            light ? "text-slate-300" : "text-muted"
+          className={`font-script text-sm font-bold leading-none ${
+            light ? "text-mustard" : "text-tomato"
           }`}
         >
-          Training Institute
+          Batala · Punjab
         </span>
       </span>
     </span>
@@ -105,9 +97,18 @@ export function BrandMark({
 
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const lastYRef = useRef(0);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [soundOn, setSoundOn] = useState(false);
+
   const { totalCount, openDrawer } = useCart();
   const telHref = formatTelUrl(settings.phone);
   const waHref = formatWhatsAppUrl(
@@ -116,8 +117,54 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   );
 
   useEffect(() => {
+    setSoundOn(isSoundOn());
+  }, []);
+
+  // GSAP crisp entrance stagger for header elements
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-nav-item]", {
+          y: -14,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.045,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      });
+    }, headerRef);
+    return () => ctx.revert();
+  }, []);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    setSoundOn(next);
+    if (next) sfx.pop();
+  };
+
+  useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 28);
+      if (y > 160 && y > lastYRef.current + 8) {
+        setHidden(true);
+      } else if (y < lastYRef.current - 8 || y <= 80) {
+        setHidden(false);
+      }
+      lastYRef.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -125,7 +172,6 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Move focus to first interactive link inside the drawer
     const drawer = drawerRef.current;
     const focusables = drawer
       ? Array.from(
@@ -142,7 +188,6 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         triggerRef.current?.focus();
         return;
       }
-
       if (e.key === "Tab" && focusables.length > 0) {
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -168,28 +213,65 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const shouldHide = hidden && !menuOpen && !hasFocus;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-rule bg-paper-soft/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0 py-1 focus-visible:outline-offset-4">
+    <header
+      ref={headerRef}
+      onFocus={() => setHasFocus(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setHasFocus(false);
+        }
+      }}
+      className={`sticky top-0 z-40 transition-transform duration-300 ${
+        shouldHide ? "-translate-y-full" : "translate-y-0"
+      } ${
+        scrolled
+          ? "border-b-2 border-ink bg-cream/95 backdrop-blur-md"
+          : "border-b-2 border-ink/20 bg-cream/92 backdrop-blur-sm"
+      }`}
+    >
+      <div className="mx-auto flex h-[78px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <Link
+          href="/"
+          data-nav-item
+          onClick={() => sfx.tap()}
+          className="shrink-0 py-1 focus-visible:outline-offset-4"
+        >
           <BrandMark settings={settings} />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-3.5 lg:flex xl:gap-5">
+        {/* Outlined Pill Nav Dock with Sliding Mustard layoutId Indicator */}
+        <nav
+          aria-label="Primary"
+          onMouseLeave={() => setHoveredHref(null)}
+          className="hidden items-center gap-1 rounded-full border-2 border-ink bg-cream-soft p-1.5 shadow-[4px_4px_0_#2B1B17] lg:flex"
+        >
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
+            const highlighted = hoveredHref ? hoveredHref === link.href : active;
             return (
               <Link
                 key={link.href}
                 href={link.href}
+                data-nav-item
                 aria-current={active ? "page" : undefined}
-                className={`editorial-link py-1 text-[13px] font-medium tracking-wide transition-colors ${
-                  active
-                    ? "text-primary font-semibold after:scale-x-100 after:bg-accent"
-                    : "text-ink/75 hover:text-primary"
-                }`}
+                onMouseEnter={() => setHoveredHref(link.href)}
+                onClick={() => sfx.tap()}
+                className="font-display relative rounded-full px-3.5 py-2 text-[13px] font-bold uppercase tracking-wide text-ink transition-colors xl:px-4"
               >
-                {link.label}
+                {highlighted && (
+                  <motion.span
+                    layoutId="nav-pill-indicator"
+                    transition={{ type: "spring", stiffness: 460, damping: 32 }}
+                    className={`absolute inset-0 rounded-full border-2 border-ink ${
+                      active ? "bg-mustard" : "bg-pink/75"
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
               </Link>
             );
           })}
@@ -198,35 +280,60 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={openDrawer}
-            className="tap-press relative inline-flex h-11 w-11 items-center justify-center border border-rule bg-white text-ink transition-colors hover:border-primary hover:text-primary"
+            data-nav-item
+            onClick={toggleSound}
+            aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
+            aria-pressed={soundOn}
+            className={`story-btn inline-flex h-11 w-11 items-center justify-center ${
+              soundOn ? "bg-mustard text-ink" : "bg-cream-soft text-ink"
+            }`}
+          >
+            {soundOn ? (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-nav-item
+            onClick={() => {
+              sfx.pop();
+              openDrawer();
+            }}
+            className="story-btn relative inline-flex h-11 w-11 items-center justify-center bg-cream-soft text-ink"
             aria-label={`Open shopping cart (${totalCount} items)`}
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             {totalCount > 0 && (
-              <span className="mono-index absolute -right-1.5 -top-1.5 grid h-5 min-w-[20px] place-items-center bg-accent px-1 text-[10px] font-semibold text-white">
+              <span className="mono-index absolute -right-1.5 -top-1.5 grid h-5 min-w-[20px] place-items-center rounded-full border-2 border-ink bg-tomato px-1 text-[11px] font-bold text-cream">
                 {totalCount}
               </span>
             )}
           </button>
 
-          {telHref && (
-            <a
-              href={telHref}
-              className="tap-press hidden h-11 items-center gap-2 bg-primary px-4 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-accent xl:inline-flex"
-            >
-              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="mono-index">{settings.phone}</span>
-            </a>
-          )}
+          <Link
+            href="/contact"
+            data-nav-item
+            onClick={() => sfx.tap()}
+            className="story-btn hidden h-11 items-center gap-2 bg-tomato px-5 font-display text-sm font-extrabold uppercase tracking-wide text-cream xl:inline-flex"
+          >
+            <span>Enquire now</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
 
           <button
             ref={triggerRef}
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            data-nav-item
+            onClick={() => {
+              sfx.pop();
+              setMenuOpen((prev) => !prev);
+            }}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-menu"
-            className="tap-press inline-flex h-11 items-center gap-2 border border-rule bg-white px-3.5 text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:border-primary lg:hidden"
+            className="story-btn inline-flex h-11 items-center gap-2 bg-pink px-3.5 font-display text-sm font-extrabold uppercase text-ink lg:hidden"
           >
             {menuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -252,19 +359,23 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
             initial={{ opacity: 0, y: -14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-[var(--header-h)] z-50 flex h-[calc(100dvh-var(--header-h))] flex-col justify-between overflow-y-auto bg-paper px-6 pt-6 pb-safe lg:hidden"
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="grain-surface fixed inset-x-0 top-[var(--header-h)] z-50 flex h-[calc(100dvh-var(--header-h))] flex-col justify-between overflow-y-auto bg-teal px-6 pt-6 text-cream pb-safe lg:hidden"
           >
             <nav
               aria-label="Mobile navigation"
-              className="divide-y divide-rule hairline-t hairline-b"
+              className="divide-y divide-cream/25 border-y-2 border-cream/30"
             >
-              {NAV_LINKS.map((link, idx) => {
+              {[
+                { href: "/", label: "Home" },
+                ...NAV_LINKS,
+                { href: "/verify-employee", label: "Verify employee" },
+              ].map((link, idx) => {
                 const active = isActive(link.href);
                 return (
                   <motion.div
                     key={link.href}
-                    initial={{ opacity: 0, x: -12 }}
+                    initial={{ opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{
                       delay: Math.min(0.28, idx * 0.03),
@@ -275,21 +386,25 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                     <Link
                       href={link.href}
                       aria-current={active ? "page" : undefined}
-                      className="tap-press flex min-h-[56px] items-center justify-between py-2 transition-colors hover:text-accent"
+                      onClick={() => sfx.tap()}
+                      className="flex min-h-[56px] items-center justify-between py-2 transition-colors hover:text-mustard"
                     >
                       <span className="flex items-baseline gap-4">
-                        <span className="mono-index text-xs text-accent">
+                        <span className="mono-index text-xs font-bold text-mustard">
                           0{idx + 1}
                         </span>
                         <span
-                          className={`font-display text-3xl ${
-                            active ? "italic text-accent" : "text-primary"
+                          className={`font-display text-3xl uppercase ${
+                            active ? "text-mustard" : "text-cream"
                           }`}
                         >
                           {link.label}
                         </span>
                       </span>
-                      <ArrowUpRight className="h-5 w-5 text-muted" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="h-5 w-5 text-cream/80"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </motion.div>
                 );
@@ -300,7 +415,8 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               {telHref && (
                 <a
                   href={telHref}
-                  className="tap-press flex min-h-[50px] w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-widest text-white"
+                  onClick={() => sfx.tap()}
+                  className="story-btn flex min-h-[50px] w-full items-center justify-center gap-2 bg-mustard px-5 text-sm font-bold text-ink"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" />
                   <span>Call {settings.phone}</span>
@@ -311,13 +427,14 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tap-press flex min-h-[50px] w-full items-center justify-center border border-primary px-5 text-xs font-semibold uppercase tracking-widest text-primary"
+                  onClick={() => sfx.tap()}
+                  className="story-btn flex min-h-[50px] w-full items-center justify-center bg-pink px-5 text-sm font-bold text-ink"
                 >
-                  WhatsApp Enquiry
+                  WhatsApp enquiry
                 </a>
               )}
               {settings.address && (
-                <p className="mono-index pt-2 text-center text-[10px] uppercase leading-relaxed text-muted">
+                <p className="pt-2 text-center text-sm leading-relaxed text-cream/85">
                   {settings.address}
                 </p>
               )}

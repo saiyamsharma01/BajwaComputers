@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Search } from "lucide-react";
 import { EditorialPageHeader } from "@/components/EditorialPageHeader";
 import { FramedImage } from "@/components/FramedImage";
+import { ClipWipeReveal } from "@/components/motion/CinemaMotion";
 import { PublicShell } from "@/components/PublicShell";
 import {
   getBlogCategories,
@@ -46,8 +47,8 @@ export default async function BlogPage({
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Journal" }]}
       />
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="bg-milk">
+        <ClipWipeReveal className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
           <div className="mb-10 flex flex-col gap-4 pb-6 hairline-b md:flex-row md:items-center md:justify-between">
             <nav aria-label="Blog categories" className="flex flex-wrap gap-2">
               <Link
@@ -178,7 +179,7 @@ export default async function BlogPage({
               ))}
             </div>
           )}
-        </div>
+        </ClipWipeReveal>
       </section>
     </PublicShell>
   );
